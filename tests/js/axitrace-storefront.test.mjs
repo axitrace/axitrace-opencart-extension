@@ -46,6 +46,9 @@ function browser(config, { statusAnswers = [], cookie = '' } = {}) {
         },
         document: {
             cookie,
+            listeners: [],
+            addEventListener(name, fn) { this.listeners.push([name, fn]); },
+            click(target) { for (const [name, fn] of this.listeners) { if (name === 'click') fn({ target }); } },
             head: { appendChild(el) { appended.push(el); } },
             documentElement: {},
             getElementById(id) {
@@ -194,6 +197,31 @@ test('OpenCart 4 cookie policy: nothing before agree, starts within 600 ms of po
     await b.advance(600);
     assert.equal(b.fetches.length, 1);
     assert.equal(b.appended.length, 1);
+});
+
+// OpenCart sets `policy` httpOnly: the page never sees it. The core cookie bar's agree button is the grant.
+const cookieBar = () => ({ id: 'cookie', parentNode: null });
+const barButton = (value, bar = cookieBar()) => ({ tagName: 'BUTTON', value, parentNode: { tagName: 'DIV', parentNode: bar } });
+
+test('OpenCart 4 cookie policy: the agree click in the core cookie bar starts it without a reload', async () => {
+    const b = browser(config({ nativeCookieGate: true }));
+    b.run();
+    await b.advance(70000); // past the 60 s cookie poll: the click alone must start it
+    assert.equal(b.fetches.length, 0);
+    b.window.document.click({ tagName: 'I', parentNode: barButton('https://shop.example.com/index.php?route=common/cookie.confirm&language=en-gb&agree=1') });
+    await b.advance(0);
+    assert.equal(b.fetches.length, 1, 'status request after agree');
+    assert.equal(b.appended.length, 1, 'SDK after agree');
+});
+
+test('OpenCart 4 cookie policy: disagree or a button outside the cookie bar starts nothing', async () => {
+    const b = browser(config({ nativeCookieGate: true }));
+    b.run();
+    b.window.document.click(barButton('https://shop.example.com/index.php?route=common/cookie.confirm&agree=0'));
+    b.window.document.click({ tagName: 'BUTTON', value: 'index.php?agree=1', parentNode: { id: 'content', parentNode: null } });
+    await b.advance(61000);
+    assert.equal(b.fetches.length, 0);
+    assert.equal(b.appended.length, 0);
 });
 
 test('OpenCart 4 cookie policy declined: never starts', async () => {

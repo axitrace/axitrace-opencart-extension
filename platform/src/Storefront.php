@@ -5,6 +5,7 @@ declare(strict_types=1);
 
 namespace Axitrace\OpenCart\Platform;
 
+use Axitrace\OpenCart\Core\Consent\NativeCookieGate;
 use Axitrace\OpenCart\Core\Purchase\OrderRowMapper;
 use Axitrace\OpenCart\Core\Storefront\CartView;
 use Axitrace\OpenCart\Core\Storefront\HeaderRenderer;
@@ -282,7 +283,21 @@ final class Storefront
             $context,
             $base . 'index.php?route=extension/axitrace/status',
             $script . '?v=' . Version::EXTENSION,
-            $this->services->isOpenCart4() && (int) $this->services->oc('config')->get('config_cookie_id') > 0
+            $this->nativeCookieGateClosed($request)
+        );
+    }
+
+    /**
+     * OpenCart 4 cookie policy (A7): closed while `config_cookie_id` is set and the shopper has not agreed.
+     * Decided here from the request because OpenCart sets the `policy` cookie httpOnly: the storefront
+     * script can never read it, so a gate the script had to open itself would stay closed forever.
+     */
+    private function nativeCookieGateClosed(OcRequest $request): bool
+    {
+        return NativeCookieGate::closed(
+            $this->services->isOpenCart4(),
+            (int) $this->services->oc('config')->get('config_cookie_id'),
+            $request->cookies()
         );
     }
 

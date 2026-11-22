@@ -431,8 +431,41 @@
 
         // ---------------------------------------------------------------- consent
 
+        // OpenCart 4 sets the `policy` cookie httpOnly (common/cookie.confirm), so it is never readable here:
+        // the server opens the gate on later pages (nativeCookieGate false), and on the page where the shopper
+        // clicks "agree" in the core cookie bar the click itself is the grant (its value is the confirm URL).
+        var nativeAgreed = false;
+
         function nativeGranted() {
-            return !nativeGate || isGrantSignal(readCookie(doc, NATIVE_COOKIE));
+            return !nativeGate || nativeAgreed || isGrantSignal(readCookie(doc, NATIVE_COOKIE));
+        }
+
+        function isCookieBarAgree(el) {
+            for (var depth = 0; el && depth < 6; depth++, el = el.parentNode) {
+                if (el.tagName && String(el.tagName).toUpperCase() === 'BUTTON') {
+                    var inBar = false;
+                    for (var up = el.parentNode, d = 0; up && d < 8; d++, up = up.parentNode) {
+                        if (up.id === 'cookie') {
+                            inBar = true;
+                            break;
+                        }
+                    }
+                    return inBar && /[?&]agree=1(&|$)/.test(String(el.value || el.getAttribute && el.getAttribute('value') || ''));
+                }
+            }
+            return false;
+        }
+
+        function watchCookieBar() {
+            if (!nativeGate || typeof doc.addEventListener !== 'function') {
+                return;
+            }
+            doc.addEventListener('click', function (event) {
+                if (!started && isCookieBarAgree(event && event.target)) {
+                    nativeAgreed = true;
+                    start();
+                }
+            }, true);
         }
 
         function modeGranted() {
@@ -493,6 +526,7 @@
 
         installConsentApi();
         wrapRequests();
+        watchCookieBar();
         start();
         if (!started) {
             var ticks = 0;
