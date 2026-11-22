@@ -61,6 +61,16 @@ final class SnapshotTest extends TestCase
         self::assertSame(['consent' => 'granted', 'lineOptions' => []], $kept);
     }
 
+    public function testEncodedSnapshotCannotCloseAnHtmlElement(): void
+    {
+        $json = SnapshotBuilder::encode(['landingUrl' => 'https://shop.example.com/?q=</script><img src=x onerror=1>&a=\'"']);
+
+        self::assertStringNotContainsString('<', $json);
+        self::assertStringNotContainsString('>', $json);
+        self::assertStringNotContainsString("'", $json);
+        self::assertSame('https://shop.example.com/?q=</script><img src=x onerror=1>&a=\'"', SnapshotBuilder::decode($json)['landingUrl'] ?? null);
+    }
+
     public function testLineOptionsRoundTrip(): void
     {
         $snapshot = SnapshotBuilder::withLineOptions([], [['productId' => 42, 'optionValueIds' => [40, 31]]]);

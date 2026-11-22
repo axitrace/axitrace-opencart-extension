@@ -109,6 +109,31 @@ final class RefundServiceTest extends TestCase
         self::assertSame('refund', $q->queueRows()[0]['endpoint']);
     }
 
+    public function testARefusedPurchaseGetsNoRefund(): void
+    {
+        $p = (new Pipeline())->enable();
+        $p->http->willAnswer(new HttpResponse(400, [], 'eventSalt required'));
+        $p->orders->add(OcFixtures::order('3.0.3.8', 'a-cod-order'));
+        $p->purchases->onHistory(1, 1);
+        self::assertSame('dead', $p->queueRows()[0]['status']);
+
+        $p->purchases->onHistory(1, 11);
+
+        self::assertSame(['https://stat.axitrace.com/v1/plugin/pixel'], $p->http->urls(), 'AxiTrace never got the purchase: nothing to refund');
+    }
+
+    public function testAPurchaseWaitingInTheQueueCanBeRefunded(): void
+    {
+        $p = (new Pipeline())->enable();
+        $p->http->willAnswer(HttpResponse::transportError('timeout'));
+        $p->orders->add(OcFixtures::order('3.0.3.8', 'a-cod-order'));
+        $p->purchases->onHistory(1, 1);
+
+        $p->purchases->onHistory(1, 11);
+
+        self::assertSame('https://stat.axitrace.com/v1/refund', $p->http->urls()[1]);
+    }
+
     /**
      * @param array<string, string> $extra
      */

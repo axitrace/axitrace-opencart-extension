@@ -62,7 +62,7 @@ final class DomainTest extends TestCase
 
         self::assertSame(400, $proof->answer('bad nonce!', $store, 'shop.example.com')['status']);
         self::assertSame(400, $proof->answer(['x'], $store, 'shop.example.com')['status']);
-        self::assertArrayNotHasKey('signature', json_decode($proof->answer(self::NONCE, $store, 'shop.example.com')['body'], true), 'no secret key: no signature');
+        self::assertSame(['status' => 404, 'body' => '{"error":"not_configured"}'], $proof->answer(self::NONCE, $store, 'shop.example.com'), 'no secret key: no proof');
         self::assertSame(404, $proof->answer(self::NONCE, StoreHosts::fromUrls(5, ['https://b.example.com/']), 'b.example.com')['status']);
     }
 

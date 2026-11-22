@@ -11,6 +11,7 @@ use Axitrace\OpenCart\Core\Consent\ConsentGate;
 use Axitrace\OpenCart\Core\Cost\UnitCostResolver;
 use Axitrace\OpenCart\Core\Purchase\OrderData;
 use Axitrace\OpenCart\Core\Purchase\OrderLine;
+use Axitrace\OpenCart\Core\Support\ErrorText;
 
 /**
  * Builds the server purchase for `POST /v1/plugin/pixel` and the browser purchase of the success
@@ -130,7 +131,8 @@ final class OrderEventNormalizer
     /**
      * The browser purchase (`transaction.charge` through the SDK on the success page): the same
      * order data and event id as the server purchase, so whichever arrives first is kept. Never
-     * with costs (it travels through the browser) and never the IP or user agent.
+     * with costs (it travels through the browser), never the IP or user agent, and never the
+     * buyer's e-mail, phone or name (`data.client` stays server to server).
      *
      * @param array<string, mixed>|null $snapshot
      *
@@ -139,6 +141,8 @@ final class OrderEventNormalizer
     public function browserPurchase(OrderData $order, string $eventId, string $basis, ?array $snapshot): array
     {
         $params = $this->orderData($order, $basis, $snapshot ?? [], [], false);
+        // The buyer's e-mail, phone and name travel server to server only, never through the page.
+        unset($params['client']);
         $customer = $order->customer();
         $params['eventSalt'] = $eventId;
         $params['transactionId'] = (string) $order->orderId();
@@ -164,7 +168,7 @@ final class OrderEventNormalizer
         try {
             $zone = new \DateTimeZone($order->timezone() !== '' ? $order->timezone() : 'UTC');
         } catch (\Throwable $e) {
-            $this->logger->warning(sprintf('order %d: the time zone "%s" is not valid (%s); the order date is read as UTC.', $order->orderId(), substr($order->timezone(), 0, 64), $e->getMessage()));
+            $this->logger->warning(sprintf('order %d: the time zone "%s" is not valid (%s); the order date is read as UTC.', $order->orderId(), substr($order->timezone(), 0, 64), ErrorText::message($e)));
             $zone = $utc;
         }
 

@@ -85,6 +85,9 @@ final class Services
     /** @var array<string, object> */
     private array $instances = [];
 
+    /** @var list<int>|null */
+    private ?array $refundedReturnActionIds = null;
+
     /**
      * @param object       $registry    OpenCart's registry
      * @param list<string> $catalogUrls store 0's catalog URLs
@@ -137,7 +140,9 @@ final class Services
     public function config(): ExtensionConfig
     {
         return $this->shared('config', function (): ExtensionConfig {
-            return new ExtensionConfig($this->settings(), $this->openCart4, $this->refundedReturnActionIds());
+            return new ExtensionConfig($this->settings(), $this->openCart4, function (): array {
+                return $this->refundedReturnActionIds();
+            });
         });
     }
 
@@ -470,12 +475,17 @@ final class Services
      */
     public function refundedReturnActionIds(): array
     {
+        if ($this->refundedReturnActionIds !== null) {
+            return $this->refundedReturnActionIds;
+        }
         $ids = [];
         foreach ($this->db()->select(sprintf("SELECT DISTINCT `return_action_id` FROM `%sreturn_action` WHERE `name` = 'Refunded'", DB_PREFIX)) as $row) {
             $ids[] = (int) $row['return_action_id'];
         }
 
-        return $ids !== [] ? $ids : ExtensionConfig::DEFAULT_RETURN_ACTION_IDS;
+        $this->refundedReturnActionIds = $ids !== [] ? $ids : ExtensionConfig::DEFAULT_RETURN_ACTION_IDS;
+
+        return $this->refundedReturnActionIds;
     }
 
     /**

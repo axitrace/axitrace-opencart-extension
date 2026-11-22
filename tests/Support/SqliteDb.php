@@ -21,6 +21,9 @@ final class SqliteDb implements DbGatewayInterface
     /** @var list<string> */
     public array $statements = [];
 
+    /** A statement mentioning this text fails like OpenCart's driver does (the SQL in the message). */
+    public string $failOn = '';
+
     public function __construct(string $prefix = 'oc_')
     {
         $this->pdo = new \PDO('sqlite::memory:');
@@ -71,12 +74,14 @@ final class SqliteDb implements DbGatewayInterface
 
     public function execute(string $sql): void
     {
+        $this->failIfAsked($sql);
         $this->statements[] = $sql;
         $this->pdo->exec(self::toSqlite($sql));
     }
 
     public function update(string $sql): int
     {
+        $this->failIfAsked($sql);
         $this->statements[] = $sql;
 
         return (int) $this->pdo->exec(self::toSqlite($sql));
@@ -113,6 +118,13 @@ final class SqliteDb implements DbGatewayInterface
     public function lastInsertId(): int
     {
         return (int) $this->pdo->lastInsertId();
+    }
+
+    private function failIfAsked(string $sql): void
+    {
+        if ($this->failOn !== '' && strpos($sql, $this->failOn) !== false && strpos($sql, 'INSERT') === 0) {
+            throw new \Exception('Error: Table is full<br />Error No: 1114<br />' . $sql, 1114);
+        }
     }
 
     public function tableExists(string $table): bool

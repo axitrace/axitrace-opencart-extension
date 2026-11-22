@@ -161,6 +161,8 @@ final class OrderEventNormalizerTest extends TestCase
         self::assertSame(self::EVENT_ID, $params['eventSalt']);
         self::assertSame('9', $params['orderId']);
         self::assertArrayNotHasKey('ip', $params);
+        self::assertArrayNotHasKey('client', $params, 'e-mail, phone and name travel server to server only');
+        self::assertStringNotContainsString('a@example.com', (string) json_encode($params));
         self::assertArrayNotHasKey('unitCost', $params['products'][0]);
         self::assertSame(['city' => 'Leeds', 'country' => 'GB', 'state' => '', 'zip' => 'LS1'], $params['shippingAddress']);
     }

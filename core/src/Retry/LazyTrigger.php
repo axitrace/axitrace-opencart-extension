@@ -9,6 +9,7 @@ use Axitrace\OpenCart\Core\Adapter\ClockInterface;
 use Axitrace\OpenCart\Core\Adapter\DeferredTaskSchedulerInterface;
 use Axitrace\OpenCart\Core\Adapter\LoggerInterface;
 use Axitrace\OpenCart\Core\Config\FailureRecorder;
+use Axitrace\OpenCart\Core\Support\ErrorText;
 
 /**
  * Retries without a system cron (A56): the storefront header event and the admin page load run a
@@ -57,7 +58,7 @@ final class LazyTrigger
         try {
             $dueAt = $this->queue->dueAt();
         } catch (\Throwable $e) {
-            $this->failed(sprintf('the retry queue could not be read (%s: %s).', get_class($e), $e->getMessage()));
+            $this->failed(sprintf('the retry queue could not be read (%s: %s).', get_class($e), ErrorText::message($e)));
 
             return false;
         }
@@ -83,7 +84,7 @@ final class LazyTrigger
                 return null;
             }
         } catch (\Throwable $e) {
-            $this->failed(sprintf('the retry lock could not be taken (%s: %s); queued deliveries are retried at the next run.', get_class($e), $e->getMessage()));
+            $this->failed(sprintf('the retry lock could not be taken (%s: %s); queued deliveries are retried at the next run.', get_class($e), ErrorText::message($e)));
 
             return null;
         }
@@ -91,14 +92,14 @@ final class LazyTrigger
         try {
             return $this->runner->run($batch, $budgetSeconds);
         } catch (\Throwable $e) {
-            $this->failed(sprintf('the retry run failed (%s: %s); queued deliveries are retried at the next run.', get_class($e), $e->getMessage()));
+            $this->failed(sprintf('the retry run failed (%s: %s); queued deliveries are retried at the next run.', get_class($e), ErrorText::message($e)));
 
             return new RetryReport();
         } finally {
             try {
                 $this->lock->release();
             } catch (\Throwable $e) {
-                $this->logger->error(sprintf('the retry lock could not be released (%s: %s); it expires after %d s', get_class($e), $e->getMessage(), RetryLock::TTL_SECONDS));
+                $this->logger->error(sprintf('the retry lock could not be released (%s: %s); it expires after %d s', get_class($e), ErrorText::message($e), RetryLock::TTL_SECONDS));
             }
         }
     }
@@ -108,7 +109,7 @@ final class LazyTrigger
         try {
             $this->failures->recordGlobal(self::FAILURE_CODE, $message);
         } catch (\Throwable $e) {
-            $this->logger->error(sprintf('%s; recording the failure failed too (%s: %s)', $message, get_class($e), $e->getMessage()));
+            $this->logger->error(sprintf('%s; recording the failure failed too (%s: %s)', $message, get_class($e), ErrorText::message($e)));
         }
     }
 }

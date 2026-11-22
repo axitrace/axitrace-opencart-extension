@@ -13,6 +13,7 @@ use Axitrace\OpenCart\Core\Config\FailureRecorder;
 use Axitrace\OpenCart\Core\EventId\Ga4TransactionEventId;
 use Axitrace\OpenCart\Core\Purchase\OrderRowRepository;
 use Axitrace\OpenCart\Core\Support\Time;
+use Axitrace\OpenCart\Core\Support\ErrorText;
 
 /**
  * `addOrder/after` (A4): OpenCart creates the order row inside the buyer's own confirm request, so
@@ -87,11 +88,11 @@ final class SnapshotWriter
         try {
             $work();
         } catch (\Throwable $e) {
-            $message = sprintf('recording the attribution of order %d failed (%s: %s); its purchase is sent without browser ids.', $orderId, get_class($e), $e->getMessage());
+            $message = sprintf('recording the attribution of order %d failed (%s: %s); its purchase is sent without browser ids.', $orderId, get_class($e), ErrorText::message($e));
             try {
                 $this->failures->record(self::FAILURE_CODE, $message, $storeId);
             } catch (\Throwable $recordError) {
-                $this->logger->error(sprintf('%s; recording the failure failed too (%s: %s)', $message, get_class($recordError), $recordError->getMessage()));
+                $this->logger->error(sprintf('%s; recording the failure failed too (%s: %s)', $message, get_class($recordError), ErrorText::message($recordError)));
             }
         }
     }

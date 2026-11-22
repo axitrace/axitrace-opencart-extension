@@ -123,6 +123,24 @@ final class ExtensionConfigTest extends TestCase
         self::assertSame(['cod', 'free_checkout'], $config->codCodes(0));
     }
 
+    public function testTheRefundedReturnActionIsLookedUpOnlyWhenNeededAndOnce(): void
+    {
+        $calls = 0;
+        $source = static function () use (&$calls): array {
+            ++$calls;
+
+            return [4];
+        };
+        $config = new ExtensionConfig(new InMemoryConfigStore([0 => [ExtensionConfig::RETURN_ACTION_IDS => '2']]), true, $source);
+
+        self::assertTrue($config->isEnabled(0) === false && $config->publicKey(0) === '');
+        self::assertSame([2], $config->returnActionIds(0));
+        self::assertSame(0, $calls, 'a saved value needs no lookup');
+        self::assertSame([4], $config->returnActionIds(7));
+        self::assertSame([4], $config->returnActionIds(8));
+        self::assertSame(1, $calls);
+    }
+
     public function testListsRoundTrip(): void
     {
         self::assertSame('5,1,2', ExtensionConfig::joinList([5, 1, 2]));

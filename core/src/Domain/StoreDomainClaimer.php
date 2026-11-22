@@ -12,6 +12,7 @@ use Axitrace\OpenCart\Core\Config\FailureRecorder;
 use Axitrace\OpenCart\Core\Config\StoreCredentials;
 use Axitrace\OpenCart\Core\Install\StateStore;
 use Axitrace\OpenCart\Core\Version;
+use Axitrace\OpenCart\Core\Support\ErrorText;
 
 /**
  * Claims the storefront domains of the shop for its AxiTrace workspace (T14), so the domain is
@@ -70,7 +71,7 @@ final class StoreDomainClaimer
 
             return $statuses;
         } catch (\Throwable $e) {
-            $this->failures->recordGlobal(self::FAILURE_CODE, sprintf('The store domain could not be verified (%s: %s); it is tried again within a day.', get_class($e), $e->getMessage()));
+            $this->failures->recordGlobal(self::FAILURE_CODE, sprintf('The store domain could not be verified (%s: %s); it is tried again within a day.', get_class($e), ErrorText::message($e)));
 
             return [];
         }

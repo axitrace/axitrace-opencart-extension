@@ -19,6 +19,7 @@ use Axitrace\OpenCart\Core\Normalizer\OrderEventNormalizer;
 use Axitrace\OpenCart\Core\Refund\RefundService;
 use Axitrace\OpenCart\Core\Retry\FailedEventQueue;
 use Axitrace\OpenCart\Core\Snapshot\SnapshotBuilder;
+use Axitrace\OpenCart\Core\Support\ErrorText;
 
 /**
  * The order history event (`addOrderHistory/after` on OpenCart 3, `addHistory/after` on 4): turns
@@ -106,11 +107,11 @@ final class PurchaseService
             $storeId = $order->storeId();
             $this->process($order, $statusId);
         } catch (\Throwable $e) {
-            $message = sprintf('handling the status change of order %d to status %d failed (%s: %s)', $orderId, $statusId, get_class($e), $e->getMessage());
+            $message = sprintf('handling the status change of order %d to status %d failed (%s: %s)', $orderId, $statusId, get_class($e), ErrorText::message($e));
             try {
                 $this->failures->record(self::FAILURE_CODE, $message, $storeId);
             } catch (\Throwable $recordError) {
-                $this->logger->error(sprintf('%s; recording the failure failed too (%s: %s)', $message, get_class($recordError), $recordError->getMessage()));
+                $this->logger->error(sprintf('%s; recording the failure failed too (%s: %s)', $message, get_class($recordError), ErrorText::message($recordError)));
             }
         }
     }
@@ -227,7 +228,7 @@ final class PurchaseService
             $result = $this->sender->send($payload, $storeId);
         } catch (\Throwable $e) {
             // Whether the request left is unknown: the same event id makes a resend safe.
-            $result = DeliveryResult::retry(sprintf('%s: %s', get_class($e), substr($e->getMessage(), 0, 200)));
+            $result = DeliveryResult::retry(sprintf('%s: %s', get_class($e), ErrorText::message($e)));
         }
 
         if ($result->isSent()) {
@@ -252,7 +253,7 @@ final class PurchaseService
                 $orderId,
                 $result->error(),
                 get_class($e),
-                $e->getMessage()
+                ErrorText::message($e)
             ), $storeId);
         }
     }

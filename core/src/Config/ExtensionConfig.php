@@ -95,18 +95,24 @@ final class ExtensionConfig
 
     private bool $openCart4;
 
-    /** @var list<int> */
-    private array $defaultReturnActionIds;
+    /** @var callable(): list<int> */
+    private $returnActionIdsSource;
+
+    /** @var list<int>|null resolved on first need */
+    private ?array $defaultReturnActionIds = null;
 
     /**
-     * @param list<int> $defaultReturnActionIds the ids of the return action named "Refunded" in
-     *        this shop (1 on OpenCart 3 and 4.0.2.x, 4 on 4.1.x): the default of a store that never saved
+     * @param (callable(): list<int>)|null $defaultReturnActionIds the ids of the return action named
+     *        "Refunded" in this shop (1 on OpenCart 3 and 4.0.2.x, 4 on 4.1.x), the default of a store
+     *        that never saved; called once, and only when that default is needed (a database read)
      */
-    public function __construct(ConfigStoreInterface $store, bool $openCart4, array $defaultReturnActionIds = self::DEFAULT_RETURN_ACTION_IDS)
+    public function __construct(ConfigStoreInterface $store, bool $openCart4, ?callable $defaultReturnActionIds = null)
     {
         $this->store = $store;
         $this->openCart4 = $openCart4;
-        $this->defaultReturnActionIds = $defaultReturnActionIds;
+        $this->returnActionIdsSource = $defaultReturnActionIds ?? static function (): array {
+            return self::DEFAULT_RETURN_ACTION_IDS;
+        };
     }
 
     /**
@@ -314,7 +320,14 @@ final class ExtensionConfig
         if ($value !== null) {
             return $value;
         }
+        if ($key === self::RETURN_ACTION_IDS) {
+            if ($this->defaultReturnActionIds === null) {
+                $this->defaultReturnActionIds = ($this->returnActionIdsSource)();
+            }
 
-        return self::defaults($this->openCart4, $this->defaultReturnActionIds)[$key] ?? '';
+            return self::joinList($this->defaultReturnActionIds);
+        }
+
+        return self::defaults($this->openCart4)[$key] ?? '';
     }
 }

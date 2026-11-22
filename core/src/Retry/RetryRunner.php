@@ -16,6 +16,7 @@ use Axitrace\OpenCart\Core\Purchase\PurchaseLedger;
 use Axitrace\OpenCart\Core\Purchase\PurchaseSender;
 use Axitrace\OpenCart\Core\Refund\RefundLedger;
 use Axitrace\OpenCart\Core\Refund\RefundSender;
+use Axitrace\OpenCart\Core\Support\ErrorText;
 
 /**
  * Resends due rows of the failed event queue, in a batch and within a time budget (lazy trigger:
@@ -131,7 +132,7 @@ final class RetryRunner
 
             return 'parked';
         } catch (\Throwable $e) {
-            $result = DeliveryResult::retry(sprintf('%s: %s', get_class($e), substr($e->getMessage(), 0, 200)));
+            $result = DeliveryResult::retry(sprintf('%s: %s', get_class($e), ErrorText::message($e)));
         }
 
         if ($result->isSent()) {
@@ -144,7 +145,7 @@ final class RetryRunner
                     $event->isRefund() ? 'refund' : 'purchase',
                     $event->eventId(),
                     get_class($e),
-                    $e->getMessage()
+                    ErrorText::message($e)
                 ));
             }
 
@@ -169,17 +170,17 @@ final class RetryRunner
 
     private function rowFailed(FailedEvent $event, \Throwable $e): void
     {
-        $message = sprintf('retrying the %s %s failed (%s: %s).', $event->isRefund() ? 'refund' : 'purchase', $event->eventId(), get_class($e), $e->getMessage());
+        $message = sprintf('retrying the %s %s failed (%s: %s).', $event->isRefund() ? 'refund' : 'purchase', $event->eventId(), get_class($e), ErrorText::message($e));
         try {
-            $changed = $this->queue->recordFailure($event, substr(sprintf('%s: %s', get_class($e), $e->getMessage()), 0, 300), $this->clock->now());
+            $changed = $this->queue->recordFailure($event, substr(sprintf('%s: %s', get_class($e), ErrorText::message($e)), 0, 300), $this->clock->now());
             $message .= $changed === 0 ? ' The row is no longer queued; check the delivery log.' : ' It is tried again after the backoff.';
         } catch (\Throwable $queueError) {
-            $message .= sprintf(' Counting the attempt failed too (%s: %s), so it is retried at the next run.', get_class($queueError), $queueError->getMessage());
+            $message .= sprintf(' Counting the attempt failed too (%s: %s), so it is retried at the next run.', get_class($queueError), ErrorText::message($queueError));
         }
         try {
             $this->failures->recordGlobal(self::FAILURE_CODE, $message);
         } catch (\Throwable $recordError) {
-            $this->logger->error(sprintf('%s; recording the failure failed too (%s: %s)', $message, get_class($recordError), $recordError->getMessage()));
+            $this->logger->error(sprintf('%s; recording the failure failed too (%s: %s)', $message, get_class($recordError), ErrorText::message($recordError)));
         }
     }
 

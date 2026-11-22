@@ -7,6 +7,7 @@ namespace Axitrace\OpenCart\Core\Install;
 
 use Axitrace\OpenCart\Core\Adapter\ConfigStoreInterface;
 use Axitrace\OpenCart\Core\Config\SecretKeyVault;
+use Axitrace\OpenCart\Core\Support\ErrorText;
 
 /**
  * The platform-neutral part of uninstall (T13): the five tables, the settings of EVERY store and
@@ -51,7 +52,7 @@ final class Uninstaller
             try {
                 $step();
             } catch (\Throwable $e) {
-                $errors[] = sprintf('Removing the AxiTrace %s failed (%s: %s).', $name, get_class($e), $e->getMessage());
+                $errors[] = sprintf('Removing the AxiTrace %s failed (%s: %s).', $name, get_class($e), ErrorText::message($e));
             }
         }
 

@@ -6,6 +6,7 @@ declare(strict_types=1);
 namespace Axitrace\OpenCart\Core\Config;
 
 use Axitrace\OpenCart\Core\Adapter\SecureRandomInterface;
+use Axitrace\OpenCart\Core\Support\ErrorText;
 
 /**
  * Keeps the workspace secret key encrypted in the OpenCart settings (A12). AES-256-GCM with a key
@@ -164,7 +165,7 @@ final class SecretKeyVault
 
             $plaintext = openssl_decrypt((string) hex2bin($parts[3]), self::CIPHER, $key, OPENSSL_RAW_DATA, (string) hex2bin($parts[1]), (string) hex2bin($parts[2]), self::AAD);
         } catch (\Throwable $e) {
-            return $this->fail(sprintf('The AxiTrace secret key could not be decrypted (%s: %s); re-enter the secret key.', get_class($e), $e->getMessage()), $storeId);
+            return $this->fail(sprintf('The AxiTrace secret key could not be decrypted (%s: %s); re-enter the secret key.', get_class($e), ErrorText::message($e)), $storeId);
         }
 
         if (!is_string($plaintext) || preg_match(ExtensionConfig::SECRET_KEY_PATTERN, $plaintext) !== 1) {

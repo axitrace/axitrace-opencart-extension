@@ -19,6 +19,7 @@ use Axitrace\OpenCart\Core\Normalizer\ConversionValueBasis;
 use Axitrace\OpenCart\Core\Refund\ReturnRecord;
 use Axitrace\OpenCart\Core\Storefront\HeaderRenderer;
 use Axitrace\OpenCart\Core\Version;
+use Axitrace\OpenCart\Core\Support\ErrorText;
 
 /**
  * The admin side of both branches: install and uninstall, the settings page of one store (form,
@@ -58,7 +59,7 @@ final class Admin
 
             return $errors;
         } catch (\Throwable $e) {
-            return [sprintf('AxiTrace could not create its tables (%s: %s).', get_class($e), $e->getMessage())];
+            return [sprintf('AxiTrace could not create its tables (%s: %s).', get_class($e), ErrorText::message($e))];
         }
 
         $errors = [];
@@ -96,7 +97,7 @@ final class Admin
             try {
                 $deleteEvent($code);
             } catch (\Throwable $e) {
-                $errors[] = sprintf('Removing the event %s failed (%s: %s).', $code, get_class($e), $e->getMessage());
+                $errors[] = sprintf('Removing the event %s failed (%s: %s).', $code, get_class($e), ErrorText::message($e));
             }
         }
 
@@ -465,11 +466,11 @@ final class Admin
         try {
             return $work();
         } catch (\Throwable $e) {
-            $message = sprintf('the %s event failed (%s: %s)', $what, get_class($e), $e->getMessage());
+            $message = sprintf('the %s event failed (%s: %s)', $what, get_class($e), ErrorText::message($e));
             try {
                 $this->services->failures()->record(self::FAILURE_CODE, $message, 0);
             } catch (\Throwable $recordError) {
-                $this->services->oc('log')->write('AxiTrace ERROR: ' . $message . '; recording it failed too (' . get_class($recordError) . ': ' . $recordError->getMessage() . ')');
+                $this->services->oc('log')->write('AxiTrace ERROR: ' . $message . '; recording it failed too (' . get_class($recordError) . ': ' . ErrorText::message($recordError) . ')');
             }
 
             return $fallback;

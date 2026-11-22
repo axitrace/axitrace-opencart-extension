@@ -14,6 +14,8 @@ final class FakeOrderReader implements OrderReaderInterface
 
     public bool $throw = false;
 
+    public string $throwMessage = 'database gone';
+
     public function add(OrderData $order): self
     {
         $this->orders[$order->orderId()] = $order;
@@ -24,7 +26,7 @@ final class FakeOrderReader implements OrderReaderInterface
     public function order(int $orderId): ?OrderData
     {
         if ($this->throw) {
-            throw new \RuntimeException('database gone');
+            throw new \RuntimeException($this->throwMessage, 1062);
         }
 
         return $this->orders[$orderId] ?? null;

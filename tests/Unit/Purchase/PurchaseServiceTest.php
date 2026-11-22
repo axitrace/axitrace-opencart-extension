@@ -230,7 +230,39 @@ final class PurchaseServiceTest extends TestCase
         $p->snapshots->onOrderAdded(1, 0, new FakeRequest());
 
         self::assertSame(PurchaseService::FAILURE_CODE, $p->failures->all(0)[0]['code']);
-        self::assertStringContainsString('RuntimeException: database gone', $p->failures->all(0)[0]['message']);
+        self::assertStringContainsString('RuntimeException: code 1062, database gone', $p->failures->all(0)[0]['message']);
+    }
+
+    public function testADatabaseErrorNeverPutsTheSqlOrBuyerDataIntoTheLogOrTheAdminPage(): void
+    {
+        $p = (new Pipeline())->enable();
+        $p->orders->throw = true;
+        $p->orders->throwMessage = "Error: Duplicate entry 'ada.tester@example.com' for key 'email'<br />Error No: 1062<br />INSERT INTO `oc_axitrace_failed_event` SET payload = '{\"email\":\"ada.tester@example.com\",\"phone\":\"+44 20 7946 0000\"}'";
+
+        $p->purchases->onHistory(1, 1);
+        $p->snapshots->onOrderAdded(1, 0, new FakeRequest());
+
+        $recorded = json_encode($p->failures->all(0)) . json_encode($p->logger->lines);
+        self::assertStringNotContainsString('ada.tester@example.com', (string) $recorded);
+        self::assertStringNotContainsString('7946', (string) $recorded);
+        self::assertStringNotContainsString('INSERT', (string) $recorded);
+        self::assertStringContainsString('code 1062, Error: Duplicate entry ? for key ?', $p->failures->all(0)[0]['message']);
+    }
+
+    public function testAQueueWriteFailureKeepsTheSqlOutOfTheRecord(): void
+    {
+        $p = (new Pipeline())->enable();
+        $p->http->willAnswer(\Axitrace\OpenCart\Core\Adapter\HttpResponse::transportError('timeout'));
+        $p->orders->add(OcFixtures::order('3.0.3.8', 'a-cod-order'));
+        $p->db->failOn = 'oc_axitrace_failed_event';
+
+        $p->purchases->onHistory(1, 1);
+
+        $failure = $p->failures->all(0)[0];
+        self::assertSame(PurchaseSender::FAILURE_QUEUE_WRITE, $failure['code']);
+        self::assertStringNotContainsString('ada.tester@example.com', $failure['message']);
+        self::assertStringNotContainsString('INSERT', $failure['message']);
+        self::assertFalse(PurchaseLedger::isClaimed($p->row(1)), 'neither delivered nor queued: the claim is given back');
     }
 
     public function testRefundedAfterSendReportsAFullRefund(): void

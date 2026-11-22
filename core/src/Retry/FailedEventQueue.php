@@ -283,7 +283,8 @@ final class FailedEventQueue
         return $changed;
     }
 
-    private function isQueued(string $eventId, string $endpoint): bool
+    /** True when a delivery of this event id waits in the queue (not dead, not parked). */
+    public function isQueued(string $eventId, string $endpoint): bool
     {
         return $this->db->select(sprintf(
             "SELECT `id` FROM `%saxitrace_failed_event` WHERE `event_id` = '%s' AND `endpoint` = '%s' AND `status` = '%s' LIMIT 1",

@@ -14,6 +14,7 @@ use Axitrace\OpenCart\Core\Storefront\StorefrontProduct;
 use Axitrace\OpenCart\Core\Version;
 use Axitrace\OpenCart\Core\Domain\DomainProof;
 use Axitrace\OpenCart\Core\Retry\CronResponder;
+use Axitrace\OpenCart\Core\Support\ErrorText;
 
 /**
  * The catalog side of both branches: the analytics block (L1), the header fallback (L2), the
@@ -172,11 +173,13 @@ final class Storefront
      */
     public function history(array $args): void
     {
-        $orderId = isset($args[0]) && is_numeric($args[0]) ? (int) $args[0] : 0;
-        $statusId = isset($args[1]) && is_numeric($args[1]) ? (int) $args[1] : 0;
-        if ($orderId > 0) {
-            $this->services->purchases()->onHistory($orderId, $statusId);
-        }
+        $this->guarded('order history', function () use ($args): void {
+            $orderId = isset($args[0]) && is_numeric($args[0]) ? (int) $args[0] : 0;
+            $statusId = isset($args[1]) && is_numeric($args[1]) ? (int) $args[1] : 0;
+            if ($orderId > 0) {
+                $this->services->purchases()->onHistory($orderId, $statusId);
+            }
+        });
     }
 
     /**
@@ -383,11 +386,11 @@ final class Storefront
         try {
             return $work();
         } catch (\Throwable $e) {
-            $message = sprintf('the %s event failed (%s: %s)', $what, get_class($e), $e->getMessage());
+            $message = sprintf('the %s event failed (%s: %s)', $what, get_class($e), ErrorText::message($e));
             try {
                 $this->services->failures()->record(self::FAILURE_CODE, $message, $this->services->storeId());
             } catch (\Throwable $recordError) {
-                $this->services->oc('log')->write('AxiTrace ERROR: ' . $message . '; recording it failed too (' . get_class($recordError) . ': ' . $recordError->getMessage() . ')');
+                $this->services->oc('log')->write('AxiTrace ERROR: ' . $message . '; recording it failed too (' . get_class($recordError) . ': ' . ErrorText::message($recordError) . ')');
             }
 
             return $fallback;

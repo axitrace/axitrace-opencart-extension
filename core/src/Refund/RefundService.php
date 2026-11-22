@@ -20,6 +20,7 @@ use Axitrace\OpenCart\Core\Purchase\OrderLine;
 use Axitrace\OpenCart\Core\Purchase\OrderRowRepository;
 use Axitrace\OpenCart\Core\Purchase\PurchaseLedger;
 use Axitrace\OpenCart\Core\Retry\FailedEventQueue;
+use Axitrace\OpenCart\Core\Support\ErrorText;
 
 /**
  * Reports refunds and cancellations of orders whose purchase the extension sent (T10, A9), for
@@ -32,7 +33,8 @@ use Axitrace\OpenCart\Core\Retry\FailedEventQueue;
  *    x returned quantity, capped at what is still refundable ({@see onReturn()}). A later Refunded
  *    status then refunds only the remainder.
  *
- * Sent only for an order whose purchase was claimed (sent or queued), with tracking enabled and a
+ * Sent only for an order whose purchase was delivered or still waits in the retry queue (a refused
+ * or given-up purchase gets no refund either), with tracking enabled and a
  * secret key for the ORDER's store. No key is an expected setup, logged as info.
  * `axitrace_refund` guarantees one send per refund id. Never throws.
  */
@@ -155,6 +157,12 @@ final class RefundService
             // Never sent (or placed before the extension was installed): AxiTrace has nothing to reduce.
             return null;
         }
+        if (!PurchaseLedger::isSent($row) && !$this->queue->isQueued((string) $row['event_id'], FailedEventQueue::ENDPOINT_PIXEL)) {
+            // Claimed but the purchase was refused or given up: AxiTrace never got it, so no refund either.
+            $this->logger->info(sprintf('refund of order %d not reported: its purchase never reached AxiTrace.', $orderId));
+
+            return null;
+        }
 
         $order = $this->orders->order($orderId);
         if ($order === null) {
@@ -197,7 +205,7 @@ final class RefundService
                 $this->queue->park($refundId, FailedEventQueue::ENDPOINT_REFUND, $storeId, $body, 'AxiTrace rejected the secret key (HTTP 401): enter a valid secret key, then click Retry now.', $this->clock->now());
             });
         } catch (\Throwable $e) {
-            $result = DeliveryResult::retry(sprintf('%s: %s', get_class($e), substr($e->getMessage(), 0, 200)));
+            $result = DeliveryResult::retry(sprintf('%s: %s', get_class($e), ErrorText::message($e)));
         }
 
         if ($result->isSent()) {
@@ -233,12 +241,12 @@ final class RefundService
                 $orderId,
                 $deliveryError,
                 get_class($e),
-                $e->getMessage()
+                ErrorText::message($e)
             );
             try {
                 $this->ledger->release($refundId);
             } catch (\Throwable $releaseError) {
-                $message .= sprintf(' Releasing its reservation failed too (%s: %s).', get_class($releaseError), $releaseError->getMessage());
+                $message .= sprintf(' Releasing its reservation failed too (%s: %s).', get_class($releaseError), ErrorText::message($releaseError));
             }
             $this->failures->record(self::FAILURE_QUEUE_WRITE, $message, $storeId);
 
@@ -262,12 +270,12 @@ final class RefundService
         try {
             $work();
         } catch (\Throwable $e) {
-            $message = sprintf('reporting the %s of order %d failed (%s: %s)', $what, $orderId, get_class($e), $e->getMessage());
+            $message = sprintf('reporting the %s of order %d failed (%s: %s)', $what, $orderId, get_class($e), ErrorText::message($e));
             try {
                 $row = $orderId > 0 ? $this->rows->find($orderId) : null;
                 $this->failures->record(self::FAILURE_CODE, $message, (int) ($row['store_id'] ?? 0));
             } catch (\Throwable $recordError) {
-                $this->logger->error(sprintf('%s; recording the failure failed too (%s: %s)', $message, get_class($recordError), $recordError->getMessage()));
+                $this->logger->error(sprintf('%s; recording the failure failed too (%s: %s)', $message, get_class($recordError), ErrorText::message($recordError)));
             }
         }
     }
