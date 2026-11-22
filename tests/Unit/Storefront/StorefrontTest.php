@@ -137,8 +137,10 @@ final class StorefrontTest extends TestCase
 
         $cart = new CartView('EUR', 50.0, [['product' => $product, 'quantity' => 2]]);
         self::assertSame(2, $factory->beginCheckout($cart)['itemCount']);
-        self::assertSame('cod', $factory->paymentInfo($cart, 'cod.cod')['paymentType']);
-        self::assertArrayNotHasKey('paymentType', $factory->paymentInfo($cart, '<bad>'));
+        $paymentInfo = $factory->paymentInfo($cart, 'cod.cod');
+        self::assertSame('cod', $paymentInfo['payment_type']);
+        self::assertArrayNotHasKey('paymentType', $paymentInfo);
+        self::assertArrayNotHasKey('payment_type', $factory->paymentInfo($cart, '<bad>'));
     }
 
     /**

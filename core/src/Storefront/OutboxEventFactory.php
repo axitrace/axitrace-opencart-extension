@@ -49,7 +49,9 @@ final class OutboxEventFactory
         $data = $this->cartData($cart);
         $code = strtolower(trim(explode('.', $paymentCode)[0]));
         if (preg_match('/^[a-z0-9_]{1,64}$/', $code) === 1) {
-            $data['paymentType'] = $code;
+            // The key the SDK passes through and ingestion stores (track_handler.go reads
+            // params["payment_type"]); a camelCase key reached ClickHouse as an empty payment_type.
+            $data['payment_type'] = $code;
         }
 
         return $data;
