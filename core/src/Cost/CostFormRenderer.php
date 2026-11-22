@@ -29,8 +29,9 @@ final class CostFormRenderer
     /**
      * @param list<array{id: int, label: string}> $optionValues the product's option values
      * @param array<int, float>                   $costs        stored costs, option value id (0 = product) => cost
+     * @param string                              $warning      shown at the top of the card (the last save was refused)
      */
-    public function render(array $optionValues, array $costs, int $bootstrap): string
+    public function render(array $optionValues, array $costs, int $bootstrap, string $warning = ''): string
     {
         $t = $this->translator;
         $panel = $bootstrap === self::BOOTSTRAP_3 ? 'panel panel-default' : 'card mb-3';
@@ -41,6 +42,7 @@ final class CostFormRenderer
         $html = sprintf('<div id="%s" class="%s">', self::CARD_ID, $panel)
             . sprintf('<div class="%s">%s</div>', $heading, self::e($t->trans('text_cost_card_title')))
             . sprintf('<div class="%s">', $body)
+            . ($warning !== '' ? $this->renderWarning($warning, $bootstrap) : '')
             . sprintf('<div class="%s"><label class="control-label form-label" for="axitrace-cost-product">%s</label>', $group, self::e($t->trans('entry_cost_price')))
             . sprintf(
                 '<input type="text" inputmode="decimal" name="%s[product]" id="axitrace-cost-product" value="%s" class="form-control">',
@@ -70,10 +72,31 @@ final class CostFormRenderer
         return $html . '</div></div>';
     }
 
+    /**
+     * A visible alert in place of the card when it cannot be built (never a silently missing card).
+     * The message is escaped here.
+     */
+    public function renderError(string $message, int $bootstrap): string
+    {
+        return sprintf(
+            '<div id="%s" class="alert alert-danger" role="alert">%s</div>',
+            self::CARD_ID . '-error',
+            self::e($this->translator->trans('error_cost_card', ['error' => $message]))
+        );
+    }
+
+    /**
+     * A warning shown inside the card (for example: the last save had an invalid cost).
+     */
+    public function renderWarning(string $message, int $bootstrap): string
+    {
+        return sprintf('<div class="alert alert-warning" role="alert">%s</div>', self::e($message));
+    }
+
     /** Inserts the card before the last `</form>`; the HTML is returned unchanged when there is none or the card is there. */
     public static function inject(string $html, string $card): string
     {
-        if ($card === '' || strpos($html, 'id="' . self::CARD_ID . '"') !== false) {
+        if ($card === '' || strpos($html, 'id="' . self::CARD_ID) !== false) {
             return $html;
         }
         $position = strripos($html, '</form>');

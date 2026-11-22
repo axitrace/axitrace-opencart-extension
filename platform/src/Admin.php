@@ -256,19 +256,32 @@ final class Admin
     // ------------------------------------------------------------------------------ admin events
 
     /** The cost price card inside the product form (view after-event). */
+    public const SESSION_COST_WARNINGS = 'axitrace_cost_warnings';
+
+    /**
+     * The cost price card; when it cannot be built, a visible alert in its place (logged and
+     * recorded), never a form that silently lacks the card.
+     */
     public function productForm(string $output): string
     {
-        return $this->guarded('product form', function () use ($output): string {
+        $bootstrap = $this->services->isOpenCart4() ? CostFormRenderer::BOOTSTRAP_5 : CostFormRenderer::BOOTSTRAP_3;
+        try {
             $request = new OcRequest($this->services->oc('request'));
             $productId = is_numeric($request->get('product_id')) ? (int) $request->get('product_id') : 0;
             $card = $this->services->costForm()->render(
                 $productId > 0 ? $this->productOptionValues($productId) : [],
                 $productId > 0 ? $this->services->costs()->forProduct($productId) : [],
-                $this->services->isOpenCart4() ? CostFormRenderer::BOOTSTRAP_5 : CostFormRenderer::BOOTSTRAP_3
+                $bootstrap,
+                $this->takeCostWarning($productId)
             );
 
             return CostFormRenderer::inject($output, $card);
-        }, $output);
+        } catch (\Throwable $e) {
+            $error = get_class($e) . ': ' . ErrorText::message($e);
+            $this->failed('product form', $e);
+
+            return CostFormRenderer::inject($output, $this->services->costForm()->renderError($error, $bootstrap));
+        }
     }
 
     public function productSave(int $productId): void
@@ -282,7 +295,15 @@ final class Admin
                 return;
             }
             if (!$input->isValid()) {
-                $this->services->failures()->record('cost_price_invalid', sprintf('The AxiTrace cost price of product %d was not saved: %s.', $productId, implode(', ', $input->errors())), 0);
+                $t = $this->services->translator();
+                $errors = [];
+                foreach ($input->errors() as $key) {
+                    $errors[] = $t->trans($key);
+                }
+                // Shown in the card the next time the product is opened, and on the settings page.
+                $session = $this->services->oc('session');
+                $session->data[self::SESSION_COST_WARNINGS][$productId] = $t->trans('warning_cost_not_saved', ['errors' => implode(' ', $errors)]);
+                $this->services->failures()->recordGlobal('cost_price_invalid', sprintf('The AxiTrace cost price of product %d was not saved: %s', $productId, implode(' ', $errors)), false, (string) $productId);
 
                 return;
             }
@@ -319,6 +340,18 @@ final class Admin
     }
 
     // ------------------------------------------------------------------------------ helpers
+
+    private function takeCostWarning(int $productId): string
+    {
+        $session = $this->services->oc('session');
+        if ($session === null || !isset($session->data[self::SESSION_COST_WARNINGS][$productId])) {
+            return '';
+        }
+        $warning = (string) $session->data[self::SESSION_COST_WARNINGS][$productId];
+        unset($session->data[self::SESSION_COST_WARNINGS][$productId]);
+
+        return $warning;
+    }
 
     private function upgradeIfNeeded(): void
     {
@@ -466,14 +499,20 @@ final class Admin
         try {
             return $work();
         } catch (\Throwable $e) {
-            $message = sprintf('the %s event failed (%s: %s)', $what, get_class($e), ErrorText::message($e));
-            try {
-                $this->services->failures()->record(self::FAILURE_CODE, $message, 0);
-            } catch (\Throwable $recordError) {
-                $this->services->oc('log')->write('AxiTrace ERROR: ' . $message . '; recording it failed too (' . get_class($recordError) . ': ' . ErrorText::message($recordError) . ')');
-            }
+            $this->failed($what, $e);
 
             return $fallback;
+        }
+    }
+
+    /** Logged and recorded shop-wide: an admin event has no store of its own. */
+    private function failed(string $what, \Throwable $e): void
+    {
+        $message = sprintf('the %s event failed (%s: %s)', $what, get_class($e), ErrorText::message($e));
+        try {
+            $this->services->failures()->recordGlobal(self::FAILURE_CODE, $message, true);
+        } catch (\Throwable $recordError) {
+            $this->services->oc('log')->write('AxiTrace CRITICAL: ' . $message . '; recording it failed too (' . get_class($recordError) . ': ' . ErrorText::message($recordError) . ')');
         }
     }
 }

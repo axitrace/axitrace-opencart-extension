@@ -37,6 +37,30 @@ final class CostTest extends TestCase
         self::assertSame([], $costs->forProducts([]));
     }
 
+    public function testAFailedSaveKeepsTheCostsTheProductHad(): void
+    {
+        $db = SqliteDb::withSchema();
+        $costs = new ProductCostRepository($db);
+        $costs->save(42, 12.5, [40 => 2.0]);
+        $db->failOn = 'REPLACE INTO `oc_axitrace_product_cost`';
+
+        try {
+            $costs->save(42, 9.0, []);
+            self::fail('the write fails');
+        } catch (\Exception $e) {
+            self::assertSame([0 => 12.5, 40 => 2.0], $costs->forProduct(42));
+        }
+    }
+
+    public function testTheErrorAlertIsEscaped(): void
+    {
+        $html = (new CostFormRenderer(new EchoTranslator()))->renderError('<script>alert(1)</script>', CostFormRenderer::BOOTSTRAP_5);
+
+        self::assertStringNotContainsString('<script>', $html);
+        self::assertStringContainsString('id="axitrace-cost-card-error"', $html);
+        self::assertSame(1, substr_count(CostFormRenderer::inject('<form></form>', $html), 'axitrace-cost-card-error'));
+    }
+
     public function testUnitCostInASecondCurrency(): void
     {
         $line = new OrderLine(1, 42, 'M', 'Chair', 1, 100.0, 0.0, [40]);

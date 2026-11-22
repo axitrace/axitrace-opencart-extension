@@ -192,7 +192,7 @@ final class Storefront
             $groupId = $customer !== null && $customer->isLogged() ? (int) $customer->getGroupId() : null;
 
             return $this->services->status()->body($this->services->storeId(), $groupId, $this->services->outbox());
-        }, '{"tracked":true,"events":[]}');
+        }, StatusResponder::FALLBACK_BODY);
     }
 
     /**
@@ -200,13 +200,15 @@ final class Storefront
      */
     public function cron(): array
     {
-        $request = new OcRequest($this->services->oc('request'));
-        $answer = $this->services->cron()->respond($request->get('token'));
-        if ($answer['status'] === 200) {
-            $this->services->claimTrigger()->maybeSchedule(false);
-        }
+        return $this->routeGuarded('cron', function (): array {
+            $request = new OcRequest($this->services->oc('request'));
+            $answer = $this->services->cron()->respond($request->get('token'));
+            if ($answer['status'] === 200) {
+                $this->services->claimTrigger()->maybeSchedule(false);
+            }
 
-        return $answer + ['headers' => CronResponder::HEADERS];
+            return $answer + ['headers' => CronResponder::HEADERS];
+        });
     }
 
     /**
@@ -214,11 +216,37 @@ final class Storefront
      */
     public function proof(): array
     {
-        $request = new OcRequest($this->services->oc('request'));
-        $storeId = $this->services->storeId();
-        $answer = $this->services->proof()->answer($request->get('nonce'), $this->services->storeHosts()->store($storeId), $request->host());
+        return $this->routeGuarded('domain proof', function (): array {
+            $request = new OcRequest($this->services->oc('request'));
+            $storeId = $this->services->storeId();
+            $answer = $this->services->proof()->answer($request->get('nonce'), $this->services->storeHosts()->store($storeId), $request->host());
 
-        return $answer + ['headers' => DomainProof::HEADERS];
+            return $answer + ['headers' => DomainProof::HEADERS];
+        });
+    }
+
+    /**
+     * A route that never shows a PHP error page: a failure answers a plain 500 and is recorded
+     * shop-wide (the cron and the proof are called by machines, not by a store visitor).
+     *
+     * @param callable(): array{status: int, body: string, headers: array<string, string>} $work
+     *
+     * @return array{status: int, body: string, headers: array<string, string>}
+     */
+    private function routeGuarded(string $what, callable $work): array
+    {
+        try {
+            return $work();
+        } catch (\Throwable $e) {
+            $message = sprintf('the %s route failed (%s: %s)', $what, get_class($e), ErrorText::message($e));
+            try {
+                $this->services->failures()->recordGlobal(self::FAILURE_CODE, $message);
+            } catch (\Throwable $recordError) {
+                $this->services->oc('log')->write('AxiTrace ERROR: ' . $message . '; recording it failed too (' . get_class($recordError) . ': ' . ErrorText::message($recordError) . ')');
+            }
+
+            return ['status' => 500, 'body' => "Internal error\n", 'headers' => ['Content-Type' => 'text/plain; charset=utf-8', 'Cache-Control' => 'no-store, private, max-age=0']];
+        }
     }
 
     private function block(): string

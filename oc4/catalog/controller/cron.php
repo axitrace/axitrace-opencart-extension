@@ -22,7 +22,7 @@ class Cron extends \Opencart\System\Engine\Controller {
 	private function send(array $answer): void {
 		$protocol = $this->request->server['SERVER_PROTOCOL'] ?? 'HTTP/1.1';
 		if ($answer['status'] !== 200) {
-			$this->response->addHeader($protocol . ' ' . $answer['status'] . ' ' . ($answer['status'] === 403 ? 'Forbidden' : ($answer['status'] === 404 ? 'Not Found' : 'Bad Request')));
+			$this->response->addHeader($protocol . ' ' . $answer['status'] . ' ' . ($answer['status'] === 403 ? 'Forbidden' : ($answer['status'] === 404 ? 'Not Found' : ($answer['status'] === 500 ? 'Internal Server Error' : 'Bad Request'))));
 		}
 		foreach ($answer['headers'] as $name => $value) {
 			$this->response->addHeader($name . ': ' . $value);

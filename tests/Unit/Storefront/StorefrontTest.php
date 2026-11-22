@@ -124,6 +124,23 @@ final class StorefrontTest extends TestCase
         self::assertStringStartsWith('{"tracked":true,"events":[]', $responder->body(0, 1, $outbox));
     }
 
+    public function testAnEventThatCannotBeEncodedStaysInTheOutbox(): void
+    {
+        $store = new InMemoryConfigStore([0 => [ExtensionConfig::STATUS => '1', ExtensionConfig::PUBLIC_KEY => self::PK]]);
+        $config = new ExtensionConfig($store, false);
+        $responder = new StatusResponder($config, new CustomerGroupExclusion($config));
+        $outbox = new Outbox(new ArraySession(), new FixedRandom());
+        $outbox->push('begin_checkout', ['value' => NAN]);
+
+        try {
+            $responder->body(0, null, $outbox);
+            self::fail('the body cannot be encoded');
+        } catch (\JsonException $e) {
+            self::assertCount(1, $outbox->peek(), 'not drained: the event is not lost');
+        }
+        self::assertStringNotContainsString('tracked', StatusResponder::FALLBACK_BODY);
+    }
+
     public function testOutboxEventShapes(): void
     {
         $factory = new OutboxEventFactory();

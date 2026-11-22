@@ -75,8 +75,6 @@ final class ProductCostRepository
             throw new \InvalidArgumentException('A cost needs a product id.');
         }
 
-        $this->delete($productId);
-
         $values = [];
         if ($productCost !== null) {
             $values[] = sprintf("(%d, %d, '%s')", $productId, self::PRODUCT_LEVEL, self::decimal($productCost));
@@ -86,14 +84,30 @@ final class ProductCostRepository
                 $values[] = sprintf("(%d, %d, '%s')", $productId, $optionValueId, self::decimal($adjustment));
             }
         }
-        if ($values === []) {
-            return;
+        // Upsert first, then delete what is no longer there: a failure half way never leaves the
+        // product without the costs it had (the old rows stay until the new ones are written).
+        $kept = [];
+        if ($values !== []) {
+            $this->db->execute(sprintf(
+                'REPLACE INTO `%saxitrace_product_cost` (`product_id`, `option_value_id`, `cost`) VALUES %s',
+                $this->db->prefix(),
+                implode(', ', $values)
+            ));
+            if ($productCost !== null) {
+                $kept[] = self::PRODUCT_LEVEL;
+            }
+            foreach ($adjustments as $optionValueId => $adjustment) {
+                if ($optionValueId > 0 && abs($adjustment) >= 0.00005) {
+                    $kept[] = $optionValueId;
+                }
+            }
         }
 
-        $this->db->execute(sprintf(
-            'INSERT INTO `%saxitrace_product_cost` (`product_id`, `option_value_id`, `cost`) VALUES %s',
+        $this->db->update(sprintf(
+            'DELETE FROM `%saxitrace_product_cost` WHERE `product_id` = %d%s',
             $this->db->prefix(),
-            implode(', ', $values)
+            $productId,
+            $kept === [] ? '' : ' AND `option_value_id` NOT IN (' . implode(',', array_map('intval', $kept)) . ')'
         ));
     }
 

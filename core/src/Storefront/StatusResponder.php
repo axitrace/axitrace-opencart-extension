@@ -47,8 +47,19 @@ final class StatusResponder
         return ['tracked' => $tracked, 'events' => $tracked ? $events : []];
     }
 
+    /**
+     * The encoded answer. The outbox is emptied only after the body was built and encoded, so an
+     * event that cannot be encoded stays for the next request instead of being lost.
+     */
     public function body(int $storeId, ?int $customerGroupId, Outbox $outbox): string
     {
-        return StorefrontJson::encode($this->respond($storeId, $customerGroupId, $outbox));
+        $tracked = $this->config->isEnabled($storeId) && !$this->exclusion->excludes($customerGroupId, $storeId);
+        $body = StorefrontJson::encode(['tracked' => $tracked, 'events' => $tracked ? $outbox->peek() : []]);
+        $outbox->drain();
+
+        return $body;
     }
+
+    /** What the route answers when the status cannot be computed: no events, no "tracked" claim. */
+    public const FALLBACK_BODY = '{"events":[]}';
 }

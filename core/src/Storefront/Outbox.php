@@ -42,6 +42,16 @@ final class Outbox
     }
 
     /**
+     * Every pending item, left in the outbox.
+     *
+     * @return list<array{event: string, eventSalt: string, data: array<string, mixed>}>
+     */
+    public function peek(): array
+    {
+        return $this->items();
+    }
+
+    /**
      * Returns every pending item and empties the outbox.
      *
      * @return list<array{event: string, eventSalt: string, data: array<string, mixed>}>

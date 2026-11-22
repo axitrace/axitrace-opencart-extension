@@ -115,6 +115,8 @@ return [
     'error_openssl_missing' => 'AxiTrace needs the PHP openssl extension.',
     'error_install' => 'AxiTrace was installed with problems: %errors%',
     'error_cost_price' => 'The cost price is a number of at least 0.',
+    'error_cost_card' => 'AxiTrace cost price could not be loaded: %error%',
+    'warning_cost_not_saved' => 'The AxiTrace cost price of this product was not saved at the last save: %errors% Correct it and save again.',
     'error_cost_adjustment' => 'A cost adjustment is a number, for example 2.50 or -1.25.',
 
     'text_cost_card_title' => 'AxiTrace cost price',
