@@ -260,9 +260,10 @@ final class PurchaseService
             try {
                 $this->ledger->markSent($orderId, $this->clock->now());
             } catch (\Throwable $e) {
+                // Two separate writes: the due time first, so the sweep runs even if the second fails.
+                $this->wakeSweep();
                 $this->afterFailure(function () use ($orderId): void {
                     $this->ledger->markDeliveredPending($orderId);
-                    $this->queue->markDueBy($this->clock->now()->modify(sprintf('+%d minutes', RetryRunner::STALE_CLAIM_MINUTES)));
                 });
                 // AxiTrace has it: say so plainly, so nobody re-sends it by hand.
                 $this->failures->record(self::FAILURE_DELIVERED_STATE, sprintf(
@@ -277,18 +278,33 @@ final class PurchaseService
         }
 
         $eventId = (string) $payload['eventSalt'];
+        if ($result->isFinalFailure()) {
+            // The terminal marker on its own, before the dead row: its failure is not a queue failure.
+            try {
+                $this->ledger->markFailed($orderId, $this->clock->now());
+            } catch (\Throwable $e) {
+                $this->failures->record(RetryRunner::FAILURE_MARKER, sprintf(
+                    'The purchase of order %d was refused by AxiTrace, but its failure marker was not written (%s: %s); a refund of this order may be reported although AxiTrace never got the purchase.',
+                    $orderId,
+                    get_class($e),
+                    ErrorText::message($e)
+                ), $storeId, false, (string) $orderId);
+            }
+        }
         try {
             if ($result->isFinalFailure()) {
                 $this->queue->addDead($eventId, FailedEventQueue::ENDPOINT_PIXEL, $storeId, $payload, $result->error(), $this->clock->now());
-                $this->ledger->markFailed($orderId, $this->clock->now());
             } else {
                 $this->queue->enqueue($eventId, FailedEventQueue::ENDPOINT_PIXEL, $storeId, $payload, $result->error(), $this->clock->now());
             }
         } catch (\Throwable $e) {
             // Neither delivered nor queued. The claim and its pending payload stay: the retry
             // runner's stale-claim sweep queues it again with the same eventSalt. The due time
-            // makes the lazy trigger run even on a shop without cron and with nothing queued.
-            $this->wakeSweep();
+            // makes the lazy trigger run even on a shop without cron and with nothing queued. A
+            // refused purchase (failed for good) needs no recovery.
+            if (!$result->isFinalFailure()) {
+                $this->wakeSweep();
+            }
             $this->failures->record(PurchaseSender::FAILURE_QUEUE_WRITE, sprintf(
                 'The purchase of order %d was not delivered (%s) and could not be queued for a retry (%s: %s); it is queued again by the next retry run.',
                 $orderId,

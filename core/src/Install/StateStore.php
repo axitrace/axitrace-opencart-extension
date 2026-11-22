@@ -32,6 +32,11 @@ final class StateStore
     public const SCHEMA_VERSION = 'schema_version';
     /** Shop-wide: failures of the shared retry queue, JSON ({@see \Axitrace\OpenCart\Core\Config\FailureRecorder}). */
     public const QUEUE_FAILURE = 'queue_failure';
+    /** Shop-wide: consecutive stale-claim sweep failures, and the Unix time the next sweep may run. */
+    public const SWEEP_FAILURES = 'sweep_failures';
+    public const SWEEP_RETRY_AT = 'sweep_retry_at';
+    /** Shop-wide: Unix time of the last failed schema upgrade attempt (retried at most every 10 min). */
+    public const UPGRADE_FAILED_AT = 'upgrade_failed_at';
     /** Per store: failures of the store's orders and settings, JSON. */
     public const LAST_FAILURE = 'last_failure';
     /** Per store: time of the last 2xx from AxiTrace (ISO 8601). */

@@ -39,6 +39,8 @@ final class RetryRunner
     public const FAILURE_CODE = 'retry_row_failed';
     public const FAILURE_GIVEN_UP = 'delivery_given_up';
     public const FAILURE_STALE_CLAIM = 'stale_claim_recovered';
+    public const FAILURE_MARKER = 'failure_marker_not_saved';
+    public const FAILURE_SWEEP = 'stale_claim_sweep_failed';
 
     /** A claim without a delivery or a queue row after this long is recovered by {@see sweepStaleClaims()}. */
     public const STALE_CLAIM_MINUTES = 15;
@@ -134,7 +136,13 @@ final class RetryRunner
             'due time' => function (): void {
                 // A claim nothing has queued yet must still wake the lazy trigger.
                 $claim = $this->rows->oldestOpenClaim();
-                $this->queue->refreshDueAt($claim === null ? null : $claim->getTimestamp() + self::STALE_CLAIM_MINUTES * 60);
+                $claimDue = $claim === null ? null : $claim->getTimestamp() + self::STALE_CLAIM_MINUTES * 60;
+                $sweepRetryAt = $this->queue->sweepRetryAt();
+                if ($claimDue !== null && $sweepRetryAt !== null) {
+                    // A sweep in backoff: the claim waits too.
+                    $claimDue = max($claimDue, $sweepRetryAt);
+                }
+                $this->queue->refreshDueAt($claimDue);
             },
         ];
         foreach ($steps as $name => $step) {
@@ -155,38 +163,71 @@ final class RetryRunner
      */
     public function sweepStaleClaims(\DateTimeImmutable $now): int
     {
+        $retryAt = $this->queue->sweepRetryAt();
+        if ($retryAt !== null && $retryAt > $now->getTimestamp()) {
+            return 0;
+        }
+
         $recovered = 0;
+        $failed = false;
         foreach ($this->rows->staleClaims($now->modify(sprintf('-%d minutes', self::STALE_CLAIM_MINUTES)), 50) as $row) {
-            $orderId = (int) $row['order_id'];
-            $eventId = (string) $row['event_id'];
-            if ((string) $row['pending_payload'] === PurchaseLedger::DELIVERED) {
-                // AxiTrace has it; only the SENT mark was missing.
-                $this->ledger->markSent($orderId, $now);
-                ++$recovered;
-                $this->failures->recordGlobal(self::FAILURE_STALE_CLAIM, sprintf('The purchase of order %d had been delivered but was not marked sent; it is now.', $orderId), false, (string) $orderId);
-                continue;
+            try {
+                $recovered += $this->recoverClaim($row, $now);
+            } catch (\Throwable $e) {
+                $failed = true;
+                $this->failures->recordGlobal(self::FAILURE_SWEEP, sprintf(
+                    'Recovering the stale claim of order %d failed (%s: %s); it is tried again after a backoff.',
+                    (int) $row['order_id'],
+                    get_class($e),
+                    ErrorText::message($e)
+                ), false, (string) $row['order_id']);
             }
-            $payload = json_decode((string) $row['pending_payload'], true);
-            if (is_array($payload) && $eventId !== '') {
-                $clean = [];
-                foreach ($payload as $key => $value) {
-                    $clean[(string) $key] = $value;
-                }
-                $this->queue->enqueue($eventId, FailedEventQueue::ENDPOINT_PIXEL, (int) $row['store_id'], $clean, 'recovered: the purchase was claimed but neither delivered nor queued', $now);
-                $what = 'queued again';
-            } else {
-                $this->ledger->releaseClaim($orderId);
-                $what = 'released for the next status change';
-            }
-            ++$recovered;
-            $this->failures->recordGlobal(self::FAILURE_STALE_CLAIM, sprintf(
-                'The purchase of order %d was claimed but neither delivered nor queued (an interrupted request or a failed queue write); it was %s.',
-                $orderId,
-                $what
-            ), false, (string) $orderId);
+        }
+
+        if ($failed) {
+            $this->queue->recordSweepFailure($now);
+        } else {
+            $this->queue->clearSweepFailures();
         }
 
         return $recovered;
+    }
+
+    /**
+     * @param array<string, string|null> $row
+     *
+     * @return int 1 when the claim was recovered
+     */
+    private function recoverClaim(array $row, \DateTimeImmutable $now): int
+    {
+        $orderId = (int) $row['order_id'];
+        $eventId = (string) $row['event_id'];
+        if ((string) $row['pending_payload'] === PurchaseLedger::DELIVERED) {
+            // AxiTrace has it; only the SENT mark was missing.
+            $this->ledger->markSent($orderId, $now);
+            $this->failures->recordGlobal(self::FAILURE_STALE_CLAIM, sprintf('The purchase of order %d had been delivered but was not marked sent; it is now.', $orderId), false, (string) $orderId);
+
+            return 1;
+        }
+        $payload = json_decode((string) $row['pending_payload'], true);
+        if (is_array($payload) && $eventId !== '') {
+            $clean = [];
+            foreach ($payload as $key => $value) {
+                $clean[(string) $key] = $value;
+            }
+            $this->queue->enqueue($eventId, FailedEventQueue::ENDPOINT_PIXEL, (int) $row['store_id'], $clean, 'recovered: the purchase was claimed but neither delivered nor queued', $now);
+            $what = 'queued again';
+        } else {
+            $this->ledger->releaseClaim($orderId);
+            $what = 'released for the next status change';
+        }
+        $this->failures->recordGlobal(self::FAILURE_STALE_CLAIM, sprintf(
+            'The purchase of order %d was claimed but neither delivered nor queued (an interrupted request or a failed queue write); it was %s.',
+            $orderId,
+            $what
+        ), false, (string) $orderId);
+
+        return 1;
     }
 
     private function retry(FailedEvent $event): string
@@ -242,17 +283,21 @@ final class RetryRunner
         }
 
         if ($result->isFinalFailure()) {
+            // The terminal marker first: once the row is dead nothing else would set it.
+            $this->markPurchaseFailed($event, $payload, $now);
             $this->queue->markDead($event, $result->error(), $now);
             $this->releaseRefund($event, $payload);
-            $this->markPurchaseFailed($event, $payload, $now);
 
             return 'dead';
         }
 
-        $isDead = $this->queue->recordFailure($event, $result->error(), $now) > 0 && FailedEventQueue::diesAtNextFailure($event);
+        $dies = FailedEventQueue::diesAtNextFailure($event);
+        if ($dies) {
+            $this->markPurchaseFailed($event, $payload, $now);
+        }
+        $isDead = $this->queue->recordFailure($event, $result->error(), $now) > 0 && $dies;
         if ($isDead) {
             $this->releaseRefund($event, $payload);
-            $this->markPurchaseFailed($event, $payload, $now);
             $this->failures->recordGlobal(self::FAILURE_GIVEN_UP, sprintf(
                 'The %s %s was given up after %d attempts (%s). It stays in the delivery log for %d days.',
                 $event->isRefund() ? 'refund' : 'purchase',
@@ -320,8 +365,18 @@ final class RetryRunner
     private function markPurchaseFailed(FailedEvent $event, array $payload, \DateTimeImmutable $now): void
     {
         $orderId = $this->orderIdOf($event, $payload);
-        if ($orderId !== null) {
+        if ($orderId === null) {
+            return;
+        }
+        try {
             $this->ledger->markFailed($orderId, $now);
+        } catch (\Throwable $e) {
+            $this->failures->record(self::FAILURE_MARKER, sprintf(
+                'The purchase of order %d was refused or given up, but its failure marker was not written (%s: %s); a refund of this order may be reported although AxiTrace never got the purchase.',
+                $orderId,
+                get_class($e),
+                ErrorText::message($e)
+            ), $event->storeId(), false, (string) $orderId);
         }
     }
 

@@ -24,6 +24,9 @@ final class SqliteDb implements DbGatewayInterface
     /** A write mentioning this text fails like OpenCart's driver does (the SQL in the message). */
     public string $failOn = '';
 
+    /** @var list<string> more texts, each failing a write that mentions it */
+    public array $failOnAny = [];
+
     public function __construct(string $prefix = 'oc_')
     {
         $this->pdo = new \PDO('sqlite::memory:');
@@ -124,7 +127,15 @@ final class SqliteDb implements DbGatewayInterface
 
     private function failIfAsked(string $sql): void
     {
-        if ($this->failOn !== '' && strpos($sql, $this->failOn) !== false) {
+        $texts = $this->failOnAny;
+        if ($this->failOn !== '') {
+            $texts[] = $this->failOn;
+        }
+        $hit = false;
+        foreach ($texts as $text) {
+            $hit = $hit || strpos($sql, $text) !== false;
+        }
+        if ($hit) {
             throw new \Exception('Error: Table is full<br />Error No: 1114<br />' . $sql, 1114);
         }
     }

@@ -294,6 +294,43 @@ final class RetryTest extends TestCase
         self::assertTrue(PurchaseLedger::isSent($p->row(1)));
     }
 
+    public function testARefusalWhoseMarkerCannotBeWrittenIsRecordedAndTheRowStillDies(): void
+    {
+        $p = $this->queuedPurchase();
+        $p->http->willAnswer(new HttpResponse(400, [], 'refused'));
+        $p->clock->advance(301);
+        $p->db->failOn = 'SET `purchase_failed_at`';
+
+        $p->runner->run(5, 1.5);
+
+        self::assertSame('dead', $p->queueRows()[0]['status']);
+        self::assertContains(RetryRunner::FAILURE_MARKER, array_column($p->failures->all(0), 'code'));
+    }
+
+    public function testAFailingStaleClaimIsRecordedAndBacksOff(): void
+    {
+        $p = (new Pipeline())->enable();
+        $p->http->willAnswer(HttpResponse::transportError('timeout'));
+        $p->orders->add(OcFixtures::order('3.0.3.8', 'a-cod-order'));
+        $p->db->failOn = 'INSERT INTO `oc_axitrace_failed_event`';
+        $p->purchases->onHistory(1, 1);
+        $p->clock->advance(RetryRunner::STALE_CLAIM_MINUTES * 60 + 1);
+
+        self::assertSame(0, $p->runner->sweepStaleClaims($p->clock->now()), 'the re-queue keeps failing');
+        self::assertContains(RetryRunner::FAILURE_SWEEP, array_column($p->failures->allWithGlobal(0), 'code'));
+        $retryAt = $p->queue->sweepRetryAt();
+        self::assertSame($p->clock->now()->getTimestamp() + FailedEventQueue::BASE_DELAY_SECONDS, $retryAt);
+
+        $p->runner->run(5, 1.5);
+        self::assertGreaterThanOrEqual((int) $retryAt, (int) $p->queue->dueAt(), 'the due time is not left in the past');
+        self::assertFalse($p->trigger->maybeSchedule(true), 'no retry run on the next page view');
+
+        $p->db->failOn = '';
+        $p->clock->advance(FailedEventQueue::BASE_DELAY_SECONDS + 1);
+        self::assertSame(1, $p->runner->sweepStaleClaims($p->clock->now()));
+        self::assertNull($p->queue->sweepRetryAt(), 'a clean sweep resets the backoff');
+    }
+
     public function testCronRouteNeedsTheToken(): void
     {
         $p = new Pipeline();

@@ -221,6 +221,37 @@ final class FailedEventQueue
         return ctype_digit($raw) && (int) $raw > 0 ? (int) $raw : null;
     }
 
+    /**
+     * The stale-claim sweep failed on a row: the next sweep waits min(5 min x 2^(n-1), 6 h), so a
+     * row that keeps failing never puts `retry_due_at` permanently in the past (a retry run on
+     * every page view). Returns the Unix time the next sweep may run.
+     */
+    public function recordSweepFailure(\DateTimeImmutable $now): int
+    {
+        $failures = (int) $this->state->get(StateStore::SWEEP_FAILURES) + 1;
+        $retryAt = $now->getTimestamp() + self::backoffSeconds($failures);
+        $this->state->set(StateStore::SWEEP_FAILURES, (string) $failures);
+        $this->state->set(StateStore::SWEEP_RETRY_AT, (string) $retryAt);
+
+        return $retryAt;
+    }
+
+    public function clearSweepFailures(): void
+    {
+        if ($this->state->get(StateStore::SWEEP_FAILURES) !== null) {
+            $this->state->delete(StateStore::SWEEP_FAILURES);
+            $this->state->delete(StateStore::SWEEP_RETRY_AT);
+        }
+    }
+
+    /** The Unix time before which the sweep waits after failures, or null. */
+    public function sweepRetryAt(): ?int
+    {
+        $raw = trim((string) $this->state->get(StateStore::SWEEP_RETRY_AT));
+
+        return ctype_digit($raw) ? (int) $raw : null;
+    }
+
     /** Lowers `retry_due_at` to $when when that is earlier than the stored value. */
     public function markDueBy(\DateTimeImmutable $when): void
     {

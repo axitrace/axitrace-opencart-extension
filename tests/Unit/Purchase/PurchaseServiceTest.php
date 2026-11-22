@@ -352,6 +352,33 @@ final class PurchaseServiceTest extends TestCase
         self::assertStringContainsString('WAS delivered', $p->failures->all(0)[0]['message']);
     }
 
+    public function testARefusalWhoseMarkerFailsIsNotReportedAsAQueueFailure(): void
+    {
+        $p = (new Pipeline())->enable();
+        $p->http->willAnswer(new HttpResponse(400, [], 'refused'));
+        $p->orders->add(OcFixtures::order('3.0.3.8', 'a-cod-order'));
+        $p->db->failOn = 'SET `purchase_failed_at`';
+
+        $p->purchases->onHistory(1, 1);
+
+        $codes = array_column($p->failures->all(0), 'code');
+        self::assertContains(\Axitrace\OpenCart\Core\Retry\RetryRunner::FAILURE_MARKER, $codes);
+        self::assertNotContains(PurchaseSender::FAILURE_QUEUE_WRITE, $codes);
+        self::assertSame('dead', $p->queueRows()[0]['status'], 'the dead row is still written');
+        self::assertNull($p->queue->dueAt(), 'no sweep wake-up for a refused purchase');
+    }
+
+    public function testTheSweepIsWokenEvenWhenTheDeliveredMarkFailsToo(): void
+    {
+        $p = (new Pipeline())->enable();
+        $p->orders->add(OcFixtures::order('3.0.3.8', 'a-cod-order'));
+        $p->db->failOnAny = ['SET `purchase_sent_at`', "SET `pending_payload` = 'delivered'"];
+
+        $p->purchases->onHistory(1, 1);
+
+        self::assertSame($p->clock->now()->getTimestamp() + \Axitrace\OpenCart\Core\Retry\RetryRunner::STALE_CLAIM_MINUTES * 60, $p->queue->dueAt());
+    }
+
     public function testConsentModeAllWithoutAnySnapshotIsRecordedNotJustLogged(): void
     {
         $p = (new Pipeline(true))->enable(0, Pipeline::PK, Pipeline::SK, [ExtensionConfig::CONSENT_MODE => 'all']);
