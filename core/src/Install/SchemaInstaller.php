@@ -122,7 +122,16 @@ final class SchemaInstaller
                 if ($this->columnExists($table, $column)) {
                     continue;
                 }
-                $this->db->execute(sprintf('ALTER TABLE `%s%s` ADD COLUMN `%s` %s', $this->db->prefix(), $table, $column, $definition));
+                try {
+                    $this->db->execute(sprintf('ALTER TABLE `%s%s` ADD COLUMN `%s` %s', $this->db->prefix(), $table, $column, $definition));
+                } catch (\Throwable $e) {
+                    // Another request added it meanwhile (MySQL 1060 "Duplicate column name"): done.
+                    if ($this->columnExists($table, $column)) {
+                        continue;
+                    }
+
+                    throw $e;
+                }
                 $added[] = $table . '.' . $column;
             }
         }
@@ -130,7 +139,12 @@ final class SchemaInstaller
         return $added;
     }
 
-    /** Portable: selecting a missing column fails on MySQL and on the SQLite test engine alike. */
+    /**
+     * Portable: selecting a missing column fails on MySQL and on the SQLite test engine alike.
+     * Asked again after a failed ALTER (another request may have added the column meanwhile).
+     *
+     * @phpstan-impure
+     */
     private function columnExists(string $table, string $column): bool
     {
         try {

@@ -407,6 +407,11 @@ final class Services
         return new SchemaInstaller($this->db(), $this->state(), new NativeSecureRandom());
     }
 
+    public function schemaUpgrade(): \Axitrace\OpenCart\Core\Install\SchemaUpgrade
+    {
+        return new \Axitrace\OpenCart\Core\Install\SchemaUpgrade($this->schema(), $this->state(), $this->failures(), $this->clock(), $this->scheduler());
+    }
+
     public function uninstaller(): Uninstaller
     {
         return new Uninstaller($this->schema(), $this->settings(), $this->vault());

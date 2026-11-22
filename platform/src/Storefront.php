@@ -313,15 +313,12 @@ final class Storefront
 
     /**
      * The schema upgrade of a new extension version, also for a shop whose admin is never opened:
-     * one state read per request, the upgrade itself only while the stored version is lower.
+     * one state read per request; the upgrade after the response, throttled after a failure.
      */
     public function upgradeIfNeeded(): void
     {
         $this->guarded('schema upgrade', function (): void {
-            $schema = $this->services->schema();
-            if ($schema->needsUpgrade()) {
-                $schema->upgrade();
-            }
+            $this->services->schemaUpgrade()->maybeUpgrade();
         });
     }
 

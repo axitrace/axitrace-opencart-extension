@@ -282,6 +282,7 @@ final class Admin
             try {
                 $alert = $this->services->costForm()->renderError($error, $bootstrap);
             } catch (\Throwable $renderError) {
+                $this->failed('cost price alert', $renderError);
                 $alert = self::plainCostAlert($error);
             }
 
