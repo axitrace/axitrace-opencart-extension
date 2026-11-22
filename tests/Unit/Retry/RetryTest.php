@@ -195,6 +195,105 @@ final class RetryTest extends TestCase
         self::assertContains(RetryRunner::FAILURE_GIVEN_UP, array_column($p->failures->allWithGlobal(0), 'code'));
     }
 
+    public function testAFailedQueueWriteIsRecoveredByTheLazyTriggerOnAShopWithoutCron(): void
+    {
+        $p = (new Pipeline())->enable();
+        $p->http->willAnswer(HttpResponse::transportError('timeout'));
+        $p->orders->add(OcFixtures::order('3.0.3.8', 'a-cod-order'));
+        $p->db->failOn = 'INSERT INTO `oc_axitrace_failed_event`';
+        $p->purchases->onHistory(1, 1);
+        $p->db->failOn = '';
+        self::assertSame([], $p->queueRows(), 'nothing was queued');
+
+        self::assertFalse($p->trigger->maybeSchedule(true), 'not stale yet');
+        $p->clock->advance(RetryRunner::STALE_CLAIM_MINUTES * 60 + 1);
+        self::assertTrue($p->trigger->maybeSchedule(true), 'the claim itself makes the trigger due');
+        $p->scheduler->runAll();
+        self::assertCount(1, $p->queueRows(), 'the sweep queued it again');
+
+        $p->clock->advance(301);
+        self::assertTrue($p->trigger->maybeSchedule(true));
+        $p->scheduler->runAll();
+        self::assertTrue(PurchaseLedger::isSent($p->row(1)));
+        self::assertSame($p->http->body(0)['eventSalt'], $p->http->body(1)['eventSalt']);
+    }
+
+    public function testAnOpenClaimWithNothingQueuedSetsTheDueTime(): void
+    {
+        $p = (new Pipeline())->enable();
+        $p->snapshots->onOrderAdded(1, 0, new FakeRequest());
+        $p->ledger->claim(1, 'status', $p->clock->now());
+
+        $p->runner->run(5, 1.5);
+
+        self::assertSame($p->clock->now()->getTimestamp() + RetryRunner::STALE_CLAIM_MINUTES * 60, $p->queue->dueAt());
+    }
+
+    public function testTheSweepLimitNeverFillsUpWithQueuedClaims(): void
+    {
+        $p = (new Pipeline())->enable();
+        for ($order = 1; $order <= 60; ++$order) {
+            $p->snapshots->onOrderAdded($order, 0, new FakeRequest());
+            $p->ledger->claim($order, 'status', $p->clock->now());
+            $p->queue->enqueue((string) $p->row($order)['event_id'], FailedEventQueue::ENDPOINT_PIXEL, 0, ['event' => 'transaction.charge', 'orderId' => (string) $order], 'timeout', $p->clock->now());
+        }
+        $p->snapshots->onOrderAdded(61, 0, new FakeRequest());
+        $p->ledger->claim(61, 'status', $p->clock->now());
+
+        $p->clock->advance(RetryRunner::STALE_CLAIM_MINUTES * 60 + 1);
+
+        self::assertSame(1, $p->runner->sweepStaleClaims($p->clock->now()));
+        self::assertFalse(PurchaseLedger::isClaimed($p->row(61)), 'the orphan behind 60 queued claims was found');
+    }
+
+    public function testARefusedPurchaseIsFailedForGoodEvenAfterItsDeadRowIsPruned(): void
+    {
+        $p = (new Pipeline())->enable();
+        $p->http->willAnswer(new HttpResponse(400, [], 'eventSalt required'));
+        $p->orders->add(OcFixtures::order('3.0.3.8', 'a-cod-order'));
+        $p->purchases->onHistory(1, 1);
+        self::assertTrue(PurchaseLedger::isFailed($p->row(1)));
+        self::assertNull($p->row(1)['pending_payload']);
+
+        $p->clock->advance((FailedEventQueue::DEAD_RETENTION_DAYS + 1) * 86400);
+        $p->runner->run(5, 1.5);
+        self::assertSame([], $p->queueRows(), 'the dead row was pruned');
+        self::assertSame(0, $p->runner->sweepStaleClaims($p->clock->now()), 'never resurrected');
+
+        $p->purchases->onHistory(1, 11);
+        self::assertCount(1, $p->http->requests, 'and never refunded');
+    }
+
+    public function testAPurchaseGivenUpByTheRetriesIsFailedForGood(): void
+    {
+        $p = $this->queuedPurchase();
+        for ($i = 0; $i < 12; ++$i) {
+            $p->http->willAnswer(new HttpResponse(503));
+            $p->clock->advance(FailedEventQueue::MAX_DELAY_SECONDS + 1);
+            $p->trigger->runLocked(RetryRunner::LAZY_BATCH, RetryRunner::LAZY_BUDGET_SECONDS);
+        }
+
+        self::assertTrue(PurchaseLedger::isFailed($p->row(1)));
+    }
+
+    public function testADeliveredRetryWhoseSentMarkFailsIsNeverSentAgain(): void
+    {
+        $p = $this->queuedPurchase();
+        $p->clock->advance(301);
+        $p->db->failOn = 'SET `purchase_sent_at`';
+        $p->runner->run(5, 1.5);
+        $p->db->failOn = '';
+        self::assertCount(2, $p->http->requests);
+        self::assertSame([], $p->queueRows());
+        self::assertSame(PurchaseLedger::DELIVERED, $p->row(1)['pending_payload']);
+
+        $p->clock->advance(RetryRunner::STALE_CLAIM_MINUTES * 60 + 1);
+        $p->runner->run(5, 1.5);
+
+        self::assertCount(2, $p->http->requests, 'no third request');
+        self::assertTrue(PurchaseLedger::isSent($p->row(1)));
+    }
+
     public function testCronRouteNeedsTheToken(): void
     {
         $p = new Pipeline();

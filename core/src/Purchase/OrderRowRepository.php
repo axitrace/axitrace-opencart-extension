@@ -95,19 +95,39 @@ final class OrderRowRepository
     }
 
     /**
-     * Claims older than the cutoff that never reached SENT (a crash or a failed queue write between
-     * the claim and the queue): the retry runner checks whether the queue still has them.
+     * Claims older than the cutoff that never reached SENT, are not failed for good and have no
+     * pixel row in the retry queue (a crash, or a queue write that failed): the retry runner
+     * recovers them. The exclusions are in SQL, so the limit never fills up with skipped rows.
      *
      * @return list<array<string, string|null>>
      */
     public function staleClaims(\DateTimeImmutable $cutoff, int $limit): array
     {
         return $this->db->select(sprintf(
-            "SELECT `order_id`, `store_id`, `event_id`, `pending_payload` FROM `%saxitrace_order` WHERE `purchase_claimed_at` IS NOT NULL AND `purchase_sent_at` IS NULL AND `purchase_claimed_at` < '%s' ORDER BY `purchase_claimed_at` LIMIT %d",
+            "SELECT `order_id`, `store_id`, `event_id`, `pending_payload`, `purchase_claimed_at` FROM `%saxitrace_order` `o`"
+            . " WHERE `o`.`purchase_claimed_at` IS NOT NULL AND `o`.`purchase_sent_at` IS NULL AND `o`.`purchase_failed_at` IS NULL AND `o`.`purchase_claimed_at` < '%s'"
+            . " AND NOT EXISTS (SELECT 1 FROM `%saxitrace_failed_event` `f` WHERE `f`.`event_id` = `o`.`event_id` AND `f`.`endpoint` = 'pixel')"
+            . ' ORDER BY `o`.`purchase_claimed_at` LIMIT %d',
             $this->db->prefix(),
             Time::utc($cutoff),
+            $this->db->prefix(),
             max(1, $limit)
         ));
+    }
+
+    /** The claim time of the oldest open claim (see {@see staleClaims()}), or null. */
+    public function oldestOpenClaim(): ?\DateTimeImmutable
+    {
+        $rows = $this->db->select(sprintf(
+            "SELECT MIN(`o`.`purchase_claimed_at`) AS `claimed` FROM `%saxitrace_order` `o`"
+            . ' WHERE `o`.`purchase_claimed_at` IS NOT NULL AND `o`.`purchase_sent_at` IS NULL AND `o`.`purchase_failed_at` IS NULL'
+            . " AND NOT EXISTS (SELECT 1 FROM `%saxitrace_failed_event` `f` WHERE `f`.`event_id` = `o`.`event_id` AND `f`.`endpoint` = 'pixel')",
+            $this->db->prefix(),
+            $this->db->prefix()
+        ));
+        $claimed = (string) ($rows[0]['claimed'] ?? '');
+
+        return $claimed === '' ? null : Time::fromUtc($claimed);
     }
 
     public function setRefundState(int $orderId, string $state, \DateTimeImmutable $now): void

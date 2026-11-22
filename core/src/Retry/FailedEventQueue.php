@@ -188,8 +188,13 @@ final class FailedEventQueue
         ));
     }
 
-    /** Recomputes `retry_due_at` from the table: the earliest queued row, or '' when none. */
-    public function refreshDueAt(): void
+    /**
+     * Recomputes `retry_due_at` from the table: the earliest queued row, or '' when none.
+     *
+     * @param int|null $alsoDueAt another Unix time the lazy trigger must run at (a stale claim
+     *                            to recover); the earlier of the two wins
+     */
+    public function refreshDueAt(?int $alsoDueAt = null): void
     {
         $rows = $this->db->select(sprintf(
             "SELECT MIN(`next_attempt_at`) AS `due` FROM `%saxitrace_failed_event` WHERE `status` = '%s'",
@@ -197,8 +202,15 @@ final class FailedEventQueue
             self::STATUS_QUEUED
         ));
         $due = (string) ($rows[0]['due'] ?? '');
+        $times = [];
+        if ($due !== '') {
+            $times[] = Time::fromUtc($due)->getTimestamp();
+        }
+        if ($alsoDueAt !== null && $alsoDueAt > 0) {
+            $times[] = $alsoDueAt;
+        }
 
-        $this->state->set(StateStore::RETRY_DUE_AT, $due === '' ? '' : (string) Time::fromUtc($due)->getTimestamp());
+        $this->state->set(StateStore::RETRY_DUE_AT, $times === [] ? '' : (string) min($times));
     }
 
     /** The Unix time the earliest queued row is due, or null when nothing is queued. */

@@ -157,7 +157,7 @@ final class RefundService
             // Never sent (or placed before the extension was installed): AxiTrace has nothing to reduce.
             return null;
         }
-        if (!PurchaseLedger::isSent($row) && $this->queue->hasStatus((string) $row['event_id'], FailedEventQueue::ENDPOINT_PIXEL, FailedEventQueue::STATUS_DEAD)) {
+        if (!PurchaseLedger::isSent($row) && PurchaseLedger::isFailed($row)) {
             // The purchase was refused or given up: AxiTrace never got it, so no refund either.
             $this->logger->info(sprintf('refund of order %d not reported: its purchase was refused by AxiTrace or given up.', $orderId));
 

@@ -18,6 +18,9 @@ use Axitrace\OpenCart\Core\Support\Time;
  */
 final class PurchaseLedger
 {
+    /** `pending_payload` of a purchase AxiTrace accepted whose SENT mark could not be written. */
+    public const DELIVERED = 'delivered';
+
     private DbGatewayInterface $db;
 
     public function __construct(DbGatewayInterface $db)
@@ -67,6 +70,36 @@ final class PurchaseLedger
         ));
     }
 
+    /**
+     * Terminal: AxiTrace refused the purchase or it was given up after every retry. The pending
+     * payload goes, the stale-claim sweep never touches it, and no refund is reported for it
+     * (the queue row that said so is pruned after 30 days; this marker stays).
+     */
+    public function markFailed(int $orderId, \DateTimeImmutable $now): void
+    {
+        $this->db->update(sprintf(
+            "UPDATE `%saxitrace_order` SET `purchase_failed_at` = '%s', `pending_payload` = NULL, `updated_at` = '%s' WHERE `order_id` = %d AND `purchase_sent_at` IS NULL",
+            $this->db->prefix(),
+            Time::utc($now),
+            Time::utc($now),
+            $orderId
+        ));
+    }
+
+    /**
+     * AxiTrace accepted the purchase but marking it sent failed: the pending payload is replaced by
+     * {@see DELIVERED} so the sweep marks it sent later instead of sending it again.
+     */
+    public function markDeliveredPending(int $orderId): void
+    {
+        $this->db->update(sprintf(
+            "UPDATE `%saxitrace_order` SET `pending_payload` = '%s' WHERE `order_id` = %d AND `purchase_sent_at` IS NULL",
+            $this->db->prefix(),
+            self::DELIVERED,
+            $orderId
+        ));
+    }
+
     /** Records that the order is not a sale (yet); does nothing once the order was claimed. */
     public function markVoid(int $orderId, \DateTimeImmutable $now): void
     {
@@ -93,6 +126,14 @@ final class PurchaseLedger
     public static function isSent(array $row): bool
     {
         return ($row['purchase_sent_at'] ?? null) !== null && $row['purchase_sent_at'] !== '';
+    }
+
+    /**
+     * @param array<string, string|null> $row
+     */
+    public static function isFailed(array $row): bool
+    {
+        return ($row['purchase_failed_at'] ?? null) !== null && $row['purchase_failed_at'] !== '';
     }
 
     /**

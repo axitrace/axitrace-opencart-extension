@@ -15,7 +15,8 @@ use Axitrace\OpenCart\Core\Adapter\SecureRandomInterface;
  *
  * - `axitrace_order`: one row per order seen at placement (attribution snapshot, event id) and the
  *   purchase ledger (claim, sent, void, refund state); `pending_payload` keeps a claimed purchase
- *   until it is delivered, so a claim whose queue write failed can still be recovered.
+ *   until it is delivered, so a claim whose queue write failed can still be recovered;
+ *   `purchase_failed_at` marks a purchase AxiTrace refused or that was given up (terminal).
  * - `axitrace_refund`: refunds and cancellations sent per order, UNIQUE refund id.
  * - `axitrace_failed_event`: the retry queue.
  * - `axitrace_product_cost`: the extension's own cost price (D3), product level at option value 0.
@@ -24,7 +25,7 @@ use Axitrace\OpenCart\Core\Adapter\SecureRandomInterface;
 final class SchemaInstaller
 {
     /** Bumped with every change of {@see createStatements()} or {@see addedColumns()}. */
-    public const SCHEMA_VERSION = 1;
+    public const SCHEMA_VERSION = 2;
 
     public const TABLES = [
         'axitrace_order',
@@ -71,14 +72,9 @@ final class SchemaInstaller
             throw new InstallRefusedException($unmet);
         }
 
-        foreach ($this->createStatements() as $sql) {
-            $this->db->execute($sql);
-        }
-
-        if ((string) $this->state->get(StateStore::CRON_TOKEN) === '') {
-            $this->state->set(StateStore::CRON_TOKEN, bin2hex($this->random->bytes(32)));
-        }
-        $this->state->set(StateStore::SCHEMA_VERSION, (string) self::SCHEMA_VERSION);
+        $this->createTables();
+        $this->addMissingColumns();
+        $this->finish();
     }
 
     /** True when the stored schema version is lower than this release's (admin page load runs {@see upgrade()}). */
@@ -95,18 +91,35 @@ final class SchemaInstaller
      */
     public function upgrade(): array
     {
-        $this->install();
+        $unmet = ($this->requirements)();
+        if ($unmet !== []) {
+            throw new InstallRefusedException($unmet);
+        }
 
+        $this->createTables();
+        $added = $this->addMissingColumns();
+        // Recorded last: an upgrade interrupted half way runs again at the next request.
+        $this->finish();
+
+        return $added;
+    }
+
+    private function createTables(): void
+    {
+        foreach ($this->createStatements() as $sql) {
+            $this->db->execute($sql);
+        }
+    }
+
+    /**
+     * @return list<string> the columns added, as table.column
+     */
+    private function addMissingColumns(): array
+    {
         $added = [];
         foreach (self::addedColumns() as $table => $columns) {
             foreach ($columns as $column => $definition) {
-                $exists = $this->db->select(sprintf(
-                    "SHOW COLUMNS FROM `%s%s` LIKE '%s'",
-                    $this->db->prefix(),
-                    $table,
-                    $this->db->escape($column)
-                ));
-                if ($exists !== []) {
+                if ($this->columnExists($table, $column)) {
                     continue;
                 }
                 $this->db->execute(sprintf('ALTER TABLE `%s%s` ADD COLUMN `%s` %s', $this->db->prefix(), $table, $column, $definition));
@@ -117,16 +130,42 @@ final class SchemaInstaller
         return $added;
     }
 
+    /** Portable: selecting a missing column fails on MySQL and on the SQLite test engine alike. */
+    private function columnExists(string $table, string $column): bool
+    {
+        try {
+            $this->db->select(sprintf('SELECT `%s` FROM `%s%s` LIMIT 1', $column, $this->db->prefix(), $table));
+
+            return true;
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    private function finish(): void
+    {
+        if ((string) $this->state->get(StateStore::CRON_TOKEN) === '') {
+            $this->state->set(StateStore::CRON_TOKEN, bin2hex($this->random->bytes(32)));
+        }
+        $this->state->set(StateStore::SCHEMA_VERSION, (string) self::SCHEMA_VERSION);
+    }
+
     /**
      * Columns added after a table was first released; {@see upgrade()} adds the missing ones
      * (CREATE TABLE IF NOT EXISTS leaves an existing table as it is). Never drops or rewrites. A
-     * change here bumps {@see SCHEMA_VERSION}. Version 1 is the first release: nothing added yet.
+     * change here bumps {@see SCHEMA_VERSION}.
      *
      * @return array<string, array<string, string>> table => column => definition
      */
     public static function addedColumns(): array
     {
-        return [];
+        return [
+            // Version 2: the claimed purchase until delivered, and the terminal failure marker.
+            'axitrace_order' => [
+                'pending_payload' => 'MEDIUMTEXT NULL',
+                'purchase_failed_at' => 'DATETIME NULL',
+            ],
+        ];
     }
 
     /** Drops the five tables (the runtime state, cron token included, goes with them). */
@@ -156,6 +195,7 @@ final class SchemaInstaller
                 . '`voided_at` DATETIME NULL,'
                 . '`refund_state` VARCHAR(32) NULL,'
                 . '`pending_payload` MEDIUMTEXT NULL,'
+                . '`purchase_failed_at` DATETIME NULL,'
                 . '`created_at` DATETIME NOT NULL,'
                 . '`updated_at` DATETIME NOT NULL,'
                 . 'PRIMARY KEY (`order_id`),'

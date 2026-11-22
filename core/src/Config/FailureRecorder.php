@@ -26,7 +26,9 @@ use Axitrace\OpenCart\Core\Install\StateStore;
  * subject: the entry keeps the latest message and the last {@see MAX_SUBJECTS} orders affected,
  * and a new order is always written. {@see clearSubject()} removes one order after its own
  * success; the entry goes away only when no affected order is left, so a success of another
- * order never hides a failure.
+ * order never hides a failure. Once more orders were affected than the list holds (`overflow`),
+ * the entry stays until the merchant dismisses it ({@see clear()}): the list cannot prove the
+ * others were delivered.
  */
 final class FailureRecorder
 {
@@ -73,7 +75,7 @@ final class FailureRecorder
             return;
         }
         $entries[$code]['subjects'] = array_values(array_diff($entries[$code]['subjects'], [$subject]));
-        if ($entries[$code]['subjects'] === []) {
+        if ($entries[$code]['subjects'] === [] && !$entries[$code]['overflow']) {
             unset($entries[$code]);
         }
         $this->write(StateStore::LAST_FAILURE, $storeId, $entries);
@@ -92,7 +94,7 @@ final class FailureRecorder
     /**
      * The failures of the store, newest first.
      *
-     * @return list<array{code: string, message: string, first_at: string, last_at: string, count: int, subjects: list<string>}>
+     * @return list<array{code: string, message: string, first_at: string, last_at: string, count: int, subjects: list<string>, overflow: bool}>
      */
     public function all(int $storeId): array
     {
@@ -102,7 +104,7 @@ final class FailureRecorder
     /**
      * The store's failures and the queue's, newest first: what the health panel shows.
      *
-     * @return list<array{code: string, message: string, first_at: string, last_at: string, count: int, subjects: list<string>}>
+     * @return list<array{code: string, message: string, first_at: string, last_at: string, count: int, subjects: list<string>, overflow: bool}>
      */
     public function allWithGlobal(int $storeId): array
     {
@@ -139,10 +141,13 @@ final class FailureRecorder
             $entries[$code]['message'] = $message;
             if ($newSubject) {
                 $entries[$code]['subjects'][] = (string) $subject;
-                $entries[$code]['subjects'] = array_slice($entries[$code]['subjects'], -self::MAX_SUBJECTS);
+                if (count($entries[$code]['subjects']) > self::MAX_SUBJECTS) {
+                    $entries[$code]['subjects'] = array_slice($entries[$code]['subjects'], -self::MAX_SUBJECTS);
+                    $entries[$code]['overflow'] = true;
+                }
             }
         } else {
-            $entries[$code] = ['code' => $code, 'message' => $message, 'first_at' => $at, 'last_at' => $at, 'count' => 1, 'subjects' => $subject !== null ? [$subject] : []];
+            $entries[$code] = ['code' => $code, 'message' => $message, 'first_at' => $at, 'last_at' => $at, 'count' => 1, 'subjects' => $subject !== null ? [$subject] : [], 'overflow' => false];
         }
 
         $this->write($name, $storeId, $entries);
@@ -160,7 +165,7 @@ final class FailureRecorder
     }
 
     /**
-     * @return array<string, array{code: string, message: string, first_at: string, last_at: string, count: int, subjects: list<string>}>
+     * @return array<string, array{code: string, message: string, first_at: string, last_at: string, count: int, subjects: list<string>, overflow: bool}>
      */
     private function entries(string $name, int $storeId): array
     {
@@ -188,6 +193,7 @@ final class FailureRecorder
                 'last_at' => isset($entry['last_at']) && is_string($entry['last_at']) ? $entry['last_at'] : '',
                 'count' => isset($entry['count']) && is_int($entry['count']) && $entry['count'] > 0 ? $entry['count'] : 1,
                 'subjects' => self::subjects($entry['subjects'] ?? []),
+                'overflow' => ($entry['overflow'] ?? false) === true,
             ];
         }
 
@@ -195,7 +201,7 @@ final class FailureRecorder
     }
 
     /**
-     * @param array<string, array{code: string, message: string, first_at: string, last_at: string, count: int, subjects: list<string>}> $entries
+     * @param array<string, array{code: string, message: string, first_at: string, last_at: string, count: int, subjects: list<string>, overflow: bool}> $entries
      */
     private function write(string $name, int $storeId, array $entries): void
     {
@@ -213,9 +219,9 @@ final class FailureRecorder
     }
 
     /**
-     * @param list<array{code: string, message: string, first_at: string, last_at: string, count: int, subjects: list<string>}>|array<string, array{code: string, message: string, first_at: string, last_at: string, count: int, subjects: list<string>}> $entries
+     * @param list<array{code: string, message: string, first_at: string, last_at: string, count: int, subjects: list<string>, overflow: bool}>|array<string, array{code: string, message: string, first_at: string, last_at: string, count: int, subjects: list<string>, overflow: bool}> $entries
      *
-     * @return list<array{code: string, message: string, first_at: string, last_at: string, count: int, subjects: list<string>}>
+     * @return list<array{code: string, message: string, first_at: string, last_at: string, count: int, subjects: list<string>, overflow: bool}>
      */
     private static function newestFirst(array $entries): array
     {

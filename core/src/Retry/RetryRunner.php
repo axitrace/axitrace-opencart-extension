@@ -132,7 +132,9 @@ final class RetryRunner
                 }
             },
             'due time' => function (): void {
-                $this->queue->refreshDueAt();
+                // A claim nothing has queued yet must still wake the lazy trigger.
+                $claim = $this->rows->oldestOpenClaim();
+                $this->queue->refreshDueAt($claim === null ? null : $claim->getTimestamp() + self::STALE_CLAIM_MINUTES * 60);
             },
         ];
         foreach ($steps as $name => $step) {
@@ -157,7 +159,11 @@ final class RetryRunner
         foreach ($this->rows->staleClaims($now->modify(sprintf('-%d minutes', self::STALE_CLAIM_MINUTES)), 50) as $row) {
             $orderId = (int) $row['order_id'];
             $eventId = (string) $row['event_id'];
-            if ($eventId !== '' && $this->queue->hasAny($eventId, FailedEventQueue::ENDPOINT_PIXEL)) {
+            if ((string) $row['pending_payload'] === PurchaseLedger::DELIVERED) {
+                // AxiTrace has it; only the SENT mark was missing.
+                $this->ledger->markSent($orderId, $now);
+                ++$recovered;
+                $this->failures->recordGlobal(self::FAILURE_STALE_CLAIM, sprintf('The purchase of order %d had been delivered but was not marked sent; it is now.', $orderId), false, (string) $orderId);
                 continue;
             }
             $payload = json_decode((string) $row['pending_payload'], true);
@@ -216,10 +222,12 @@ final class RetryRunner
         }
 
         if ($result->isSent()) {
-            $this->queue->delete($event->id());
+            // Marked sent first: a crash between the two leaves a queued row (resent, deduplicated
+            // by its eventSalt), never a SENT-less claim without a row.
             try {
                 $this->markDelivered($event, $payload, $now);
             } catch (\Throwable $e) {
+                $this->deliveredPending($event, $payload);
                 $this->failures->recordGlobal(self::FAILURE_DELIVERED_STATE, sprintf(
                     'The %s %s WAS delivered to AxiTrace, but marking it sent in the shop failed (%s: %s). Do not send it again manually.',
                     $event->isRefund() ? 'refund' : 'purchase',
@@ -228,6 +236,7 @@ final class RetryRunner
                     ErrorText::message($e)
                 ));
             }
+            $this->queue->delete($event->id());
 
             return 'delivered';
         }
@@ -235,6 +244,7 @@ final class RetryRunner
         if ($result->isFinalFailure()) {
             $this->queue->markDead($event, $result->error(), $now);
             $this->releaseRefund($event, $payload);
+            $this->markPurchaseFailed($event, $payload, $now);
 
             return 'dead';
         }
@@ -242,6 +252,7 @@ final class RetryRunner
         $isDead = $this->queue->recordFailure($event, $result->error(), $now) > 0 && FailedEventQueue::diesAtNextFailure($event);
         if ($isDead) {
             $this->releaseRefund($event, $payload);
+            $this->markPurchaseFailed($event, $payload, $now);
             $this->failures->recordGlobal(self::FAILURE_GIVEN_UP, sprintf(
                 'The %s %s was given up after %d attempts (%s). It stays in the delivery log for %d days.',
                 $event->isRefund() ? 'refund' : 'purchase',
@@ -287,6 +298,48 @@ final class RetryRunner
         $orderId = $payload['orderId'] ?? null;
         if (($payload['event'] ?? null) === OrderEventNormalizer::EVENT && is_string($orderId) && ctype_digit($orderId)) {
             $this->ledger->markSent((int) $orderId, $now);
+        }
+    }
+
+    /** @param array<string, mixed> $payload */
+    private function orderIdOf(FailedEvent $event, array $payload): ?int
+    {
+        $orderId = $payload['orderId'] ?? null;
+        if (!$event->isRefund() && ($payload['event'] ?? null) === OrderEventNormalizer::EVENT && is_string($orderId) && ctype_digit($orderId)) {
+            return (int) $orderId;
+        }
+
+        return null;
+    }
+
+    /**
+     * A purchase that will never be delivered is failed for good: no stale-claim recovery, no refund.
+     *
+     * @param array<string, mixed> $payload
+     */
+    private function markPurchaseFailed(FailedEvent $event, array $payload, \DateTimeImmutable $now): void
+    {
+        $orderId = $this->orderIdOf($event, $payload);
+        if ($orderId !== null) {
+            $this->ledger->markFailed($orderId, $now);
+        }
+    }
+
+    /**
+     * Delivered but not marked sent: the sweep marks it later instead of sending it again.
+     *
+     * @param array<string, mixed> $payload
+     */
+    private function deliveredPending(FailedEvent $event, array $payload): void
+    {
+        $orderId = $this->orderIdOf($event, $payload);
+        if ($orderId === null) {
+            return;
+        }
+        try {
+            $this->ledger->markDeliveredPending($orderId);
+        } catch (\Throwable $e) {
+            $this->logger->error(sprintf('order %d: recording its delivery for a later SENT mark failed too (%s: %s); a later retry may send it again, deduplicated by its event id.', $orderId, get_class($e), ErrorText::message($e)));
         }
     }
 

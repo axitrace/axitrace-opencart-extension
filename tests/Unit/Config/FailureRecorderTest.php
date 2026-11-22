@@ -103,7 +103,22 @@ final class FailureRecorderTest extends TestCase
         foreach (range(6, 24) as $order) {
             $this->failures->clearSubject('delivery_failed', (string) $order, 0);
         }
-        self::assertSame([], $this->failures->all(0), 'the last affected order delivered: the entry goes');
+        self::assertTrue($this->failures->all(0)[0]['overflow']);
+        self::assertCount(1, $this->failures->all(0), 'orders 1 to 5 fell off the list: nothing proves they were delivered, the entry stays');
+
+        $this->failures->clear('delivery_failed', 0);
+        self::assertSame([], $this->failures->all(0), 'the merchant dismissed it');
+    }
+
+    public function testAnEntryWithinTheCapGoesWithItsLastOrder(): void
+    {
+        $this->failures->record('delivery_failed', 'one', 0, false, '1');
+        $this->failures->record('delivery_failed', 'two', 0, false, '2');
+
+        $this->failures->clearSubject('delivery_failed', '1', 0);
+        self::assertCount(1, $this->failures->all(0));
+        $this->failures->clearSubject('delivery_failed', '2', 0);
+        self::assertSame([], $this->failures->all(0));
     }
 
     public function testCorruptStateIsResetWithALogLine(): void

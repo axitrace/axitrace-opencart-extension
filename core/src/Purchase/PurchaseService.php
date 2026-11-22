@@ -18,6 +18,7 @@ use Axitrace\OpenCart\Core\Http\DeliveryResult;
 use Axitrace\OpenCart\Core\Normalizer\OrderEventNormalizer;
 use Axitrace\OpenCart\Core\Refund\RefundService;
 use Axitrace\OpenCart\Core\Retry\FailedEventQueue;
+use Axitrace\OpenCart\Core\Retry\RetryRunner;
 use Axitrace\OpenCart\Core\Snapshot\SnapshotBuilder;
 use Axitrace\OpenCart\Core\Support\ErrorText;
 
@@ -259,6 +260,10 @@ final class PurchaseService
             try {
                 $this->ledger->markSent($orderId, $this->clock->now());
             } catch (\Throwable $e) {
+                $this->afterFailure(function () use ($orderId): void {
+                    $this->ledger->markDeliveredPending($orderId);
+                    $this->queue->markDueBy($this->clock->now()->modify(sprintf('+%d minutes', RetryRunner::STALE_CLAIM_MINUTES)));
+                });
                 // AxiTrace has it: say so plainly, so nobody re-sends it by hand.
                 $this->failures->record(self::FAILURE_DELIVERED_STATE, sprintf(
                     'The purchase of order %d WAS delivered to AxiTrace, but marking it sent in the shop failed (%s: %s). Do not send it again manually.',
@@ -275,12 +280,15 @@ final class PurchaseService
         try {
             if ($result->isFinalFailure()) {
                 $this->queue->addDead($eventId, FailedEventQueue::ENDPOINT_PIXEL, $storeId, $payload, $result->error(), $this->clock->now());
+                $this->ledger->markFailed($orderId, $this->clock->now());
             } else {
                 $this->queue->enqueue($eventId, FailedEventQueue::ENDPOINT_PIXEL, $storeId, $payload, $result->error(), $this->clock->now());
             }
         } catch (\Throwable $e) {
             // Neither delivered nor queued. The claim and its pending payload stay: the retry
-            // runner's stale-claim sweep queues it again with the same eventSalt.
+            // runner's stale-claim sweep queues it again with the same eventSalt. The due time
+            // makes the lazy trigger run even on a shop without cron and with nothing queued.
+            $this->wakeSweep();
             $this->failures->record(PurchaseSender::FAILURE_QUEUE_WRITE, sprintf(
                 'The purchase of order %d was not delivered (%s) and could not be queued for a retry (%s: %s); it is queued again by the next retry run.',
                 $orderId,
@@ -291,12 +299,31 @@ final class PurchaseService
         }
     }
 
+    /** The lazy trigger runs once the claim is stale, so the sweep recovers it. */
+    private function wakeSweep(): void
+    {
+        $this->afterFailure(function (): void {
+            $this->queue->markDueBy($this->clock->now()->modify(sprintf('+%d minutes', RetryRunner::STALE_CLAIM_MINUTES)));
+        });
+    }
+
+    /** A follow-up write after a failure: its own failure is logged, never hides the first one. */
+    private function afterFailure(callable $work): void
+    {
+        try {
+            $work();
+        } catch (\Throwable $e) {
+            $this->logger->error(sprintf('a follow-up write after a failed delivery step failed too (%s: %s)', get_class($e), ErrorText::message($e)));
+        }
+    }
+
     /** Gives a claim back; a failure here is recorded without hiding the error that caused it. */
     private function releaseClaim(int $orderId, int $storeId, \Throwable $cause): void
     {
         try {
             $this->ledger->releaseClaim($orderId);
         } catch (\Throwable $e) {
+            $this->wakeSweep();
             $this->failures->record(self::FAILURE_CODE, sprintf(
                 'order %d: building its purchase failed (%s: %s) and giving its claim back failed too (%s: %s); the retry run recovers the claim.',
                 $orderId,
