@@ -23,14 +23,14 @@ class Axitrace extends \Opencart\System\Engine\Controller {
 
 		$token = 'user_token=' . $this->session->data['user_token'];
 		$data['breadcrumbs'] = [
-			['text' => $this->language->get('text_home'), 'href' => $this->url->link('common/dashboard', $token)],
-			['text' => $this->language->get('text_extension'), 'href' => $this->url->link('marketplace/extension', $token . '&type=analytics')],
+			['text' => $this->language->get('text_home'), 'href' => $this->plainLink('common/dashboard', $token)],
+			['text' => $this->language->get('text_extension'), 'href' => $this->plainLink('marketplace/extension', $token . '&type=analytics')],
 			['text' => $this->language->get('heading_title'), 'href' => $this->link($storeId)],
 		];
-		$data['save'] = $this->url->link('extension/axitrace/analytics/axitrace.save', $token . '&store_id=' . $storeId);
-		$data['retry_action'] = $this->url->link('extension/axitrace/analytics/axitrace.retry', $token . '&store_id=' . $storeId);
-		$data['claim_action'] = $this->url->link('extension/axitrace/analytics/axitrace.claim', $token . '&store_id=' . $storeId);
-		$data['back'] = $this->url->link('marketplace/extension', $token . '&type=analytics');
+		$data['save'] = $this->plainLink('extension/axitrace/analytics/axitrace.save', $token . '&store_id=' . $storeId);
+		$data['retry_action'] = $this->plainLink('extension/axitrace/analytics/axitrace.retry', $token . '&store_id=' . $storeId);
+		$data['claim_action'] = $this->plainLink('extension/axitrace/analytics/axitrace.claim', $token . '&store_id=' . $storeId);
+		$data['back'] = $this->plainLink('marketplace/extension', $token . '&type=analytics');
 		$data['store_links'] = [];
 		foreach ($data['stores'] as $store) {
 			$data['store_links'][] = ['name' => $store['name'], 'href' => $this->link($store['store_id']), 'active' => $store['store_id'] == $storeId];
@@ -135,6 +135,15 @@ class Axitrace extends \Opencart\System\Engine\Controller {
 	}
 
 	private function link(int $storeId): string {
-		return $this->url->link('extension/axitrace/analytics/axitrace', 'user_token=' . $this->session->data['user_token'] . '&store_id=' . $storeId);
+		return $this->plainLink('extension/axitrace/analytics/axitrace', 'user_token=' . $this->session->data['user_token'] . '&store_id=' . $storeId);
+	}
+
+	/**
+	 * OpenCart's Url::link() returns an HTML-escaped URL (`&amp;`). The templates escape every output
+	 * themselves (Twig autoescape is off), so the controller hands them the plain URL; otherwise the
+	 * browser posts `&amp;user_token=` and OpenCart answers "Invalid token session" (T21 E2E finding).
+	 */
+	private function plainLink(string $route, string $args = ''): string {
+		return html_entity_decode($this->url->link($route, $args), ENT_QUOTES, 'UTF-8');
 	}
 }

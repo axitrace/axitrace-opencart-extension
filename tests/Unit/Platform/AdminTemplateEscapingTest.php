@@ -70,4 +70,29 @@ final class AdminTemplateEscapingTest extends TestCase
         $json = (string) json_encode($message, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
         self::assertStringNotContainsString('</script>', $json);
     }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public function controllers(): array
+    {
+        return [
+            'OpenCart 3' => [__DIR__ . '/../../../oc3/upload/admin/controller/extension/analytics/axitrace.php'],
+            'OpenCart 4' => [__DIR__ . '/../../../oc4/admin/controller/analytics/axitrace.php'],
+        ];
+    }
+
+    /**
+     * Url::link() already returns `&amp;`: escaped once more by the template, the settings form posted
+     * `&amp;user_token=` and OpenCart 3 logged the merchant out on Save (T21 E2E). Every link the
+     * controller builds goes through plainLink(), which decodes it.
+     *
+     * @dataProvider controllers
+     */
+    public function testLinksReachTheTemplateDecodedOnce(string $path): void
+    {
+        $source = (string) file_get_contents($path);
+        self::assertSame(1, substr_count($source, '$this->url->link('), 'only plainLink() may call Url::link()');
+        self::assertMatchesRegularExpression('/function plainLink\([^)]*\)[^{]*\{\s*return html_entity_decode\(\$this->url->link\(/', $source);
+    }
 }
