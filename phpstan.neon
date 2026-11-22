@@ -1,0 +1,10 @@
+# Level 8 on the platform-neutral core and its tests. phpVersion pins the analysis to the PHP 7.4
+# floor (D1), so a function or syntax newer than 7.4 is reported even when PHPStan runs on PHP 8.x.
+parameters:
+    level: 8
+    phpVersion: 70400
+    paths:
+        - core
+        - tests
+    bootstrapFiles:
+        - tests/bootstrap.php
