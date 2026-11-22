@@ -26,9 +26,10 @@ function browser(config, { statusAnswers = [], cookie = '' } = {}) {
     XMLHttpRequest.prototype.send = function () { };
     XMLHttpRequest.prototype.addEventListener = function (name, fn) { this.listeners[name] = fn; };
 
+    const warnings = [];
     const window = {
         location: { origin: 'https://shop.example.com' },
-        console,
+        console: { warn: (...args) => warnings.push(args.join(' ')), debug() {} },
         XMLHttpRequest,
         sessionStorage: { getItem: (k) => (storage.has(k) ? storage.get(k) : null), setItem: (k, v) => storage.set(k, String(v)) },
         setTimeout(fn, ms) { const id = ++timerId; timers.set(id, { fn, at: now + ms, repeat: 0 }); return id; },
@@ -55,12 +56,17 @@ function browser(config, { statusAnswers = [], cookie = '' } = {}) {
         },
     };
     window.Axitrace = {
-        init(options) { window.sdkOptions = options; return { track(name, data) { tracked.push([name, data]); } }; },
+        init(options) {
+            window.sdkOptions = options;
+            return { track(name, data) { if (window.trackThrows) { throw new Error('blocked'); } tracked.push([name, data]); } };
+        },
         grant() { window.sdkGranted = true; },
     };
 
     return {
         window,
+        warnings,
+        storage,
         appended,
         tracked,
         fetches,
@@ -223,4 +229,37 @@ test('no config block: nothing happens', async () => {
     b.run();
     await b.advance(1000);
     assert.equal(b.fetches.length, 0);
+});
+
+test('a purchase whose track() threw is not marked sent and goes out at the next poll', async () => {
+    const b = browser(config(), { statusAnswers: [{ tracked: true, events: [purchase] }, { tracked: true, events: [purchase] }] });
+    b.window.trackThrows = true;
+    b.run();
+    await b.advance(0);
+    assert.equal(b.tracked.length, 0);
+    assert.equal(b.storage.size, 0, 'no dedupe flag for an event that did not leave');
+    assert.ok(b.warnings.some((w) => w.includes('sending transaction.charge failed')));
+
+    b.window.trackThrows = false;
+    b.window.__axitraceOpenCart.poll();
+    await b.advance(0);
+    assert.deepEqual(b.tracked.map(([name]) => name), ['transaction.charge']);
+});
+
+test('an SDK that never loads is reported in the console', async () => {
+    const b = browser(config());
+    delete b.window.Axitrace;
+    b.run();
+    await b.advance(11000);
+    assert.ok(b.warnings.some((w) => w.includes('did not load')));
+});
+
+test('an overflowing queue is reported in the console', async () => {
+    const many = [];
+    for (let i = 0; i < 60; i++) { many.push({ event: 'product.addToCart', eventSalt: 's' + i, data: { n: i } }); }
+    const b = browser(config(), { statusAnswers: [{ tracked: true, events: many }] });
+    delete b.window.Axitrace;
+    b.run();
+    await b.advance(0);
+    assert.ok(b.warnings.some((w) => w.includes('too many events')));
 });

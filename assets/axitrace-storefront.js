@@ -174,23 +174,38 @@
             }
         }
 
+        // Always shown: tracking that silently stops is the failure this script must never hide.
+        function warn(message, detail) {
+            if (win.console && win.console.warn) {
+                win.console.warn('[AxiTrace] ' + message, detail === undefined ? '' : detail);
+            }
+        }
+
         // ---------------------------------------------------------------- sending
 
-        function send(eventName, data, beforeTrack) {
+        // guardKey (optional): a sessionStorage flag that prevents a second send of the same event.
+        // It is set only after track() returned, so an event that failed is not marked as sent.
+        function send(eventName, data, guardKey) {
             if (tracker) {
-                if (beforeTrack && beforeTrack() === false) {
+                if (guardKey && sessionFlag(win, guardKey)) {
                     return;
                 }
                 try {
                     tracker.track(eventName, data);
-                    debug('track ' + eventName, data);
                 } catch (e) {
-                    debug('track ' + eventName + ' failed', e);
+                    warn('sending ' + eventName + ' failed', e);
+                    return;
                 }
+                if (guardKey) {
+                    setSessionFlag(win, guardKey);
+                }
+                debug('track ' + eventName, data);
                 return;
             }
             if (pending.length < MAX_PENDING_EVENTS) {
-                pending.push([eventName, data, beforeTrack]);
+                pending.push([eventName, data, guardKey]);
+            } else {
+                warn('too many events are waiting for the SDK; ' + eventName + ' was dropped');
             }
         }
 
@@ -219,13 +234,7 @@
             var guard = item.event === 'transaction.charge' && data.orderId
                 ? PURCHASE_GUARD_PREFIX + String(data.orderId)
                 : SALT_GUARD_PREFIX + item.eventSalt;
-            send(item.event, data, function () {
-                if (sessionFlag(win, guard)) {
-                    return false;
-                }
-                setSessionFlag(win, guard);
-                return true;
-            });
+            send(item.event, data, guard);
         }
 
         function trackPage() {
@@ -259,11 +268,13 @@
                 tracker = instance && typeof instance.track === 'function' ? instance
                     : (typeof win.Axitrace.track === 'function' ? win.Axitrace : null);
             } catch (e) {
-                debug('SDK init failed', e);
+                warn('the AxiTrace SDK could not start; nothing is tracked on this page', e);
                 return;
             }
             if (tracker) {
                 flush();
+            } else {
+                warn('the AxiTrace SDK started without a track() function; nothing is tracked on this page');
             }
         }
 
@@ -273,7 +284,7 @@
                 return;
             }
             if (attempt >= SDK_POLL_MAX_ATTEMPTS) {
-                debug('SDK not loaded after ' + attempt + ' polls');
+                warn('the AxiTrace SDK did not load from ' + config.sdkUrl + '; ' + pending.length + ' events were not sent');
                 return;
             }
             win.setTimeout(function () { waitForSdk(attempt + 1); }, SDK_POLL_INTERVAL_MS);
@@ -294,7 +305,7 @@
                     (doc.head || doc.documentElement).appendChild(script);
                 }
             } catch (e) {
-                debug('SDK script injection failed', e);
+                warn('the AxiTrace SDK script could not be added to the page', e);
             }
             waitForSdk(0);
         }
