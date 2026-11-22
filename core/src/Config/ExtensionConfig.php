@@ -70,7 +70,7 @@ final class ExtensionConfig
     /** Canceled 7, Denied 8, Failed 10, Expired 14, Voided 16 (install/opencart.sql). */
     public const DEFAULT_CANCEL_STATUSES = [7, 8, 10, 14, 16];
 
-    /** Return action 1 is "Refunded" (install/opencart.sql). */
+    /** Return action 1 is "Refunded" on OpenCart 3 and 4.0.2.x; 4.1.x uses 4 (resolved by name at install). */
     public const DEFAULT_RETURN_ACTION_IDS = [1];
 
     /** OpenCart 4's own cookie consent cookie (`common/cookie`, value 1 or 0). OpenCart 3 has none. */
@@ -95,18 +95,28 @@ final class ExtensionConfig
 
     private bool $openCart4;
 
-    public function __construct(ConfigStoreInterface $store, bool $openCart4)
+    /** @var list<int> */
+    private array $defaultReturnActionIds;
+
+    /**
+     * @param list<int> $defaultReturnActionIds the ids of the return action named "Refunded" in
+     *        this shop (1 on OpenCart 3 and 4.0.2.x, 4 on 4.1.x): the default of a store that never saved
+     */
+    public function __construct(ConfigStoreInterface $store, bool $openCart4, array $defaultReturnActionIds = self::DEFAULT_RETURN_ACTION_IDS)
     {
         $this->store = $store;
         $this->openCart4 = $openCart4;
+        $this->defaultReturnActionIds = $defaultReturnActionIds;
     }
 
     /**
      * The values a new store starts with. Tracking stays off until the merchant saves a key.
      *
+     * @param list<int> $returnActionIds the "Refunded" return action ids of the shop (resolved by name at install)
+     *
      * @return array<string, string>
      */
-    public static function defaults(bool $openCart4): array
+    public static function defaults(bool $openCart4, array $returnActionIds = self::DEFAULT_RETURN_ACTION_IDS): array
     {
         return [
             self::STATUS => '0',
@@ -121,7 +131,7 @@ final class ExtensionConfig
             self::REFUND_STATUSES => self::joinList(self::DEFAULT_REFUND_STATUSES),
             self::CANCEL_STATUSES => self::joinList(self::DEFAULT_CANCEL_STATUSES),
             self::RETURNS_REFUND => '1',
-            self::RETURN_ACTION_IDS => self::joinList(self::DEFAULT_RETURN_ACTION_IDS),
+            self::RETURN_ACTION_IDS => self::joinList($returnActionIds),
             self::EXCLUDED_CUSTOMER_GROUPS => '',
             self::DEBUG => '0',
         ];
@@ -305,6 +315,6 @@ final class ExtensionConfig
             return $value;
         }
 
-        return self::defaults($this->openCart4)[$key] ?? '';
+        return self::defaults($this->openCart4, $this->defaultReturnActionIds)[$key] ?? '';
     }
 }

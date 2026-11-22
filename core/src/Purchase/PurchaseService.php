@@ -1,0 +1,290 @@
+<?php
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+declare(strict_types=1);
+
+namespace Axitrace\OpenCart\Core\Purchase;
+
+use Axitrace\OpenCart\Core\Adapter\ClockInterface;
+use Axitrace\OpenCart\Core\Adapter\LoggerInterface;
+use Axitrace\OpenCart\Core\Adapter\OrderReaderInterface;
+use Axitrace\OpenCart\Core\Config\ExtensionConfig;
+use Axitrace\OpenCart\Core\Config\FailureRecorder;
+use Axitrace\OpenCart\Core\Consent\ConsentGate;
+use Axitrace\OpenCart\Core\Cost\ProductCostRepository;
+use Axitrace\OpenCart\Core\EventId\Ga4TransactionEventId;
+use Axitrace\OpenCart\Core\Exclusion\CustomerGroupExclusion;
+use Axitrace\OpenCart\Core\Http\DeliveryResult;
+use Axitrace\OpenCart\Core\Normalizer\OrderEventNormalizer;
+use Axitrace\OpenCart\Core\Refund\RefundService;
+use Axitrace\OpenCart\Core\Retry\FailedEventQueue;
+use Axitrace\OpenCart\Core\Snapshot\SnapshotBuilder;
+
+/**
+ * The order history event (`addOrderHistory/after` on OpenCart 3, `addHistory/after` on 4): turns
+ * each status change into at most one server purchase per order, or a refund or cancellation of a
+ * sent one. The same handler serves the buyer's request, payment callbacks and admin changes.
+ *
+ * Every call: order -> row (created here from the order's own IP and user agent when the
+ * `addOrder` event missed it) -> enabled with a public key for the ORDER's store, customer group
+ * not excluded, server consent in mode "all" (fail-closed): otherwise void -> state machine
+ * ({@see PurchaseEligibility}) -> atomic claim -> normalize -> send synchronously -> SENT on 2xx;
+ * an undelivered purchase keeps its claim and goes to the retry queue with the same event id.
+ *
+ * Never throws: OpenCart adds history without a transaction, and a failure here must never break
+ * a checkout. Every failure is logged with class and message and recorded for the admin page.
+ */
+final class PurchaseService
+{
+    public const FAILURE_CODE = 'order_history';
+    public const FAILURE_SNAPSHOT_MISSING = 'snapshot_missing';
+
+    private ExtensionConfig $config;
+    private OrderReaderInterface $orders;
+    private OrderRowRepository $rows;
+    private PurchaseEligibility $eligibility;
+    private PurchaseStatuses $statuses;
+    private PurchaseLedger $ledger;
+    private CustomerGroupExclusion $exclusion;
+    private ConsentGate $consentGate;
+    private OrderEventNormalizer $normalizer;
+    private ProductCostRepository $costs;
+    private PurchaseSender $sender;
+    private RefundService $refunds;
+    private FailedEventQueue $queue;
+    private FailureRecorder $failures;
+    private LoggerInterface $logger;
+    private ClockInterface $clock;
+
+    public function __construct(
+        ExtensionConfig $config,
+        OrderReaderInterface $orders,
+        OrderRowRepository $rows,
+        PurchaseEligibility $eligibility,
+        PurchaseStatuses $statuses,
+        PurchaseLedger $ledger,
+        CustomerGroupExclusion $exclusion,
+        ConsentGate $consentGate,
+        OrderEventNormalizer $normalizer,
+        ProductCostRepository $costs,
+        PurchaseSender $sender,
+        RefundService $refunds,
+        FailedEventQueue $queue,
+        FailureRecorder $failures,
+        LoggerInterface $logger,
+        ClockInterface $clock
+    ) {
+        $this->config = $config;
+        $this->orders = $orders;
+        $this->rows = $rows;
+        $this->eligibility = $eligibility;
+        $this->statuses = $statuses;
+        $this->ledger = $ledger;
+        $this->exclusion = $exclusion;
+        $this->consentGate = $consentGate;
+        $this->normalizer = $normalizer;
+        $this->costs = $costs;
+        $this->sender = $sender;
+        $this->refunds = $refunds;
+        $this->queue = $queue;
+        $this->failures = $failures;
+        $this->logger = $logger;
+        $this->clock = $clock;
+    }
+
+    public function onHistory(int $orderId, int $statusId): void
+    {
+        $storeId = 0;
+        try {
+            if ($orderId <= 0) {
+                return;
+            }
+            $order = $this->orders->order($orderId);
+            if ($order === null) {
+                return;
+            }
+            $storeId = $order->storeId();
+            $this->process($order, $statusId);
+        } catch (\Throwable $e) {
+            $message = sprintf('handling the status change of order %d to status %d failed (%s: %s)', $orderId, $statusId, get_class($e), $e->getMessage());
+            try {
+                $this->failures->record(self::FAILURE_CODE, $message, $storeId);
+            } catch (\Throwable $recordError) {
+                $this->logger->error(sprintf('%s; recording the failure failed too (%s: %s)', $message, get_class($recordError), $recordError->getMessage()));
+            }
+        }
+    }
+
+    private function process(OrderData $order, int $statusId): void
+    {
+        $orderId = $order->orderId();
+        $storeId = $order->storeId();
+        $row = $this->rows->find($orderId);
+        $claimed = $row !== null && PurchaseLedger::isClaimed($row);
+
+        if (!$this->config->isEnabled($storeId)) {
+            if ($row !== null && !$claimed) {
+                $this->ledger->markVoid($orderId, $this->clock->now());
+            }
+            $this->logger->info(sprintf('order %d not sent: tracking is off or has no public key for store %d.', $orderId, $storeId));
+
+            return;
+        }
+
+        $snapshot = null;
+        if (!$claimed) {
+            if ($row === null) {
+                $row = $this->createRow($order);
+            }
+            $rawSnapshot = $row['snapshot'] ?? null;
+            $snapshot = SnapshotBuilder::decode($rawSnapshot);
+
+            if ($this->exclusion->excludes($order->customerGroupId(), $storeId)) {
+                $this->ledger->markVoid($orderId, $this->clock->now());
+                $this->logger->info(sprintf('order %d not sent: the customer group is excluded from tracking.', $orderId));
+
+                return;
+            }
+
+            $consent = $snapshot['consent'] ?? null;
+            if (!$this->consentGate->allowsServerTracking($this->config->consentMode($storeId), is_string($consent) ? $consent : null)) {
+                $this->ledger->markVoid($orderId, $this->clock->now());
+                $this->logger->info(sprintf('order %d not sent: no consent recorded for server-side tracking.', $orderId));
+
+                return;
+            }
+        }
+
+        if ($snapshot !== null) {
+            $order = $order->withCapturedOptions(SnapshotBuilder::lineOptions($snapshot));
+        }
+
+        $decision = $this->eligibility->decide(
+            $statusId,
+            $order->paymentCode(),
+            $claimed,
+            $this->statuses->purchase($storeId),
+            $this->config->codCodes($storeId),
+            $this->config->refundStatusIds($storeId),
+            $this->config->cancelStatusIds($storeId)
+        );
+
+        switch ($decision) {
+            case PurchaseDecision::REFUND:
+                $this->refunds->onStatus($orderId, $statusId, false);
+
+                return;
+            case PurchaseDecision::CANCEL:
+                $this->refunds->onStatus($orderId, $statusId, true);
+
+                return;
+            case PurchaseDecision::VOID:
+                $this->ledger->markVoid($orderId, $this->clock->now());
+
+                return;
+            case PurchaseDecision::NONE:
+                return;
+        }
+
+        $this->send($order, $row, $snapshot, $decision, $statusId);
+    }
+
+    /**
+     * @param array<string, string|null>  $row
+     * @param array<string, mixed>|null   $snapshot
+     */
+    private function send(OrderData $order, array $row, ?array $snapshot, string $decision, int $statusId): void
+    {
+        $orderId = $order->orderId();
+        $storeId = $order->storeId();
+        if (!$this->ledger->claim($orderId, $decision, $this->clock->now())) {
+            return;
+        }
+
+        try {
+            $productIds = [];
+            foreach ($order->lines() as $line) {
+                $productIds[] = $line->productId();
+            }
+            $payload = $this->normalizer->normalize(
+                $order,
+                $this->eventId($row, $order),
+                $this->config->publicKey($storeId),
+                $this->config->valueBasis($storeId),
+                $snapshot,
+                $decision,
+                $statusId,
+                $this->costs->forProducts($productIds)
+            );
+        } catch (\Throwable $e) {
+            // Nothing left the shop: give the claim back so the next status change tries again.
+            $this->ledger->releaseClaim($orderId);
+
+            throw $e;
+        }
+
+        try {
+            $result = $this->sender->send($payload, $storeId);
+        } catch (\Throwable $e) {
+            // Whether the request left is unknown: the same event id makes a resend safe.
+            $result = DeliveryResult::retry(sprintf('%s: %s', get_class($e), substr($e->getMessage(), 0, 200)));
+        }
+
+        if ($result->isSent()) {
+            $this->ledger->markSent($orderId, $this->clock->now());
+
+            return;
+        }
+
+        $eventId = (string) $payload['eventSalt'];
+        try {
+            if ($result->isFinalFailure()) {
+                $this->queue->addDead($eventId, FailedEventQueue::ENDPOINT_PIXEL, $storeId, $payload, $result->error(), $this->clock->now());
+            } else {
+                $this->queue->enqueue($eventId, FailedEventQueue::ENDPOINT_PIXEL, $storeId, $payload, $result->error(), $this->clock->now());
+            }
+        } catch (\Throwable $e) {
+            // Neither delivered nor queued: give the claim back so the next status change sends it
+            // again (the same eventSalt deduplicates if the first request did arrive).
+            $this->ledger->releaseClaim($orderId);
+            $this->failures->record(PurchaseSender::FAILURE_QUEUE_WRITE, sprintf(
+                'The purchase of order %d was not delivered (%s) and could not be queued for a retry (%s: %s); it is sent again at the next status change.',
+                $orderId,
+                $result->error(),
+                get_class($e),
+                $e->getMessage()
+            ), $storeId);
+        }
+    }
+
+    /**
+     * @return array<string, string|null>
+     */
+    private function createRow(OrderData $order): array
+    {
+        $this->rows->insertNew(
+            $order->orderId(),
+            $order->storeId(),
+            Ga4TransactionEventId::fromTransaction($this->config->publicKey($order->storeId()), (string) $order->orderId()),
+            SnapshotBuilder::fromOrderRow($order->ip(), $order->forwardedIp(), $order->userAgent()),
+            $this->clock->now()
+        );
+
+        $row = $this->rows->find($order->orderId());
+        if ($row === null) {
+            throw new \RuntimeException(sprintf('The axitrace_order row of order %d could not be created.', $order->orderId()));
+        }
+
+        return $row;
+    }
+
+    /**
+     * @param array<string, string|null> $row
+     */
+    private function eventId(array $row, OrderData $order): string
+    {
+        $eventId = trim((string) ($row['event_id'] ?? ''));
+
+        return $eventId !== '' ? $eventId : Ga4TransactionEventId::fromTransaction($this->config->publicKey($order->storeId()), (string) $order->orderId());
+    }
+}
