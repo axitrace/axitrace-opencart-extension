@@ -11,7 +11,7 @@ namespace Axitrace\OpenCart\Core;
  */
 final class Version
 {
-    public const EXTENSION = '0.1.0';
+    public const EXTENSION = '1.0.0';
 
     /** The extension code: OpenCart 4 derives it from the package file name axitrace.ocmod.zip. */
     public const CODE = 'axitrace';

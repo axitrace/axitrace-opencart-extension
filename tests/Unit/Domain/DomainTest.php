@@ -88,7 +88,7 @@ final class DomainTest extends TestCase
 
         self::assertCount(2, $p->http->requests, 'stores 0 and 1 share their keys: one claim');
         self::assertSame('https://axitrace.com/api/public/store-domains/claim', $p->http->requests[0]['url']);
-        self::assertSame('AxiTrace-OpenCart/0.1.0', $p->http->requests[0]['headers']['User-Agent']);
+        self::assertSame('AxiTrace-OpenCart/' . \Axitrace\OpenCart\Core\Version::EXTENSION, $p->http->requests[0]['headers']['User-Agent']);
         self::assertSame(['public_key' => Pipeline::PK, 'platform' => 'opencart', 'hosts' => ['shop.example.com', 'two.example.com']], $p->http->body(0));
         self::assertArrayNotHasKey('Authorization', $p->http->requests[1]['headers'], 'store 2 has no secret key');
         self::assertTrue($statuses[0]->isVerified());
