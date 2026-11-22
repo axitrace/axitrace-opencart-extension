@@ -48,6 +48,8 @@
     var CONSENT_POLL_INTERVAL_MS = 500;
     var CONSENT_POLL_MAX_TICKS = 120;
     var REPOLL_DEBOUNCE_MS = 300;
+    var STATUS_RETRY_BASE_MS = 2000;
+    var STATUS_RETRY_MAX = 3;
     var MAX_PENDING_EVENTS = 50;
     var PURCHASE_GUARD_PREFIX = 'axitrace_oc_purchase_';
     var SALT_GUARD_PREFIX = 'axitrace_oc_event_';
@@ -167,6 +169,7 @@
         var polling = false;
         var pollAgain = false;
         var productViewSent = false;
+        var statusRetries = 0;
 
         function debug(message, detail) {
             if (config.debug && win.console && win.console.debug) {
@@ -358,11 +361,27 @@
             if (tracked === false) {
                 return;
             }
-            // Fail-open when the question cannot be answered: the server still holds back what it must.
+            if (!status || typeof status.tracked !== 'boolean') {
+                // No answer (network error, server failure): nothing starts on this poll; the
+                // events stay in the session outbox and the status is asked again.
+                retryStatus();
+                return;
+            }
+            statusRetries = 0;
             tracked = true;
             trackPage();
             emitOutbox(status && status.events);
             loadSdk();
+        }
+
+        function retryStatus() {
+            if (statusRetries >= STATUS_RETRY_MAX) {
+                warn('the AxiTrace status could not be read; tracking does not start on this page');
+                return;
+            }
+            var delay = STATUS_RETRY_BASE_MS * Math.pow(2, statusRetries);
+            statusRetries += 1;
+            win.setTimeout(poll, delay);
         }
 
         function schedulePoll() {

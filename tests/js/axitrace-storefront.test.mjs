@@ -263,3 +263,25 @@ test('an overflowing queue is reported in the console', async () => {
     await b.advance(0);
     assert.ok(b.warnings.some((w) => w.includes('too many events')));
 });
+
+test('a status answer without "tracked" starts nothing and is asked again', async () => {
+    const b = browser(config(), { statusAnswers: [{ events: [] }, { tracked: true, events: [purchase] }] });
+    b.run();
+    await b.advance(0);
+    assert.equal(b.appended.length, 0, 'no SDK on an answer that does not say the visitor is tracked');
+    assert.equal(b.tracked.length, 0);
+
+    await b.advance(2000);
+    assert.equal(b.fetches.filter((u) => u === STATUS_URL).length, 2);
+    assert.equal(b.appended.length, 1);
+    assert.deepEqual(b.tracked.map(([name]) => name), ['transaction.charge']);
+});
+
+test('a status that never answers stops after three retries with a console warning', async () => {
+    const b = browser(config(), { statusAnswers: [{}, {}, {}, {}, {}] });
+    b.run();
+    await b.advance(20000);
+    assert.equal(b.fetches.filter((u) => u === STATUS_URL).length, 4);
+    assert.equal(b.appended.length, 0);
+    assert.ok(b.warnings.some((w) => w.includes('status could not be read')));
+});
