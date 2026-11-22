@@ -1,0 +1,1214 @@
+{
+ "tag": "3.0.3.8",
+ "step": "g-admin-product-form",
+ "description": "Admin opens the product 40 form and saves it unchanged",
+ "oc_version": "3.0.3.8",
+ "php_version": "7.4.33",
+ "driver": {
+  "routes": [
+   "GET /admin/index.php?route=extension/dashboard/chart/chart",
+   "GET /admin/index.php?route=extension/dashboard/map/map",
+   "GET /admin/view/javascript/summernote/lang/summernote-en-US,en_US.UTF-8,en_US,en-gb,english-EN-US,EN_US.UTF-8,EN_US,EN-GB,ENGLISH.min.js?route="
+  ],
+  "file": "/Users/krzysztofgaudy/PhpstormProjects/velitrack/.claude/worktrees/opencart-extension/scripts/e2e/opencart/.state/product-form-3.0.3.8.html"
+ },
+ "order_after_step": null,
+ "events": [
+  {
+   "ts": "2026-11-22T18:08:31Z",
+   "oc": "3.0.3.8",
+   "php": "7.4.33",
+   "app": "Admin",
+   "method": "h20",
+   "code": "axiprobe_admin_product_form",
+   "trigger": "admin/view/catalog/product_form/after",
+   "route_arg": "catalog/product_form",
+   "request": {
+    "route": "catalog/product/edit",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "user_token",
+     "product_id"
+    ],
+    "post": []
+   },
+   "args": {
+    "text_form": "Edit Product",
+    "error_warning": "",
+    "error_name": [],
+    "error_meta_title": [],
+    "error_model": "",
+    "error_keyword": "",
+    "breadcrumbs": [
+     {
+      "text": "Home",
+      "href": "http://localhost:8381/admin/index.php?route=common/dashboard&amp;user_token=TOKEN"
+     },
+     {
+      "text": "Products",
+      "href": "http://localhost:8381/admin/index.php?route=catalog/product&amp;user_token=TOKEN"
+     }
+    ],
+    "action": "http://localhost:8381/admin/index.php?route=catalog/product/edit&amp;user_token=TOKEN&amp;product_id=40",
+    "cancel": "http://localhost:8381/admin/index.php?route=catalog/product&amp;user_token=TOKEN",
+    "user_token": "REDACTED",
+    "languages": {
+     "en-gb": {
+      "language_id": "1",
+      "name": "English",
+      "code": "en-gb",
+      "locale": "en-US,en_US.UTF-8,en_US,en-gb,english",
+      "image": "gb.png",
+      "directory": "english",
+      "sort_order": "1",
+      "status": "1"
+     }
+    },
+    "product_description": {
+     "1": {
+      "name": "iPhone",
+      "description": "&lt;p class=&quot;intro&quot;&gt;\r\n\tiPhone is a revolutionary new mobile phone that allows you to make a call by simply tapping a name or number in your address book, a favorites list, or a call log. ...(394)",
+      "meta_title": "iPhone",
+      "meta_description": "",
+      "meta_keyword": "",
+      "tag": ""
+     }
+    },
+    "model": "product 11",
+    "sku": "",
+    "upc": "",
+    "ean": "",
+    "jan": "",
+    "isbn": "",
+    "mpn": "",
+    "location": "",
+    "stores": [
+     {
+      "store_id": 0,
+      "name": "Default"
+     }
+    ],
+    "product_store": [
+     "0"
+    ],
+    "shipping": "1",
+    "price": "101.0000",
+    "recurrings": [],
+    "product_recurrings": [],
+    "tax_classes": [
+     {
+      "tax_class_id": "9",
+      "title": "Taxable Goods",
+      "description": "Taxed goods",
+      "date_added": "2009-01-06 23:21:53",
+      "date_modified": "2011-09-23 14:07:50"
+     },
+     {
+      "tax_class_id": "10",
+      "title": "Downloadable Products",
+      "description": "Downloadable",
+      "date_added": "2011-09-21 22:19:39",
+      "date_modified": "2011-09-22 10:27:36"
+     }
+    ],
+    "tax_class_id": "9",
+    "date_available": "2009-02-03",
+    "quantity": "969",
+    "minimum": "1",
+    "subtract": "1",
+    "sort_order": "0",
+    "stock_statuses": [
+     {
+      "stock_status_id": "6",
+      "name": "2-3 Days"
+     },
+     {
+      "stock_status_id": "7",
+      "name": "In Stock"
+     },
+     {
+      "stock_status_id": "5",
+      "name": "Out Of Stock"
+     },
+     {
+      "stock_status_id": "8",
+      "name": "Pre-Order"
+     }
+    ],
+    "stock_status_id": "5",
+    "status": "1",
+    "weight": "10.00000000",
+    "weight_classes": [
+     {
+      "weight_class_id": "1",
+      "value": "1.00000000",
+      "language_id": "1",
+      "title": "Kilogram",
+      "unit": "kg"
+     },
+     {
+      "weight_class_id": "2",
+      "value": "1000.00000000",
+      "language_id": "1",
+      "title": "Gram",
+      "unit": "g"
+     },
+     {
+      "weight_class_id": "5",
+      "value": "2.20460000",
+      "language_id": "1",
+      "title": "Pound ",
+      "unit": "lb"
+     },
+     {
+      "weight_class_id": "6",
+      "value": "35.27400000",
+      "language_id": "1",
+      "title": "Ounce",
+      "unit": "oz"
+     }
+    ],
+    "weight_class_id": "1",
+    "length": "0.00000000",
+    "width": "0.00000000",
+    "height": "0.00000000",
+    "length_classes": [
+     {
+      "length_class_id": "1",
+      "value": "1.00000000",
+      "language_id": "1",
+      "title": "Centimeter",
+      "unit": "cm"
+     },
+     {
+      "length_class_id": "2",
+      "value": "10.00000000",
+      "language_id": "1",
+      "title": "Millimeter",
+      "unit": "mm"
+     },
+     {
+      "length_class_id": "3",
+      "value": "0.39370000",
+      "language_id": "1",
+      "title": "Inch",
+      "unit": "in"
+     }
+    ],
+    "length_class_id": "1",
+    "manufacturer_id": "8",
+    "manufacturer": "Apple",
+    "product_categories": [
+     {
+      "category_id": "20",
+      "name": "Desktops"
+     },
+     {
+      "category_id": "24",
+      "name": "Phones &amp; PDAs"
+     }
+    ],
+    "product_filters": [],
+    "product_attributes": [],
+    "product_options": [],
+    "option_values": [],
+    "customer_groups": [
+     {
+      "customer_group_id": "1",
+      "approval": "0",
+      "sort_order": "1",
+      "language_id": "1",
+      "name": "Default",
+      "description": "test"
+     }
+    ],
+    "product_discounts": [],
+    "product_specials": [],
+    "image": "catalog/demo/iphone_1.jpg",
+    "thumb": "http://localhost:8381/image/cache/catalog/demo/iphone_1-100x100.jpg",
+    "placeholder": "http://localhost:8381/image/cache/no_image-100x100.png",
+    "product_images": [
+     {
+      "image": "catalog/demo/iphone_6.jpg",
+      "thumb": "http://localhost:8381/image/cache/catalog/demo/iphone_6-100x100.jpg",
+      "sort_order": "0"
+     },
+     {
+      "image": "catalog/demo/iphone_2.jpg",
+      "thumb": "http://localhost:8381/image/cache/catalog/demo/iphone_2-100x100.jpg",
+      "sort_order": "0"
+     },
+     {
+      "image": "catalog/demo/iphone_5.jpg",
+      "thumb": "http://localhost:8381/image/cache/catalog/demo/iphone_5-100x100.jpg",
+      "sort_order": "0"
+     },
+     {
+      "image": "catalog/demo/iphone_3.jpg",
+      "thumb": "http://localhost:8381/image/cache/catalog/demo/iphone_3-100x100.jpg",
+      "sort_order": "0"
+     },
+     {
+      "image": "catalog/demo/iphone_4.jpg",
+      "thumb": "http://localhost:8381/image/cache/catalog/demo/iphone_4-100x100.jpg",
+      "sort_order": "0"
+     }
+    ],
+    "product_downloads": [],
+    "product_relateds": [
+     {
+      "product_id": "42",
+      "name": "Apple Cinema 30&quot;"
+     }
+    ],
+    "points": "0",
+    "product_reward": {
+     "1": {
+      "points": "0"
+     }
+    },
+    "product_seo_url": [
+     {
+      "1": "iphone"
+     }
+    ],
+    "product_layout": [],
+    "layouts": {
+     "__list_count": 13,
+     "first": {
+      "layout_id": "6",
+      "name": "Account"
+     }
+    },
+    "header": "<!DOCTYPE html>\n<html dir=\"ltr\" lang=\"en\">\n<head>\n<meta charset=\"UTF-8\" />\n<title>Products</title>\n<base href=\"http://localhost:8381/admin/\" />\n<meta name=\"viewport\" content=\"width=device-width, initi...(3383)",
+    "column_left": "<nav id=\"column-left\">\n  <div id=\"navigation\"><span class=\"fa fa-bars\"></span> Navigation</div>\n  <ul id=\"menu\">\n            <li id=\"menu-dashboard\">\n        <a href=\"http://localhost:8381/admin/index...(21174)",
+    "footer": "<footer id=\"footer\"><a href=\"http://www.opencart.com\">OpenCart</a> &copy; 2009-2026 All Rights Reserved.<br/>Version 3.0.3.8</footer></div>\n</body></html>\n",
+    "code": "en",
+    "direction": "ltr",
+    "date_format_short": "d/m/Y",
+    "date_format_long": "l dS F Y",
+    "time_format": "h:i:s A",
+    "datetime_format": "d/m/Y H:i:s",
+    "decimal_point": ".",
+    "thousand_point": ",",
+    "text_yes": "Yes",
+    "text_no": "No",
+    "text_enabled": "Enabled",
+    "text_disabled": "Disabled",
+    "text_none": " --- None --- ",
+    "text_select": " --- Please Select --- ",
+    "text_select_all": "Select All",
+    "text_unselect_all": "Unselect All",
+    "text_all_zones": "All Zones",
+    "text_default": "Default",
+    "text_close": "Close",
+    "text_pagination": "Showing %d to %d of %d (%d Pages)",
+    "text_loading": "Loading...",
+    "text_no_results": "No results!",
+    "text_confirm": "Are you sure?",
+    "text_home": "Home",
+    "button_add": "Add New",
+    "button_delete": "Delete",
+    "button_save": "Save",
+    "button_cancel": "Cancel",
+    "button_cancel_recurring": "Cancel Recurring Payments",
+    "button_continue": "Continue",
+    "button_clear": "Clear",
+    "button_close": "Close",
+    "button_enable": "Enable",
+    "button_disable": "Disable",
+    "button_filter": "Filter",
+    "button_send": "Send",
+    "button_edit": "Edit",
+    "button_copy": "Copy",
+    "button_back": "Back",
+    "button_remove": "Remove",
+    "button_refresh": "Refresh",
+    "button_export": "Export",
+    "button_import": "Import",
+    "button_download": "Download",
+    "button_rebuild": "Rebuild",
+    "button_upload": "Upload",
+    "button_submit": "Submit",
+    "button_invoice_print": "Print Invoice",
+    "button_shipping_print": "Print Shipping List",
+    "button_address_add": "Add Address",
+    "button_attribute_add": "Add Attribute",
+    "button_banner_add": "Add Banner",
+    "button_custom_field_value_add": "Add Custom Field",
+    "button_product_add": "Add Product",
+    "button_filter_add": "Add Filter",
+    "button_option_add": "Add Option",
+    "button_option_value_add": "Add Option Value",
+    "button_recurring_add": "Add Recurring",
+    "button_discount_add": "Add Discount",
+    "button_special_add": "Add Special",
+    "button_image_add": "Add Image",
+    "button_geo_zone_add": "Add Geo Zone",
+    "button_history_add": "Add History",
+    "button_translation": "Load Default Translation",
+    "button_translation_add": "Add Translation",
+    "button_transaction_add": "Add Transaction",
+    "button_route_add": "Add Route",
+    "button_rule_add": "Add Rule",
+    "button_module_add": "Add Module",
+    "button_link_add": "Add Link",
+    "button_approve": "Approve",
+    "button_deny": "Deny",
+    "button_reset": "Reset",
+    "button_generate": "Generate",
+    "button_voucher_add": "Add Voucher",
+    "button_reward_add": "Add Reward Points",
+    "button_reward_remove": "Remove Reward Points",
+    "button_commission_add": "Add Commission",
+    "button_commission_remove": "Remove Commission",
+    "button_credit_add": "Add Credit",
+    "button_credit_remove": "Remove Credit",
+    "button_ip_add": "Add IP",
+    "button_parent": "Parent",
+    "button_folder": "New Folder",
+    "button_search": "Search",
+    "button_view": "View",
+    "button_install": "Install",
+    "button_uninstall": "Uninstall",
+    "button_link": "Link",
+    "button_currency": "Refresh Currency Values",
+    "button_apply": "Apply",
+    "button_category_add": "Add Category",
+    "button_order": "View Order",
+    "button_order_recurring": "View Recurring Order",
+    "button_buy": "Buy",
+    "button_developer": "Developer Setting",
+    "tab_affiliate": "Affiliate",
+    "tab_address": "Address",
+    "tab_additional": "Additional",
+    "tab_admin": "Admin",
+    "tab_attribute": "Attribute",
+    "tab_customer": "Customer Details",
+    "tab_comment": "Comment",
+    "tab_data": "Data",
+    "tab_description": "Description",
+    "tab_design": "Design",
+    "tab_discount": "Discount",
+    "tab_documentation": "Documentation",
+    "tab_general": "General",
+    "tab_history": "History",
+    "tab_ftp": "FTP",
+    "tab_ip": "IP Addresses",
+    "tab_links": "Links",
+    "tab_log": "Log",
+    "tab_image": "Image",
+    "tab_option": "Option",
+    "tab_server": "Server",
+    "tab_seo": "SEO",
+    "tab_store": "Store",
+    "tab_special": "Special",
+    "tab_session": "Session",
+    "tab_local": "Local",
+    "tab_mail": "Mail",
+    "tab_module": "Module",
+    "tab_payment": "Payment Details",
+    "tab_product": "Products",
+    "tab_reward": "Reward Points",
+    "tab_shipping": "Shipping Details",
+    "tab_total": "Totals",
+    "tab_transaction": "Transactions",
+    "tab_voucher": "Vouchers",
+    "tab_sale": "Sales",
+    "tab_marketing": "Marketing",
+    "tab_online": "People Online",
+    "tab_activity": "Recent Activity",
+    "tab_recurring": "Recurring",
+    "tab_action": "Action",
+    "tab_google": "Google",
+    "error_exception": "Error Code(%s): %s in %s on line %s",
+    "error_upload_1": "Warning: The uploaded file exceeds the upload_max_filesize directive in php.ini!",
+    "error_upload_2": "Warning: The uploaded file exceeds the MAX_FILE_SIZE directive that was specified in the HTML form!",
+    "error_upload_3": "Warning: The uploaded file was only partially uploaded!",
+    "error_upload_4": "Warning: No file was uploaded!",
+    "error_upload_6": "Warning: Missing a temporary folder!",
+    "error_upload_7": "Warning: Failed to write file to disk!",
+    "error_upload_8": "Warning: File upload stopped by extension!",
+    "error_upload_999": "Warning: No error code available!",
+    "error_curl": "CURL: Error Code(%s): %s",
+    "datepicker": "en-gb",
+    "backup": {
+     "code": "en",
+     "direction": "ltr",
+     "date_format_short": "d/m/Y",
+     "date_format_long": "l dS F Y",
+     "time_format": "h:i:s A",
+     "datetime_format": "d/m/Y H:i:s",
+     "decimal_point": ".",
+     "thousand_point": ",",
+     "text_yes": "Yes",
+     "text_no": "No",
+     "text_enabled": "Enabled",
+     "text_disabled": "Disabled",
+     "text_none": " --- None --- ",
+     "text_select": " --- Please Select --- ",
+     "text_select_all": "Select All",
+     "text_unselect_all": "Unselect All",
+     "text_all_zones": "All Zones",
+     "text_default": " <b>(Default)</b>",
+     "text_close": "Close",
+     "text_pagination": "Showing %d to %d of %d (%d Pages)",
+     "text_loading": "Loading...",
+     "text_no_results": "No results!",
+     "text_confirm": "Are you sure?",
+     "text_home": "Home",
+     "button_add": "Add New",
+     "button_delete": "Delete",
+     "button_save": "Save",
+     "button_cancel": "Cancel",
+     "button_cancel_recurring": "Cancel Recurring Payments",
+     "button_continue": "Continue",
+     "button_clear": "Clear",
+     "button_close": "Close",
+     "button_enable": "Enable",
+     "button_disable": "Disable",
+     "button_filter": "Filter",
+     "button_send": "Send",
+     "button_edit": "Edit",
+     "button_copy": "Copy",
+     "button_back": "Back",
+     "button_remove": "Remove",
+     "button_refresh": "Refresh",
+     "button_export": "Export",
+     "button_import": "Import",
+     "button_download": "Download",
+     "button_rebuild": "Rebuild",
+     "button_upload": "Upload",
+     "button_submit": "Submit",
+     "button_invoice_print": "Print Invoice",
+     "button_shipping_print": "Print Shipping List",
+     "button_address_add": "Add Address",
+     "button_attribute_add": "Add Attribute",
+     "button_banner_add": "Add Banner",
+     "button_custom_field_value_add": "Add Custom Field",
+     "button_product_add": "Add Product",
+     "button_filter_add": "Add Filter",
+     "button_option_add": "Add Option",
+     "button_option_value_add": "Add Option Value",
+     "button_recurring_add": "Add Recurring",
+     "button_discount_add": "Add Discount",
+     "button_special_add": "Add Special",
+     "button_image_add": "Add Image",
+     "button_geo_zone_add": "Add Geo Zone",
+     "button_history_add": "Add History",
+     "button_translation": "Load Default Translation",
+     "button_translation_add": "Add Translation",
+     "button_transaction_add": "Add Transaction",
+     "button_route_add": "Add Route",
+     "button_rule_add": "Add Rule",
+     "button_module_add": "Add Module",
+     "button_link_add": "Add Link",
+     "button_approve": "Approve",
+     "button_deny": "Deny",
+     "button_reset": "Reset",
+     "button_generate": "Generate",
+     "button_voucher_add": "Add Voucher",
+     "button_reward_add": "Add Reward Points",
+     "button_reward_remove": "Remove Reward Points",
+     "button_commission_add": "Add Commission",
+     "button_commission_remove": "Remove Commission",
+     "button_credit_add": "Add Credit",
+     "button_credit_remove": "Remove Credit",
+     "button_ip_add": "Add IP",
+     "button_parent": "Parent",
+     "button_folder": "New Folder",
+     "button_search": "Search",
+     "button_view": "View",
+     "button_install": "Install",
+     "button_uninstall": "Uninstall",
+     "button_link": "Link",
+     "button_currency": "Refresh Currency Values",
+     "button_apply": "Apply",
+     "button_category_add": "Add Category",
+     "button_order": "View Order",
+     "button_order_recurring": "View Recurring Order",
+     "button_buy": "Buy",
+     "button_developer": "Developer Setting",
+     "tab_affiliate": "Affiliate",
+     "tab_address": "Address",
+     "tab_additional": "Additional",
+     "tab_admin": "Admin",
+     "tab_attribute": "Attribute",
+     "tab_customer": "Customer Details",
+     "tab_comment": "Comment",
+     "tab_data": "Data",
+     "tab_description": "Description",
+     "tab_design": "Design",
+     "tab_discount": "Discount",
+     "tab_documentation": "Documentation",
+     "tab_general": "General",
+     "tab_history": "History",
+     "tab_ftp": "FTP",
+     "tab_ip": "IP Addresses",
+     "tab_links": "Links",
+     "tab_log": "Log",
+     "tab_image": "Image",
+     "tab_option": "Option",
+     "tab_server": "Server",
+     "tab_seo": "SEO",
+     "tab_store": "Store",
+     "tab_special": "Special",
+     "tab_session": "Session",
+     "tab_local": "Local",
+     "tab_mail": "Mail",
+     "tab_module": "Module",
+     "tab_payment": "Payment Details",
+     "tab_product": "Products",
+     "tab_reward": "Reward Points",
+     "tab_shipping": "Shipping Details",
+     "tab_total": "Totals",
+     "tab_transaction": "Transactions",
+     "tab_voucher": "Vouchers",
+     "tab_sale": "Sales",
+     "tab_marketing": "Marketing",
+     "tab_online": "People Online",
+     "tab_activity": "Recent Activity",
+     "tab_recurring": "Recurring",
+     "tab_action": "Action",
+     "tab_google": "Google",
+     "error_exception": "Error Code(%s): %s in %s on line %s",
+     "error_upload_1": "Warning: The uploaded file exceeds the upload_max_filesize directive in php.ini!",
+     "error_upload_2": "Warning: The uploaded file exceeds the MAX_FILE_SIZE directive that was specified in the HTML form!",
+     "error_upload_3": "Warning: The uploaded file was only partially uploaded!",
+     "error_upload_4": "Warning: No file was uploaded!",
+     "error_upload_6": "Warning: Missing a temporary folder!",
+     "error_upload_7": "Warning: Failed to write file to disk!",
+     "error_upload_8": "Warning: File upload stopped by extension!",
+     "error_upload_999": "Warning: No error code available!",
+     "error_curl": "CURL: Error Code(%s): %s",
+     "datepicker": "en-gb"
+    },
+    "heading_title": "Products",
+    "text_success": "Success: You have modified products!",
+    "text_list": "Product List",
+    "text_add": "Add Product",
+    "text_edit": "Edit Product",
+    "text_filter": "Filter",
+    "text_plus": "+",
+    "text_minus": "-",
+    "text_option": "Option",
+    "text_option_value": "Option Value",
+    "text_percent": "Percentage",
+    "text_amount": "Fixed Amount",
+    "text_keyword": "Do not use spaces, instead replace spaces with - and make sure the SEO URL is globally unique.",
+    "column_name": "Product Name",
+    "column_model": "Model",
+    "column_image": "Image",
+    "column_price": "Price",
+    "column_quantity": "Quantity",
+    "column_status": "Status",
+    "column_action": "Action",
+    "entry_name": "Product Name",
+    "entry_description": "Description",
+    "entry_meta_title": "Meta Tag Title",
+    "entry_meta_keyword": "Meta Tag Keywords",
+    "entry_meta_description": "Meta Tag Description",
+    "entry_store": "Stores",
+    "entry_keyword": "Keyword",
+    "entry_model": "Model",
+    "entry_sku": "SKU",
+    "entry_upc": "UPC",
+    "entry_ean": "EAN",
+    "entry_jan": "JAN",
+    "entry_isbn": "ISBN",
+    "entry_mpn": "MPN",
+    "entry_location": "Location",
+    "entry_shipping": "Requires Shipping",
+    "entry_manufacturer": "Manufacturer",
+    "entry_date_available": "Date Available",
+    "entry_quantity": "Quantity",
+    "entry_minimum": "Minimum Quantity",
+    "entry_stock_status": "Out Of Stock Status",
+    "entry_price": "Price",
+    "entry_tax_class": "Tax Class",
+    "entry_points": "Points",
+    "entry_option_points": "Points",
+    "entry_subtract": "Subtract Stock",
+    "entry_weight_class": "Weight Class",
+    "entry_weight": "Weight",
+    "entry_dimension": "Dimensions (L x W x H)",
+    "entry_length_class": "Length Class",
+    "entry_length": "Length",
+    "entry_width": "Width",
+    "entry_height": "Height",
+    "entry_image": "Image",
+    "entry_additional_image": "Additional Images",
+    "entry_customer_group": "Customer Group",
+    "entry_date_start": "Date Start",
+    "entry_date_end": "Date End",
+    "entry_priority": "Priority",
+    "entry_attribute": "Attribute",
+    "entry_attribute_group": "Attribute Group",
+    "entry_text": "Text",
+    "entry_option": "Option",
+    "entry_option_value": "Option Value",
+    "entry_required": "Required",
+    "entry_status": "Status",
+    "entry_sort_order": "Sort Order",
+    "entry_category": "Categories",
+    "entry_filter": "Filters",
+    "entry_download": "Downloads",
+    "entry_related": "Related Products",
+    "entry_tag": "Product Tags",
+    "entry_reward": "Reward Points",
+    "entry_layout": "Layout Override",
+    "entry_recurring": "Recurring Profile",
+    "help_sku": "Stock Keeping Unit",
+    "help_upc": "Universal Product Code",
+    "help_ean": "European Article Number",
+    "help_jan": "Japanese Article Number",
+    "help_isbn": "International Standard Book Number",
+    "help_mpn": "Manufacturer Part Number",
+    "help_manufacturer": "(Autocomplete)",
+    "help_minimum": "Force a minimum ordered amount",
+    "help_stock_status": "Status shown when a product is out of stock",
+    "help_points": "Number of points needed to buy this item. If you don't want this product to be purchased with points leave as 0.",
+    "help_category": "(Autocomplete)",
+    "help_filter": "(Autocomplete)",
+    "help_download": "(Autocomplete)",
+    "help_related": "(Autocomplete)",
+    "help_tag": "Comma separated",
+    "error_permission": "Warning: You do not have permission to modify products!",
+    "error_unique": "SEO URL must be unique!",
+    "text_profile": "Your Profile",
+    "text_store": "Stores",
+    "text_help": "Help",
+    "text_homepage": "OpenCart Homepage",
+    "text_support": "Support Forum",
+    "text_documentation": "Documentation",
+    "text_logout": "Logout",
+    "text_api": "API",
+    "text_attribute": "Attributes",
+    "text_attribute_group": "Attribute Groups",
+    "text_backup": "Backup / Restore",
+    "text_banner": "Banners",
+    "text_catalog": "Catalog",
+    "text_category": "Categories",
+    "text_country": "Countries",
+    "text_coupon": "Coupons",
+    "text_currency": "Currencies",
+    "text_customer": "Customers",
+    "text_customer_group": "Customer Groups",
+    "text_customer_online": "Customer Online",
+    "text_customer_approval": "Customer Approvals",
+    "text_custom_field": "Custom Fields",
+    "text_dashboard": "Dashboard",
+    "text_design": "Design",
+    "text_download": "Downloads",
+    "text_log": "Error Logs",
+    "text_event": "Events",
+    "text_extension": "Extensions",
+    "text_geo_zone": "Geo Zones",
+    "text_information": "Information",
+    "text_installer": "Installer",
+    "text_language": "Languages",
+    "text_language_editor": "Language Editor",
+    "text_layout": "Layouts",
+    "text_localisation": "Localisation",
+    "text_location": "Store Location",
+    "text_contact": "Mail",
+    "text_marketing": "Marketing",
+    "text_marketplace": "Marketplace",
+    "text_maintenance": "Maintenance",
+    "text_menu": "Menu Manager",
+    "text_modification": "Modifications",
+    "text_manufacturer": "Manufacturers",
+    "text_navigation": "Navigation",
+    "text_order": "Orders",
+    "text_order_status": "Order Statuses",
+    "text_online": "Who's Online",
+    "text_product": "Products",
+    "text_reports": "Reports",
+    "text_review": "Reviews",
+    "text_return": "Returns",
+    "text_return_action": "Return Actions",
+    "text_return_reason": "Return Reasons",
+    "text_return_status": "Return Statuses",
+    "text_sale": "Sales",
+    "text_setting": "Settings",
+    "text_seo_url": "SEO URL",
+    "text_statistics": "Statistics",
+    "text_stock_status": "Stock Statuses",
+    "text_system": "System",
+    "text_tax": "Taxes",
+    "text_tax_class": "Tax Classes",
+    "text_tax_rate": "Tax Rates",
+    "text_translation": "Translations",
+    "text_theme": "Theme Editor",
+    "text_upload": "Uploads",
+    "text_user": "Users",
+    "text_users": "Users",
+    "text_user_group": "User Groups",
+    "text_voucher": "Gift Vouchers",
+    "text_voucher_theme": "Voucher Themes",
+    "text_weight_class": "Weight Classes",
+    "text_length_class": "Length Classes",
+    "text_zone": "Zones",
+    "text_recurring": "Recurring Profiles",
+    "text_order_recurring": "Recurring Orders",
+    "text_complete_status": "Orders Completed",
+    "text_processing_status": "Orders Processing",
+    "text_other_status": "Other Statuses",
+    "text_footer": "<a href=\"http://www.opencart.com\">OpenCart</a> &copy; 2009-2026 All Rights Reserved.",
+    "text_version": "Version %s"
+   },
+   "output": {
+    "type": "string",
+    "length": 86888,
+    "has_header_tag": true,
+    "has_body_tag": true,
+    "marker_ref": false,
+    "marker_ret": false,
+    "head": "<!DOCTYPE html>\n<html dir=\"ltr\" lang=\"en\">\n<head>\n<meta charset=\"UTF-8\" />\n<title>Products</title>\n<base href=\"http://lo"
+   },
+   "session": {
+    "keys": [
+     "user_id",
+     "user_token"
+    ],
+    "order_id": null,
+    "payment_method": null,
+    "customer_id": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:31Z",
+   "oc": "3.0.3.8",
+   "php": "7.4.33",
+   "app": "Admin",
+   "method": "h21",
+   "code": "axiprobe_admin_product_model_wild",
+   "trigger": "admin/model/catalog/product*",
+   "route_arg": "catalog/product/editProduct",
+   "request": {
+    "route": "catalog/product/edit",
+    "http_method": "POST",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "user_token",
+     "product_id"
+    ],
+    "post": {
+     "product_description": {
+      "1": {
+       "name": "iPhone",
+       "description": "&lt;p class=&quot;intro&quot;&gt;\r\n\tiPhone is a revolutionary new mobile phone that allows you to make a call by simply tapping a name or number in your address book, a favorites list, or a call log. ...(394)",
+       "meta_title": "iPhone",
+       "meta_description": "",
+       "meta_keyword": "",
+       "tag": ""
+      }
+     },
+     "model": "product 11",
+     "sku": "",
+     "upc": "",
+     "ean": "",
+     "jan": "",
+     "isbn": "",
+     "mpn": "",
+     "location": "",
+     "price": "101.0000",
+     "tax_class_id": "9",
+     "quantity": "969",
+     "minimum": "1",
+     "subtract": "1",
+     "stock_status_id": "5",
+     "shipping": "1",
+     "date_available": "2009-02-03",
+     "length": "0.00000000",
+     "width": "0.00000000",
+     "height": "0.00000000",
+     "length_class_id": "1",
+     "weight": "10.00000000",
+     "weight_class_id": "1",
+     "status": "1",
+     "sort_order": "0",
+     "manufacturer": "Apple",
+     "manufacturer_id": "8",
+     "category": "",
+     "product_category": [
+      "20",
+      "24"
+     ],
+     "filter": "",
+     "product_store": [
+      "0"
+     ],
+     "download": "",
+     "related": "",
+     "product_related": [
+      "42"
+     ],
+     "option": "",
+     "image": "catalog/demo/iphone_1.jpg",
+     "product_image": [
+      {
+       "image": "catalog/demo/iphone_6.jpg",
+       "sort_order": "0"
+      },
+      {
+       "image": "catalog/demo/iphone_2.jpg",
+       "sort_order": "0"
+      },
+      {
+       "image": "catalog/demo/iphone_5.jpg",
+       "sort_order": "0"
+      },
+      {
+       "image": "catalog/demo/iphone_3.jpg",
+       "sort_order": "0"
+      },
+      {
+       "image": "catalog/demo/iphone_4.jpg",
+       "sort_order": "0"
+      }
+     ],
+     "points": "0",
+     "product_reward": {
+      "1": {
+       "points": "0"
+      }
+     },
+     "product_seo_url": [
+      {
+       "1": "iphone"
+      }
+     ],
+     "product_layout": [
+      ""
+     ]
+    }
+   },
+   "args": [
+    "40",
+    {
+     "product_description": {
+      "1": {
+       "name": "iPhone",
+       "description": "&lt;p class=&quot;intro&quot;&gt;\r\n\tiPhone is a revolutionary new mobile phone that allows you to make a call by simply tapping a name or number in your address book, a favorites list, or a call log. ...(394)",
+       "meta_title": "iPhone",
+       "meta_description": "",
+       "meta_keyword": "",
+       "tag": ""
+      }
+     },
+     "model": "product 11",
+     "sku": "",
+     "upc": "",
+     "ean": "",
+     "jan": "",
+     "isbn": "",
+     "mpn": "",
+     "location": "",
+     "price": "101.0000",
+     "tax_class_id": "9",
+     "quantity": "969",
+     "minimum": "1",
+     "subtract": "1",
+     "stock_status_id": "5",
+     "shipping": "1",
+     "date_available": "2009-02-03",
+     "length": "0.00000000",
+     "width": "0.00000000",
+     "height": "0.00000000",
+     "length_class_id": "1",
+     "weight": "10.00000000",
+     "weight_class_id": "1",
+     "status": "1",
+     "sort_order": "0",
+     "manufacturer": "Apple",
+     "manufacturer_id": "8",
+     "category": "",
+     "product_category": [
+      "20",
+      "24"
+     ],
+     "filter": "",
+     "product_store": [
+      "0"
+     ],
+     "download": "",
+     "related": "",
+     "product_related": [
+      "42"
+     ],
+     "option": "",
+     "image": "catalog/demo/iphone_1.jpg",
+     "product_image": [
+      {
+       "image": "catalog/demo/iphone_6.jpg",
+       "sort_order": "0"
+      },
+      {
+       "image": "catalog/demo/iphone_2.jpg",
+       "sort_order": "0"
+      },
+      {
+       "image": "catalog/demo/iphone_5.jpg",
+       "sort_order": "0"
+      },
+      {
+       "image": "catalog/demo/iphone_3.jpg",
+       "sort_order": "0"
+      },
+      {
+       "image": "catalog/demo/iphone_4.jpg",
+       "sort_order": "0"
+      }
+     ],
+     "points": "0",
+     "product_reward": {
+      "1": {
+       "points": "0"
+      }
+     },
+     "product_seo_url": [
+      {
+       "1": "iphone"
+      }
+     ],
+     "product_layout": [
+      ""
+     ]
+    }
+   ],
+   "output": null,
+   "session": {
+    "keys": [
+     "user_id",
+     "user_token"
+    ],
+    "order_id": null,
+    "payment_method": null,
+    "customer_id": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:31Z",
+   "oc": "3.0.3.8",
+   "php": "7.4.33",
+   "app": "Admin",
+   "method": "h21",
+   "code": "axiprobe_admin_product_model_wild",
+   "trigger": "admin/model/catalog/product*",
+   "route_arg": "catalog/product/editProduct",
+   "request": {
+    "route": "catalog/product/edit",
+    "http_method": "POST",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "user_token",
+     "product_id"
+    ],
+    "post": {
+     "product_description": {
+      "1": {
+       "name": "iPhone",
+       "description": "&lt;p class=&quot;intro&quot;&gt;\r\n\tiPhone is a revolutionary new mobile phone that allows you to make a call by simply tapping a name or number in your address book, a favorites list, or a call log. ...(394)",
+       "meta_title": "iPhone",
+       "meta_description": "",
+       "meta_keyword": "",
+       "tag": ""
+      }
+     },
+     "model": "product 11",
+     "sku": "",
+     "upc": "",
+     "ean": "",
+     "jan": "",
+     "isbn": "",
+     "mpn": "",
+     "location": "",
+     "price": "101.0000",
+     "tax_class_id": "9",
+     "quantity": "969",
+     "minimum": "1",
+     "subtract": "1",
+     "stock_status_id": "5",
+     "shipping": "1",
+     "date_available": "2009-02-03",
+     "length": "0.00000000",
+     "width": "0.00000000",
+     "height": "0.00000000",
+     "length_class_id": "1",
+     "weight": "10.00000000",
+     "weight_class_id": "1",
+     "status": "1",
+     "sort_order": "0",
+     "manufacturer": "Apple",
+     "manufacturer_id": "8",
+     "category": "",
+     "product_category": [
+      "20",
+      "24"
+     ],
+     "filter": "",
+     "product_store": [
+      "0"
+     ],
+     "download": "",
+     "related": "",
+     "product_related": [
+      "42"
+     ],
+     "option": "",
+     "image": "catalog/demo/iphone_1.jpg",
+     "product_image": [
+      {
+       "image": "catalog/demo/iphone_6.jpg",
+       "sort_order": "0"
+      },
+      {
+       "image": "catalog/demo/iphone_2.jpg",
+       "sort_order": "0"
+      },
+      {
+       "image": "catalog/demo/iphone_5.jpg",
+       "sort_order": "0"
+      },
+      {
+       "image": "catalog/demo/iphone_3.jpg",
+       "sort_order": "0"
+      },
+      {
+       "image": "catalog/demo/iphone_4.jpg",
+       "sort_order": "0"
+      }
+     ],
+     "points": "0",
+     "product_reward": {
+      "1": {
+       "points": "0"
+      }
+     },
+     "product_seo_url": [
+      {
+       "1": "iphone"
+      }
+     ],
+     "product_layout": [
+      ""
+     ]
+    }
+   },
+   "args": [
+    "40",
+    {
+     "product_description": {
+      "1": {
+       "name": "iPhone",
+       "description": "&lt;p class=&quot;intro&quot;&gt;\r\n\tiPhone is a revolutionary new mobile phone that allows you to make a call by simply tapping a name or number in your address book, a favorites list, or a call log. ...(394)",
+       "meta_title": "iPhone",
+       "meta_description": "",
+       "meta_keyword": "",
+       "tag": ""
+      }
+     },
+     "model": "product 11",
+     "sku": "",
+     "upc": "",
+     "ean": "",
+     "jan": "",
+     "isbn": "",
+     "mpn": "",
+     "location": "",
+     "price": "101.0000",
+     "tax_class_id": "9",
+     "quantity": "969",
+     "minimum": "1",
+     "subtract": "1",
+     "stock_status_id": "5",
+     "shipping": "1",
+     "date_available": "2009-02-03",
+     "length": "0.00000000",
+     "width": "0.00000000",
+     "height": "0.00000000",
+     "length_class_id": "1",
+     "weight": "10.00000000",
+     "weight_class_id": "1",
+     "status": "1",
+     "sort_order": "0",
+     "manufacturer": "Apple",
+     "manufacturer_id": "8",
+     "category": "",
+     "product_category": [
+      "20",
+      "24"
+     ],
+     "filter": "",
+     "product_store": [
+      "0"
+     ],
+     "download": "",
+     "related": "",
+     "product_related": [
+      "42"
+     ],
+     "option": "",
+     "image": "catalog/demo/iphone_1.jpg",
+     "product_image": [
+      {
+       "image": "catalog/demo/iphone_6.jpg",
+       "sort_order": "0"
+      },
+      {
+       "image": "catalog/demo/iphone_2.jpg",
+       "sort_order": "0"
+      },
+      {
+       "image": "catalog/demo/iphone_5.jpg",
+       "sort_order": "0"
+      },
+      {
+       "image": "catalog/demo/iphone_3.jpg",
+       "sort_order": "0"
+      },
+      {
+       "image": "catalog/demo/iphone_4.jpg",
+       "sort_order": "0"
+      }
+     ],
+     "points": "0",
+     "product_reward": {
+      "1": {
+       "points": "0"
+      }
+     },
+     "product_seo_url": [
+      {
+       "1": "iphone"
+      }
+     ],
+     "product_layout": [
+      ""
+     ]
+    }
+   ],
+   "output": null,
+   "session": {
+    "keys": [
+     "user_id",
+     "user_token"
+    ],
+    "order_id": null,
+    "payment_method": null,
+    "customer_id": null
+   }
+  }
+ ]
+}

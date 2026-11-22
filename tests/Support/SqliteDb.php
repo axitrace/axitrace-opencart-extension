@@ -52,6 +52,7 @@ final class SqliteDb implements DbGatewayInterface
 
     public static function toSqlite(string $sql): string
     {
+        $sql = (string) preg_replace('/^INSERT IGNORE INTO/', 'INSERT OR IGNORE INTO', $sql);
         $sql = (string) preg_replace('/\s*ENGINE=\w+.*$/s', '', $sql);
         if (strpos($sql, 'AUTO_INCREMENT') !== false) {
             $sql = (string) preg_replace('/`(\w+)` INT UNSIGNED NOT NULL AUTO_INCREMENT/', '`$1` INTEGER PRIMARY KEY AUTOINCREMENT', $sql);
@@ -78,7 +79,7 @@ final class SqliteDb implements DbGatewayInterface
     {
         $this->statements[] = $sql;
 
-        return (int) $this->pdo->exec($sql);
+        return (int) $this->pdo->exec(self::toSqlite($sql));
     }
 
     public function select(string $sql): array

@@ -38,111 +38,16 @@ report() {
     violations=$((violations + 1))
 }
 
-# files <root> <find predicates...>: NUL-separated shipped files below the root
-files() {
-    local root="$1"
-    shift
-    find "${root}" \
-        \( -name 'vendor' -o -name 'tests' -o -name 'node_modules' -o -name 'build' -o \( -name '.*' ! -name '.' ! -path "${root}" \) \) -prune \
-        -o -type f \( "$@" \) -print0
-}
-
-# perl_matches <file> <perl regex>: prints "line: text" for every matching line
-perl_matches() {
-    perl -ne 'BEGIN { $re = shift @ARGV } print "$.: $_" if /$re/' "$2" "$1"
-}
-
 # --- content rules 1-10 on a tree ----------------------------------------------------------------
-# lint_tree <root>: <root> holds core/, oc3/, oc4/, assets/ (source) or an extracted package
+# lint_tree <root>: <root> holds core/, oc3/, oc4/, assets/ (source) or an extracted package. The
+# rules run in one PHP process (scripts/lint-tree.php); a process per file and rule is far too slow.
 lint_tree() {
-    local root="$1" file rel hit
-
-    while IFS= read -r -d '' file; do
-        rel="${file#"${root}"/}"
-
-        # 1. dangerous functions and the backtick operator
-        while IFS= read -r hit; do
-            report 1 "${rel}:${hit%%:*}" "forbidden function call: ${hit#*: }"
-        done < <(perl_matches "${file}" '(?<![\w>:$])(?:eval|exec|shell_exec|system|passthru|proc_open|popen|base64_decode)\s*\(')
-        while IFS= read -r hit; do
-            report 1 "${rel}:${hit}" 'backtick shell operator'
-        done < <(php -r '
-            $line = 1;
-            foreach (token_get_all((string) file_get_contents($argv[1])) as $token) {
-                if (is_array($token)) { $line = $token[2]; continue; }
-                if ($token === "`") { echo $line, "\n"; }
-            }' "${file}")
-
-        # 2. HTTP only through the transport class
-        case "${rel}" in
-            */core/src/Http/CurlTransport.php | core/src/Http/CurlTransport.php) ;;
-            *)
-                while IFS= read -r hit; do
-                    report 2 "${rel}:${hit%%:*}" "HTTP outside core/src/Http/CurlTransport.php: ${hit#*: }"
-                done < <(perl_matches "${file}" '(?<![\w>:$])curl_[a-z_]+\s*\(|file_get_contents\s*\(\s*["\x27]https?:')
-                ;;
-        esac
-
-        # 4. GPL header
-        if ! head -n 5 "${file}" | grep -q 'SPDX-License-Identifier: GPL-3.0-or-later'; then
-            report 4 "${rel}" 'missing the "SPDX-License-Identifier: GPL-3.0-or-later" header line'
-        fi
-
-        # 5. SQL table names through the prefix: a keyword followed by a literal table name
-        while IFS= read -r hit; do
-            report 5 "${rel}:${hit%%:*}" "table name without DB_PREFIX: ${hit#*: }"
-        done < <(perl_matches "${file}" '\b(?:FROM|INTO|UPDATE|JOIN|TABLE(?:\s+IF\s+(?:NOT\s+)?EXISTS)?)\s+(?:`[A-Za-z]|(?:oc_|axitrace_)[a-z_]*\b)')
-
-        # 6. the cron controller compares the token in constant time
-        case "${rel}" in
-            */catalog/controller/extension/axitrace/cron.php | */catalog/controller/cron.php | catalog/controller/cron.php)
-                grep -q 'hash_equals(' "${file}" || report 6 "${rel}" 'cron controller without hash_equals()'
-                ;;
-        esac
-    done < <(files "${root}" -name '*.php')
-
-    # 3. hard-coded hosts
-    while IFS= read -r -d '' file; do
-        rel="${file#"${root}"/}"
-        while IFS= read -r hit; do
-            report 3 "${rel}:${hit%%:*}" "hard-coded host ${hit#*: }"
-        done < <(perl -ne 'while (m{https?://([A-Za-z0-9.-]*[A-Za-z0-9])}g) { my $h = lc $1; print "$.: $h\n" unless $h eq "axitrace.com" || $h eq "stat.axitrace.com"; }' "${file}")
-    done < <(files "${root}" -name '*.php' -o -name '*.twig' -o -name '*.js' -o -name '*.json')
-
-    # 7. long dashes in what merchants read
-    while IFS= read -r -d '' file; do
-        rel="${file#"${root}"/}"
-        case "${rel}" in
-            */language/* | *.twig | install.json | */install.json | README.md) ;;
-            *) continue ;;
-        esac
-        while IFS= read -r hit; do
-            report 7 "${rel}:${hit%%:*}" 'em/en dash (use a plain hyphen)'
-        done < <(perl_matches "${file}" '\xE2\x80[\x93\x94]|&[mn]dash;|&#(?:8211|8212|x201[34]);')
-    done < <(files "${root}" -type f)
-
-    # 8, 9, 10 on every shipped file
-    while IFS= read -r -d '' file; do
-        rel="${file#"${root}"/}"
-        case "${rel}" in
-            README.md | LICENSE | */LICENSE | CHANGELOG.md) ;;
-            *)
-                while IFS= read -r hit; do
-                    report 8 "${rel}:${hit%%:*}" 'Polish letter (shipped text is English only)'
-                done < <(perl_matches "${file}" '\xC4[\x84\x85\x86\x87\x98\x99]|\xC5[\x81\x82\x83\x84\x9A\x9B\xB9\xBA\xBB\xBC]|\xC3[\x93\xB3]')
-                while IFS= read -r hit; do
-                    report 9 "${rel}:${hit%%:*}" 'element id axitrace-config without the -opencart infix'
-                done < <(perl_matches "${file}" 'axitrace-config["\x27]')
-                ;;
-        esac
-        case "${rel}" in
-            *.js)
-                while IFS= read -r hit; do
-                    report 10 "${rel}:${hit}" 'line over 400 characters (minified or obfuscated JS)'
-                done < <(awk 'length($0) > 400 { print NR }' "${file}")
-                ;;
-        esac
-    done < <(files "${root}" -type f)
+    local line
+    while IFS= read -r line; do
+        [ -n "${line}" ] || continue
+        printf '%s\n' "${line}"
+        violations=$((violations + 1))
+    done < <(php "${EXT_DIR}/scripts/lint-tree.php" "$1" || true)
 }
 
 # --- package rules 11-12 -------------------------------------------------------------------------

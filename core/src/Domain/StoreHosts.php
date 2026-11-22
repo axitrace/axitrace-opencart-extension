@@ -7,7 +7,7 @@ namespace Axitrace\OpenCart\Core\Domain;
 
 /**
  * One store and the bare storefront hosts it is reached on (lower-case, no scheme, port or path).
- * A store installed in a subdirectory (`https://example.com/shop/`) cannot auto-verify: AxiTrace
+ * A store installed in a subdirectory (for example `/shop/`) cannot auto-verify: AxiTrace
  * fetches the proof from the root of the host.
  */
 final class StoreHosts

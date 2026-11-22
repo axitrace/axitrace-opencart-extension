@@ -1,0 +1,4486 @@
+{
+ "tag": "4.1.0.4",
+ "step": "b1-bank-transfer-order",
+ "description": "Guest checkout, Bank Transfer (Pending at placement), product 40",
+ "oc_version": "4.1.0.4",
+ "php_version": "8.3.37",
+ "driver": {
+  "routes": [
+   "POST /index.php?route=checkout/cart.add",
+   "GET /index.php?route=common/cart.info",
+   "GET /index.php?route=account/custom_field",
+   "GET /index.php?route=localisation/country",
+   "POST /index.php?route=checkout/register.save",
+   "GET /index.php?route=checkout/confirm.confirm",
+   "GET /index.php?route=checkout/shipping_method.quote",
+   "POST /index.php?route=checkout/shipping_method.save",
+   "GET /index.php?route=common/cart.info",
+   "GET /index.php?route=checkout/confirm.confirm",
+   "GET /index.php?route=checkout/payment_method.getMethods",
+   "POST /index.php?route=checkout/payment_method.save",
+   "GET /index.php?route=checkout/confirm.confirm",
+   "GET /index.php?route=extension/opencart/payment/bank_transfer.confirm"
+  ],
+  "successHtmlLength": 20345
+ },
+ "order_after_step": {
+  "order": [
+   {
+    "order_id": "2",
+    "subscription_id": "0",
+    "invoice_no": "0",
+    "invoice_prefix": "INV-2026-00",
+    "transaction_id": null,
+    "store_id": "0",
+    "store_name": "Your Store",
+    "store_url": "http://localhost:8391/",
+    "customer_id": "0",
+    "customer_group_id": "1",
+    "firstname": "Ada",
+    "lastname": "Tester",
+    "email": "ada.tester@example.com",
+    "telephone": "",
+    "custom_field": "[]",
+    "payment_address_id": "0",
+    "payment_firstname": "",
+    "payment_lastname": "",
+    "payment_company": "",
+    "payment_address_1": "",
+    "payment_address_2": "",
+    "payment_city": "",
+    "payment_postcode": "",
+    "payment_country": "",
+    "payment_country_id": "0",
+    "payment_zone": "",
+    "payment_zone_id": "0",
+    "payment_address_format": "",
+    "payment_custom_field": "[]",
+    "payment_method": "{\"code\":\"bank_transfer.bank_transfer\",\"name\":\"Bank Transfer\"}",
+    "shipping_address_id": "0",
+    "shipping_firstname": "Ada",
+    "shipping_lastname": "Tester",
+    "shipping_company": "",
+    "shipping_address_1": "1 Test Street",
+    "shipping_address_2": "",
+    "shipping_city": "London",
+    "shipping_postcode": "SW1A 1AA",
+    "shipping_country": "United Kingdom",
+    "shipping_country_id": "222",
+    "shipping_zone": "Lancashire",
+    "shipping_zone_id": "3563",
+    "shipping_address_format": "{firstname} {lastname}\r\n{company}\r\n{address_1}\r\n{address_2}\r\n{city}, {zone} {postcode}\r\n{country}",
+    "shipping_custom_field": "[]",
+    "shipping_method": "{\"code\":\"flat.flat\",\"name\":\"Flat Shipping Rate\",\"cost\":\"5.00\",\"tax_class_id\":\"9\",\"text\":\"$8.00\"}",
+    "comment": "",
+    "total": "131.2000",
+    "order_status_id": "1",
+    "affiliate_id": "0",
+    "commission": "0.0000",
+    "marketing_id": "0",
+    "tracking": "",
+    "language_id": "1",
+    "language_code": "en-gb",
+    "currency_id": "2",
+    "currency_code": "USD",
+    "currency_value": "1.00000000",
+    "ip": "172.18.0.1",
+    "forwarded_ip": "",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "accept_language": "en-GB",
+    "date_added": "2026-11-22 18:08:02",
+    "date_modified": "2026-11-22 18:08:02"
+   }
+  ],
+  "order_product": [
+   {
+    "order_product_id": "2",
+    "order_id": "2",
+    "product_id": "40",
+    "master_id": "0",
+    "name": "iPhone",
+    "model": "product 11",
+    "quantity": "1",
+    "price": "101.0000",
+    "total": "101.0000",
+    "tax": "22.2000",
+    "reward": "0"
+   }
+  ],
+  "order_option": [],
+  "order_history": [
+   {
+    "order_history_id": "2",
+    "order_id": "2",
+    "order_status_id": "1",
+    "notify": "1",
+    "comment": "Bank Transfer Instructions\n\nE2E Test Bank, account 0000 0000 0000\n\nYour order will not ship until we receive payment.",
+    "date_added": "2026-11-22 18:08:02"
+   }
+  ],
+  "order_total": [
+   {
+    "order_total_id": "6",
+    "order_id": "2",
+    "extension": "opencart",
+    "code": "sub_total",
+    "title": "Sub-Total",
+    "value": "101.0000",
+    "sort_order": "1"
+   },
+   {
+    "order_total_id": "7",
+    "order_id": "2",
+    "extension": "opencart",
+    "code": "shipping",
+    "title": "Flat Shipping Rate",
+    "value": "5.0000",
+    "sort_order": "3"
+   },
+   {
+    "order_total_id": "8",
+    "order_id": "2",
+    "extension": "opencart",
+    "code": "tax",
+    "title": "Eco Tax (-2.00)",
+    "value": "4.0000",
+    "sort_order": "5"
+   },
+   {
+    "order_total_id": "9",
+    "order_id": "2",
+    "extension": "opencart",
+    "code": "tax",
+    "title": "VAT (20%)",
+    "value": "21.2000",
+    "sort_order": "5"
+   },
+   {
+    "order_total_id": "10",
+    "order_id": "2",
+    "extension": "opencart",
+    "code": "total",
+    "title": "Total",
+    "value": "131.2000",
+    "sort_order": "9"
+   }
+  ],
+  "returns": []
+ },
+ "events": [
+  {
+   "ts": "2026-11-22T18:08:00Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h02",
+   "code": "axiprobe_view_header_wild",
+   "trigger": "catalog/view/*common/header/after",
+   "route_arg": "common/header",
+   "request": {
+    "route": "product/product",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "product_id"
+    ],
+    "post": []
+   },
+   "args": {
+    "__keys": [
+     "analytics",
+     "lang",
+     "direction",
+     "title",
+     "base",
+     "description",
+     "keywords",
+     "bootstrap",
+     "icons",
+     "stylesheet",
+     "jquery",
+     "links",
+     "styles",
+     "scripts",
+     "name",
+     "icon",
+     "logo",
+     "text_wishlist",
+     "home",
+     "wishlist",
+     "logged",
+     "register",
+     "login",
+     "shopping_cart",
+     "checkout",
+     "contact",
+     "telephone",
+     "language",
+     "currency",
+     "search",
+     "cart",
+     "menu",
+     "code",
+     "date_format_short",
+     "date_format_long",
+     "time_format",
+     "datetime_format",
+     "decimal_point",
+     "thousand_point",
+     "text_home",
+     "text_yes",
+     "text_no",
+     "text_none",
+     "text_select",
+     "text_all_zones",
+     "text_pagination",
+     "text_loading",
+     "text_no_results",
+     "text_just_now",
+     "text_seconds_ago",
+     "text_minute_ago",
+     "text_minutes_ago",
+     "text_hour_ago",
+     "text_hours_ago",
+     "text_day_ago",
+     "text_days_ago",
+     "text_week_ago",
+     "text_weeks_ago",
+     "text_month_ago",
+     "text_months_ago",
+     "text_year_ago",
+     "text_years_ago",
+     "button_address_add",
+     "button_back",
+     "button_continue",
+     "button_cart",
+     "button_cancel",
+     "button_compare",
+     "button_wishlist",
+     "button_checkout",
+     "button_confirm",
+     "button_coupon",
+     "button_delete",
+     "button_download",
+     "button_edit",
+     "button_filter",
+     "button_new_address",
+     "button_change_address",
+     "button_reviews",
+     "button_write",
+     "button_login",
+     "button_update",
+     "button_remove",
+     "button_reorder",
+     "button_return",
+     "button_shopping",
+     "button_search",
+     "button_submit",
+     "button_guest",
+     "button_view",
+     "button_upload",
+     "button_reward",
+     "button_choose",
+     "button_shipping",
+     "button_quote",
+     "button_list",
+     "button_grid",
+     "button_map",
+     "error_exception",
+     "error_upload_1",
+     "error_upload_2",
+     "error_upload_3",
+     "error_upload_4",
+     "error_upload_6",
+     "error_upload_7",
+     "error_upload_8",
+     "error_upload_999",
+     "error_upload_size",
+     "error_curl",
+     "error_session",
+     "datepicker",
+     "backup",
+     "text_search",
+     "text_brand",
+     "text_manufacturer",
+     "text_model",
+     "text_reward",
+     "text_points",
+     "text_stock",
+     "text_tax",
+     "text_discount",
+     "text_option",
+     "text_minimum",
+     "text_reviews",
+     "text_write",
+     "text_login",
+     "text_tags",
+     "text_subscription",
+     "text_subscription_duration",
+     "text_subscription_cancel",
+     "text_day",
+     "text_week",
+     "text_semi_month",
+     "text_month",
+     "text_year",
+     "entry_qty",
+     "entry_rating",
+     "tab_description",
+     "tab_attribute",
+     "tab_review",
+     "text_shopping_cart",
+     "text_account",
+     "text_register",
+     "text_order",
+     "text_transaction",
+     "text_download",
+     "text_logout",
+     "text_checkout"
+    ]
+   },
+   "output": {
+    "type": "string",
+    "length": 16563,
+    "has_header_tag": true,
+    "has_body_tag": true,
+    "marker_ref": false,
+    "marker_ret": false,
+    "head": "<!DOCTYPE html>\n<html dir=\"ltr\" lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\"/>\n  <meta name=\"viewport\" content=\"width=devic"
+   },
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token"
+    ],
+    "order_id": null,
+    "payment_method": null,
+    "customer_id": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:00Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h01",
+   "code": "axiprobe_view_header",
+   "trigger": "catalog/view/common/header/after",
+   "route_arg": "common/header",
+   "request": {
+    "route": "product/product",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "product_id"
+    ],
+    "post": []
+   },
+   "args": {
+    "__keys": [
+     "analytics",
+     "lang",
+     "direction",
+     "title",
+     "base",
+     "description",
+     "keywords",
+     "bootstrap",
+     "icons",
+     "stylesheet",
+     "jquery",
+     "links",
+     "styles",
+     "scripts",
+     "name",
+     "icon",
+     "logo",
+     "text_wishlist",
+     "home",
+     "wishlist",
+     "logged",
+     "register",
+     "login",
+     "shopping_cart",
+     "checkout",
+     "contact",
+     "telephone",
+     "language",
+     "currency",
+     "search",
+     "cart",
+     "menu",
+     "code",
+     "date_format_short",
+     "date_format_long",
+     "time_format",
+     "datetime_format",
+     "decimal_point",
+     "thousand_point",
+     "text_home",
+     "text_yes",
+     "text_no",
+     "text_none",
+     "text_select",
+     "text_all_zones",
+     "text_pagination",
+     "text_loading",
+     "text_no_results",
+     "text_just_now",
+     "text_seconds_ago",
+     "text_minute_ago",
+     "text_minutes_ago",
+     "text_hour_ago",
+     "text_hours_ago",
+     "text_day_ago",
+     "text_days_ago",
+     "text_week_ago",
+     "text_weeks_ago",
+     "text_month_ago",
+     "text_months_ago",
+     "text_year_ago",
+     "text_years_ago",
+     "button_address_add",
+     "button_back",
+     "button_continue",
+     "button_cart",
+     "button_cancel",
+     "button_compare",
+     "button_wishlist",
+     "button_checkout",
+     "button_confirm",
+     "button_coupon",
+     "button_delete",
+     "button_download",
+     "button_edit",
+     "button_filter",
+     "button_new_address",
+     "button_change_address",
+     "button_reviews",
+     "button_write",
+     "button_login",
+     "button_update",
+     "button_remove",
+     "button_reorder",
+     "button_return",
+     "button_shopping",
+     "button_search",
+     "button_submit",
+     "button_guest",
+     "button_view",
+     "button_upload",
+     "button_reward",
+     "button_choose",
+     "button_shipping",
+     "button_quote",
+     "button_list",
+     "button_grid",
+     "button_map",
+     "error_exception",
+     "error_upload_1",
+     "error_upload_2",
+     "error_upload_3",
+     "error_upload_4",
+     "error_upload_6",
+     "error_upload_7",
+     "error_upload_8",
+     "error_upload_999",
+     "error_upload_size",
+     "error_curl",
+     "error_session",
+     "datepicker",
+     "backup",
+     "text_search",
+     "text_brand",
+     "text_manufacturer",
+     "text_model",
+     "text_reward",
+     "text_points",
+     "text_stock",
+     "text_tax",
+     "text_discount",
+     "text_option",
+     "text_minimum",
+     "text_reviews",
+     "text_write",
+     "text_login",
+     "text_tags",
+     "text_subscription",
+     "text_subscription_duration",
+     "text_subscription_cancel",
+     "text_day",
+     "text_week",
+     "text_semi_month",
+     "text_month",
+     "text_year",
+     "entry_qty",
+     "entry_rating",
+     "tab_description",
+     "tab_attribute",
+     "tab_review",
+     "text_shopping_cart",
+     "text_account",
+     "text_register",
+     "text_order",
+     "text_transaction",
+     "text_download",
+     "text_logout",
+     "text_checkout"
+    ]
+   },
+   "output": {
+    "type": "string",
+    "length": 16563,
+    "has_header_tag": true,
+    "has_body_tag": true,
+    "marker_ref": false,
+    "marker_ret": false,
+    "head": "<!DOCTYPE html>\n<html dir=\"ltr\" lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\"/>\n  <meta name=\"viewport\" content=\"width=devic"
+   },
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token"
+    ],
+    "order_id": null,
+    "payment_method": null,
+    "customer_id": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:00Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h07",
+   "code": "axiprobe_checkout_wild",
+   "trigger": "catalog/controller/checkout/*/after",
+   "route_arg": "checkout/cart.add",
+   "request": {
+    "route": "checkout/cart.add",
+    "http_method": "POST",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "language"
+    ],
+    "post": {
+     "quantity": "1",
+     "product_id": "40"
+    }
+   },
+   "args": [],
+   "output": null,
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token"
+    ],
+    "order_id": null,
+    "payment_method": null,
+    "customer_id": null
+   },
+   "response_output": {
+    "length": 271,
+    "json": {
+     "success": "Success: You have added <a href=\"http://localhost:8391/index.php?route=product/product&amp;language=en-gb&amp;product_id=40\">iPhone</a> to your <a href=\"http://localhost:8391/index.php?route=checkout/...(243)"
+    }
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:00Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h03",
+   "code": "axiprobe_cart_add",
+   "trigger": "catalog/controller/checkout/cart.add/after",
+   "route_arg": "checkout/cart.add",
+   "request": {
+    "route": "checkout/cart.add",
+    "http_method": "POST",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "language"
+    ],
+    "post": {
+     "quantity": "1",
+     "product_id": "40"
+    }
+   },
+   "args": [],
+   "output": null,
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token"
+    ],
+    "order_id": null,
+    "payment_method": null,
+    "customer_id": null
+   },
+   "response_output": {
+    "length": 271,
+    "json": {
+     "success": "Success: You have added <a href=\"http://localhost:8391/index.php?route=product/product&amp;language=en-gb&amp;product_id=40\">iPhone</a> to your <a href=\"http://localhost:8391/index.php?route=checkout/...(243)"
+    }
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:00Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h04",
+   "code": "axiprobe_checkout_before",
+   "trigger": "catalog/controller/checkout/checkout/before",
+   "route_arg": "checkout/checkout",
+   "request": {
+    "route": "checkout/checkout",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route"
+    ],
+    "post": []
+   },
+   "args": [],
+   "output": null,
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token"
+    ],
+    "order_id": null,
+    "payment_method": null,
+    "customer_id": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:00Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h07",
+   "code": "axiprobe_checkout_wild",
+   "trigger": "catalog/controller/checkout/*/after",
+   "route_arg": "checkout/register",
+   "request": {
+    "route": "checkout/checkout",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route"
+    ],
+    "post": []
+   },
+   "args": [],
+   "output": {
+    "type": "string",
+    "length": 36012,
+    "has_header_tag": false,
+    "has_body_tag": false,
+    "marker_ref": false,
+    "marker_ret": false,
+    "head": "<form id=\"form-register\">\n  <p>If you already have an account with us, please login at the <a href=\"http://localhost:839"
+   },
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token"
+    ],
+    "order_id": null,
+    "payment_method": null,
+    "customer_id": null
+   },
+   "response_output": {
+    "length": 0,
+    "json": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:00Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h07",
+   "code": "axiprobe_checkout_wild",
+   "trigger": "catalog/controller/checkout/*/after",
+   "route_arg": "checkout/shipping_method",
+   "request": {
+    "route": "checkout/checkout",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route"
+    ],
+    "post": []
+   },
+   "args": [],
+   "output": {
+    "type": "string",
+    "length": 6908,
+    "has_header_tag": false,
+    "has_body_tag": false,
+    "marker_ref": false,
+    "marker_ret": false,
+    "head": "<fieldset>\n  <legend>Shipping Method</legend>\n  <div class=\"input-group\">\n    <span class=\"input-group-text\"><i class=\"f"
+   },
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token"
+    ],
+    "order_id": null,
+    "payment_method": null,
+    "customer_id": null
+   },
+   "response_output": {
+    "length": 0,
+    "json": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:00Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h06",
+   "code": "axiprobe_pm_wild",
+   "trigger": "catalog/controller/checkout/payment_method*",
+   "route_arg": "checkout/payment_method",
+   "request": {
+    "route": "checkout/checkout",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route"
+    ],
+    "post": []
+   },
+   "args": [],
+   "output": null,
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token"
+    ],
+    "order_id": null,
+    "payment_method": null,
+    "customer_id": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:00Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h07",
+   "code": "axiprobe_checkout_wild",
+   "trigger": "catalog/controller/checkout/*/after",
+   "route_arg": "checkout/payment_method",
+   "request": {
+    "route": "checkout/checkout",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route"
+    ],
+    "post": []
+   },
+   "args": [],
+   "output": {
+    "type": "string",
+    "length": 9957,
+    "has_header_tag": false,
+    "has_body_tag": false,
+    "marker_ref": false,
+    "marker_ret": false,
+    "head": "<fieldset>\n  <legend>Payment Method</legend>\n  <div class=\"input-group\">\n    <span class=\"input-group-text\"><i class=\"fa"
+   },
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token"
+    ],
+    "order_id": null,
+    "payment_method": null,
+    "customer_id": null
+   },
+   "response_output": {
+    "length": 0,
+    "json": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:00Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h06",
+   "code": "axiprobe_pm_wild",
+   "trigger": "catalog/controller/checkout/payment_method*",
+   "route_arg": "checkout/payment_method",
+   "request": {
+    "route": "checkout/checkout",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route"
+    ],
+    "post": []
+   },
+   "args": [],
+   "output": {
+    "type": "string",
+    "length": 9957,
+    "has_header_tag": false,
+    "has_body_tag": false,
+    "marker_ref": false,
+    "marker_ret": false,
+    "head": "<fieldset>\n  <legend>Payment Method</legend>\n  <div class=\"input-group\">\n    <span class=\"input-group-text\"><i class=\"fa"
+   },
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token"
+    ],
+    "order_id": null,
+    "payment_method": null,
+    "customer_id": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:00Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h07",
+   "code": "axiprobe_checkout_wild",
+   "trigger": "catalog/controller/checkout/*/after",
+   "route_arg": "checkout/confirm",
+   "request": {
+    "route": "checkout/checkout",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route"
+    ],
+    "post": []
+   },
+   "args": [],
+   "output": {
+    "type": "string",
+    "length": 1404,
+    "has_header_tag": false,
+    "has_body_tag": false,
+    "marker_ref": false,
+    "marker_ret": false,
+    "head": "<div class=\"table-responsive\">\n  <table class=\"table table-bordered table-hover\">\n    <thead>\n      <tr>\n        <th>Pro"
+   },
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token"
+    ],
+    "order_id": null,
+    "payment_method": null,
+    "customer_id": null
+   },
+   "response_output": {
+    "length": 0,
+    "json": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:00Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h02",
+   "code": "axiprobe_view_header_wild",
+   "trigger": "catalog/view/*common/header/after",
+   "route_arg": "common/header",
+   "request": {
+    "route": "checkout/checkout",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route"
+    ],
+    "post": []
+   },
+   "args": {
+    "__keys": [
+     "analytics",
+     "lang",
+     "direction",
+     "title",
+     "base",
+     "description",
+     "keywords",
+     "bootstrap",
+     "icons",
+     "stylesheet",
+     "jquery",
+     "links",
+     "styles",
+     "scripts",
+     "name",
+     "icon",
+     "logo",
+     "text_wishlist",
+     "home",
+     "wishlist",
+     "logged",
+     "register",
+     "login",
+     "shopping_cart",
+     "checkout",
+     "contact",
+     "telephone",
+     "language",
+     "currency",
+     "search",
+     "cart",
+     "menu",
+     "code",
+     "date_format_short",
+     "date_format_long",
+     "time_format",
+     "datetime_format",
+     "decimal_point",
+     "thousand_point",
+     "text_home",
+     "text_yes",
+     "text_no",
+     "text_none",
+     "text_select",
+     "text_all_zones",
+     "text_pagination",
+     "text_loading",
+     "text_no_results",
+     "text_just_now",
+     "text_seconds_ago",
+     "text_minute_ago",
+     "text_minutes_ago",
+     "text_hour_ago",
+     "text_hours_ago",
+     "text_day_ago",
+     "text_days_ago",
+     "text_week_ago",
+     "text_weeks_ago",
+     "text_month_ago",
+     "text_months_ago",
+     "text_year_ago",
+     "text_years_ago",
+     "button_address_add",
+     "button_back",
+     "button_continue",
+     "button_cart",
+     "button_cancel",
+     "button_compare",
+     "button_wishlist",
+     "button_checkout",
+     "button_confirm",
+     "button_coupon",
+     "button_delete",
+     "button_download",
+     "button_edit",
+     "button_filter",
+     "button_new_address",
+     "button_change_address",
+     "button_reviews",
+     "button_write",
+     "button_login",
+     "button_update",
+     "button_remove",
+     "button_reorder",
+     "button_return",
+     "button_shopping",
+     "button_search",
+     "button_submit",
+     "button_guest",
+     "button_view",
+     "button_upload",
+     "button_reward",
+     "button_choose",
+     "button_shipping",
+     "button_quote",
+     "button_list",
+     "button_grid",
+     "button_map",
+     "error_exception",
+     "error_upload_1",
+     "error_upload_2",
+     "error_upload_3",
+     "error_upload_4",
+     "error_upload_6",
+     "error_upload_7",
+     "error_upload_8",
+     "error_upload_999",
+     "error_upload_size",
+     "error_curl",
+     "error_session",
+     "datepicker",
+     "backup",
+     "heading_title",
+     "text_cart",
+     "text_shopping_cart",
+     "text_account",
+     "text_register",
+     "text_login",
+     "text_order",
+     "text_transaction",
+     "text_download",
+     "text_logout",
+     "text_checkout"
+    ]
+   },
+   "output": {
+    "type": "string",
+    "length": 18716,
+    "has_header_tag": true,
+    "has_body_tag": true,
+    "marker_ref": false,
+    "marker_ret": false,
+    "head": "<!DOCTYPE html>\n<html dir=\"ltr\" lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\"/>\n  <meta name=\"viewport\" content=\"width=devic"
+   },
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token"
+    ],
+    "order_id": null,
+    "payment_method": null,
+    "customer_id": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:00Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h01",
+   "code": "axiprobe_view_header",
+   "trigger": "catalog/view/common/header/after",
+   "route_arg": "common/header",
+   "request": {
+    "route": "checkout/checkout",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route"
+    ],
+    "post": []
+   },
+   "args": {
+    "__keys": [
+     "analytics",
+     "lang",
+     "direction",
+     "title",
+     "base",
+     "description",
+     "keywords",
+     "bootstrap",
+     "icons",
+     "stylesheet",
+     "jquery",
+     "links",
+     "styles",
+     "scripts",
+     "name",
+     "icon",
+     "logo",
+     "text_wishlist",
+     "home",
+     "wishlist",
+     "logged",
+     "register",
+     "login",
+     "shopping_cart",
+     "checkout",
+     "contact",
+     "telephone",
+     "language",
+     "currency",
+     "search",
+     "cart",
+     "menu",
+     "code",
+     "date_format_short",
+     "date_format_long",
+     "time_format",
+     "datetime_format",
+     "decimal_point",
+     "thousand_point",
+     "text_home",
+     "text_yes",
+     "text_no",
+     "text_none",
+     "text_select",
+     "text_all_zones",
+     "text_pagination",
+     "text_loading",
+     "text_no_results",
+     "text_just_now",
+     "text_seconds_ago",
+     "text_minute_ago",
+     "text_minutes_ago",
+     "text_hour_ago",
+     "text_hours_ago",
+     "text_day_ago",
+     "text_days_ago",
+     "text_week_ago",
+     "text_weeks_ago",
+     "text_month_ago",
+     "text_months_ago",
+     "text_year_ago",
+     "text_years_ago",
+     "button_address_add",
+     "button_back",
+     "button_continue",
+     "button_cart",
+     "button_cancel",
+     "button_compare",
+     "button_wishlist",
+     "button_checkout",
+     "button_confirm",
+     "button_coupon",
+     "button_delete",
+     "button_download",
+     "button_edit",
+     "button_filter",
+     "button_new_address",
+     "button_change_address",
+     "button_reviews",
+     "button_write",
+     "button_login",
+     "button_update",
+     "button_remove",
+     "button_reorder",
+     "button_return",
+     "button_shopping",
+     "button_search",
+     "button_submit",
+     "button_guest",
+     "button_view",
+     "button_upload",
+     "button_reward",
+     "button_choose",
+     "button_shipping",
+     "button_quote",
+     "button_list",
+     "button_grid",
+     "button_map",
+     "error_exception",
+     "error_upload_1",
+     "error_upload_2",
+     "error_upload_3",
+     "error_upload_4",
+     "error_upload_6",
+     "error_upload_7",
+     "error_upload_8",
+     "error_upload_999",
+     "error_upload_size",
+     "error_curl",
+     "error_session",
+     "datepicker",
+     "backup",
+     "heading_title",
+     "text_cart",
+     "text_shopping_cart",
+     "text_account",
+     "text_register",
+     "text_login",
+     "text_order",
+     "text_transaction",
+     "text_download",
+     "text_logout",
+     "text_checkout"
+    ]
+   },
+   "output": {
+    "type": "string",
+    "length": 18716,
+    "has_header_tag": true,
+    "has_body_tag": true,
+    "marker_ref": false,
+    "marker_ret": false,
+    "head": "<!DOCTYPE html>\n<html dir=\"ltr\" lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\"/>\n  <meta name=\"viewport\" content=\"width=devic"
+   },
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token"
+    ],
+    "order_id": null,
+    "payment_method": null,
+    "customer_id": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:00Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h07",
+   "code": "axiprobe_checkout_wild",
+   "trigger": "catalog/controller/checkout/*/after",
+   "route_arg": "checkout/checkout",
+   "request": {
+    "route": "checkout/checkout",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route"
+    ],
+    "post": []
+   },
+   "args": [],
+   "output": null,
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token"
+    ],
+    "order_id": null,
+    "payment_method": null,
+    "customer_id": null
+   },
+   "response_output": {
+    "length": 77162,
+    "json": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:02Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h07",
+   "code": "axiprobe_checkout_wild",
+   "trigger": "catalog/controller/checkout/*/after",
+   "route_arg": "checkout/register.save",
+   "request": {
+    "route": "checkout/register.save",
+    "http_method": "POST",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "language"
+    ],
+    "post": {
+     "account": "0",
+     "customer_group_id": "1",
+     "firstname": "Ada",
+     "lastname": "Tester",
+     "email": "ada.tester@example.com",
+     "shipping_company": "",
+     "shipping_address_1": "1 Test Street",
+     "shipping_address_2": "",
+     "shipping_city": "London",
+     "shipping_postcode": "SW1A 1AA",
+     "shipping_country_id": "222",
+     "shipping_zone_id": "3563",
+     "password": "REDACTED"
+    }
+   },
+   "args": [],
+   "output": null,
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token",
+     "customer",
+     "shipping_address"
+    ],
+    "order_id": null,
+    "payment_method": null,
+    "customer_id": null
+   },
+   "response_output": {
+    "length": 69,
+    "json": {
+     "success": "Success: Your guest account information has been saved!"
+    }
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:02Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h07",
+   "code": "axiprobe_checkout_wild",
+   "trigger": "catalog/controller/checkout/*/after",
+   "route_arg": "checkout/confirm.confirm",
+   "request": {
+    "route": "checkout/confirm.confirm",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "language"
+    ],
+    "post": []
+   },
+   "args": [],
+   "output": null,
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token",
+     "customer",
+     "shipping_address"
+    ],
+    "order_id": null,
+    "payment_method": null,
+    "customer_id": null
+   },
+   "response_output": {
+    "length": 1404,
+    "json": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:02Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h07",
+   "code": "axiprobe_checkout_wild",
+   "trigger": "catalog/controller/checkout/*/after",
+   "route_arg": "checkout/shipping_method.quote",
+   "request": {
+    "route": "checkout/shipping_method.quote",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "language"
+    ],
+    "post": []
+   },
+   "args": [],
+   "output": null,
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token",
+     "customer",
+     "shipping_address",
+     "shipping_methods"
+    ],
+    "order_id": null,
+    "payment_method": null,
+    "customer_id": null
+   },
+   "response_output": {
+    "length": 209,
+    "json": {
+     "shipping_methods": {
+      "flat": {
+       "code": "flat",
+       "name": "Flat Rate",
+       "quote": {
+        "__array_keys": [
+         "flat"
+        ]
+       },
+       "sort_order": "1",
+       "error": false
+      }
+     }
+    }
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:02Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h07",
+   "code": "axiprobe_checkout_wild",
+   "trigger": "catalog/controller/checkout/*/after",
+   "route_arg": "checkout/shipping_method.save",
+   "request": {
+    "route": "checkout/shipping_method.save",
+    "http_method": "POST",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "language"
+    ],
+    "post": {
+     "shipping_method": "flat.flat"
+    }
+   },
+   "args": [],
+   "output": null,
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token",
+     "customer",
+     "shipping_address",
+     "shipping_methods",
+     "shipping_method"
+    ],
+    "order_id": null,
+    "payment_method": null,
+    "customer_id": null
+   },
+   "response_output": {
+    "length": 56,
+    "json": {
+     "success": "Success: You have changed shipping method!"
+    }
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:02Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h07",
+   "code": "axiprobe_checkout_wild",
+   "trigger": "catalog/controller/checkout/*/after",
+   "route_arg": "checkout/confirm.confirm",
+   "request": {
+    "route": "checkout/confirm.confirm",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "language"
+    ],
+    "post": []
+   },
+   "args": [],
+   "output": null,
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token",
+     "customer",
+     "shipping_address",
+     "shipping_methods",
+     "shipping_method"
+    ],
+    "order_id": null,
+    "payment_method": null,
+    "customer_id": null
+   },
+   "response_output": {
+    "length": 1551,
+    "json": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:02Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h06",
+   "code": "axiprobe_pm_wild",
+   "trigger": "catalog/controller/checkout/payment_method*",
+   "route_arg": "checkout/payment_method.save",
+   "request": {
+    "route": "checkout/payment_method.save",
+    "http_method": "POST",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "language"
+    ],
+    "post": {
+     "payment_method": "bank_transfer.bank_transfer"
+    }
+   },
+   "args": [],
+   "output": null,
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token",
+     "customer",
+     "shipping_address",
+     "shipping_methods",
+     "shipping_method",
+     "payment_methods"
+    ],
+    "order_id": null,
+    "payment_method": null,
+    "customer_id": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:02Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h07",
+   "code": "axiprobe_checkout_wild",
+   "trigger": "catalog/controller/checkout/*/after",
+   "route_arg": "checkout/payment_method.save",
+   "request": {
+    "route": "checkout/payment_method.save",
+    "http_method": "POST",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "language"
+    ],
+    "post": {
+     "payment_method": "bank_transfer.bank_transfer"
+    }
+   },
+   "args": [],
+   "output": null,
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token",
+     "customer",
+     "shipping_address",
+     "shipping_methods",
+     "shipping_method",
+     "payment_methods",
+     "payment_method"
+    ],
+    "order_id": null,
+    "payment_method": {
+     "code": "bank_transfer.bank_transfer",
+     "name": "Bank Transfer"
+    },
+    "customer_id": null
+   },
+   "response_output": {
+    "length": 55,
+    "json": {
+     "success": "Success: You have changed payment method!"
+    }
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:02Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h06",
+   "code": "axiprobe_pm_wild",
+   "trigger": "catalog/controller/checkout/payment_method*",
+   "route_arg": "checkout/payment_method.save",
+   "request": {
+    "route": "checkout/payment_method.save",
+    "http_method": "POST",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "language"
+    ],
+    "post": {
+     "payment_method": "bank_transfer.bank_transfer"
+    }
+   },
+   "args": [],
+   "output": null,
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token",
+     "customer",
+     "shipping_address",
+     "shipping_methods",
+     "shipping_method",
+     "payment_methods",
+     "payment_method"
+    ],
+    "order_id": null,
+    "payment_method": {
+     "code": "bank_transfer.bank_transfer",
+     "name": "Bank Transfer"
+    },
+    "customer_id": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:02Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h05",
+   "code": "axiprobe_pm_save",
+   "trigger": "catalog/controller/checkout/payment_method.save/after",
+   "route_arg": "checkout/payment_method.save",
+   "request": {
+    "route": "checkout/payment_method.save",
+    "http_method": "POST",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "language"
+    ],
+    "post": {
+     "payment_method": "bank_transfer.bank_transfer"
+    }
+   },
+   "args": [],
+   "output": null,
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token",
+     "customer",
+     "shipping_address",
+     "shipping_methods",
+     "shipping_method",
+     "payment_methods",
+     "payment_method"
+    ],
+    "order_id": null,
+    "payment_method": {
+     "code": "bank_transfer.bank_transfer",
+     "name": "Bank Transfer"
+    },
+    "customer_id": null
+   },
+   "response_output": {
+    "length": 55,
+    "json": {
+     "success": "Success: You have changed payment method!"
+    }
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:02Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h12",
+   "code": "axiprobe_order_model_wild",
+   "trigger": "catalog/model/checkout/order*",
+   "route_arg": "checkout/order.addOrder",
+   "request": {
+    "route": "checkout/confirm.confirm",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "language"
+    ],
+    "post": []
+   },
+   "args": [
+    {
+     "invoice_prefix": "INV-2026-00",
+     "subscription_id": 0,
+     "store_id": 0,
+     "store_name": "Your Store",
+     "store_url": "http://localhost:8391/",
+     "customer_id": 0,
+     "customer_group_id": 1,
+     "firstname": "Ada",
+     "lastname": "Tester",
+     "email": "ada.tester@example.com",
+     "telephone": "",
+     "custom_field": [],
+     "payment_address_id": 0,
+     "payment_firstname": "",
+     "payment_lastname": "",
+     "payment_company": "",
+     "payment_address_1": "",
+     "payment_address_2": "",
+     "payment_city": "",
+     "payment_postcode": "",
+     "payment_zone": "",
+     "payment_zone_id": 0,
+     "payment_country": "",
+     "payment_country_id": 0,
+     "payment_address_format": "",
+     "payment_custom_field": [],
+     "payment_method": {
+      "code": "bank_transfer.bank_transfer",
+      "name": "Bank Transfer"
+     },
+     "shipping_address_id": 0,
+     "shipping_firstname": "Ada",
+     "shipping_lastname": "Tester",
+     "shipping_company": "",
+     "shipping_address_1": "1 Test Street",
+     "shipping_address_2": "",
+     "shipping_city": "London",
+     "shipping_postcode": "SW1A 1AA",
+     "shipping_zone": "Lancashire",
+     "shipping_zone_id": "3563",
+     "shipping_country": "United Kingdom",
+     "shipping_country_id": "222",
+     "shipping_address_format": "{firstname} {lastname}\r\n{company}\r\n{address_1}\r\n{address_2}\r\n{city}, {zone} {postcode}\r\n{country}",
+     "shipping_custom_field": [],
+     "shipping_method": {
+      "code": "flat.flat",
+      "name": "Flat Shipping Rate",
+      "cost": "5.00",
+      "tax_class_id": "9",
+      "text": "$8.00"
+     },
+     "comment": "",
+     "totals": [
+      {
+       "extension": "opencart",
+       "code": "sub_total",
+       "title": "Sub-Total",
+       "value": 101,
+       "sort_order": 1
+      },
+      {
+       "extension": "opencart",
+       "code": "shipping",
+       "title": "Flat Shipping Rate",
+       "value": "5.00",
+       "sort_order": 3
+      },
+      {
+       "extension": "opencart",
+       "code": "tax",
+       "title": "Eco Tax (-2.00)",
+       "value": 4,
+       "sort_order": 5
+      },
+      {
+       "extension": "opencart",
+       "code": "tax",
+       "title": "VAT (20%)",
+       "value": 21.2,
+       "sort_order": 5
+      },
+      {
+       "extension": "opencart",
+       "code": "total",
+       "title": "Total",
+       "value": 131.2,
+       "sort_order": 9
+      }
+     ],
+     "taxes": {
+      "86": 21.2,
+      "87": 4
+     },
+     "total": 131.2,
+     "affiliate_id": 0,
+     "commission": 0,
+     "marketing_id": 0,
+     "tracking": "",
+     "language_id": "1",
+     "language_code": "en-gb",
+     "currency_id": 2,
+     "currency_code": "USD",
+     "currency_value": 1,
+     "ip": "172.18.0.1",
+     "forwarded_ip": "",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+     "accept_language": "en-GB",
+     "products": [
+      {
+       "subscription": {
+        "__array_keys": []
+       },
+       "tax": 22.2,
+       "cart_id": "2",
+       "option": {
+        "__array_keys": []
+       },
+       "download": {
+        "__array_keys": []
+       },
+       "quantity": "1",
+       "minimum_status": true,
+       "stock": "969",
+       "stock_status": true,
+       "price": 101,
+       "total": 101,
+       "reward": 0,
+       "points": 0,
+       "weight": 10,
+       "product_id": "40",
+       "store_id": "0",
+       "master_id": "0",
+       "model": "product 11",
+       "location": "",
+       "variant": "",
+       "override": "",
+       "stock_status_id": "5",
+       "image": "catalog/demo/iphone_1.jpg",
+       "manufacturer_id": "8",
+       "shipping": "1",
+       "tax_class_id": "9",
+       "date_available": "2009-02-03",
+       "weight_class_id": "1",
+       "length": "0.00000000",
+       "width": "0.00000000",
+       "height": "0.00000000",
+       "length_class_id": "1",
+       "subtract": "1",
+       "minimum": "1",
+       "rating": "0",
+       "sort_order": "0",
+       "status": "1",
+       "date_added": "2009-02-03 21:07:12",
+       "date_modified": "2011-09-30 01:06:53",
+       "language_id": "1",
+       "name": "iPhone",
+       "description": "&lt;p class=&quot;intro&quot;&gt;\r\n\tiPhone is a revolutionary new mobile phone that allows you to make a call by simply tapping a name or number in your address book, a favorites list, or a call log. ...(394)",
+       "tag": "",
+       "meta_title": "iPhone",
+       "meta_description": "",
+       "meta_keyword": ""
+      }
+     ]
+    }
+   ],
+   "output": null,
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token",
+     "customer",
+     "shipping_address",
+     "shipping_methods",
+     "shipping_method",
+     "payment_methods",
+     "payment_method"
+    ],
+    "order_id": null,
+    "payment_method": {
+     "code": "bank_transfer.bank_transfer",
+     "name": "Bank Transfer"
+    },
+    "customer_id": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:02Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h12",
+   "code": "axiprobe_order_model_wild",
+   "trigger": "catalog/model/checkout/order*",
+   "route_arg": "checkout/order.addProduct",
+   "request": {
+    "route": "checkout/confirm.confirm",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "language"
+    ],
+    "post": []
+   },
+   "args": [
+    2,
+    {
+     "subscription": [],
+     "tax": 22.2,
+     "cart_id": "2",
+     "option": [],
+     "download": [],
+     "quantity": "1",
+     "minimum_status": true,
+     "stock": "969",
+     "stock_status": true,
+     "price": 101,
+     "total": 101,
+     "reward": 0,
+     "points": 0,
+     "weight": 10,
+     "product_id": "40",
+     "store_id": "0",
+     "master_id": "0",
+     "model": "product 11",
+     "location": "",
+     "variant": "",
+     "override": "",
+     "stock_status_id": "5",
+     "image": "catalog/demo/iphone_1.jpg",
+     "manufacturer_id": "8",
+     "shipping": "1",
+     "tax_class_id": "9",
+     "date_available": "2009-02-03",
+     "weight_class_id": "1",
+     "length": "0.00000000",
+     "width": "0.00000000",
+     "height": "0.00000000",
+     "length_class_id": "1",
+     "subtract": "1",
+     "minimum": "1",
+     "rating": "0",
+     "sort_order": "0",
+     "status": "1",
+     "date_added": "2009-02-03 21:07:12",
+     "date_modified": "2011-09-30 01:06:53",
+     "language_id": "1",
+     "name": "iPhone",
+     "description": "&lt;p class=&quot;intro&quot;&gt;\r\n\tiPhone is a revolutionary new mobile phone that allows you to make a call by simply tapping a name or number in your address book, a favorites list, or a call log. ...(394)",
+     "tag": "",
+     "meta_title": "iPhone",
+     "meta_description": "",
+     "meta_keyword": ""
+    }
+   ],
+   "output": null,
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token",
+     "customer",
+     "shipping_address",
+     "shipping_methods",
+     "shipping_method",
+     "payment_methods",
+     "payment_method"
+    ],
+    "order_id": null,
+    "payment_method": {
+     "code": "bank_transfer.bank_transfer",
+     "name": "Bank Transfer"
+    },
+    "customer_id": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:02Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h12",
+   "code": "axiprobe_order_model_wild",
+   "trigger": "catalog/model/checkout/order*",
+   "route_arg": "checkout/order.addProduct",
+   "request": {
+    "route": "checkout/confirm.confirm",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "language"
+    ],
+    "post": []
+   },
+   "args": [
+    2,
+    {
+     "subscription": [],
+     "tax": 22.2,
+     "cart_id": "2",
+     "option": [],
+     "download": [],
+     "quantity": "1",
+     "minimum_status": true,
+     "stock": "969",
+     "stock_status": true,
+     "price": 101,
+     "total": 101,
+     "reward": 0,
+     "points": 0,
+     "weight": 10,
+     "product_id": "40",
+     "store_id": "0",
+     "master_id": "0",
+     "model": "product 11",
+     "location": "",
+     "variant": "",
+     "override": "",
+     "stock_status_id": "5",
+     "image": "catalog/demo/iphone_1.jpg",
+     "manufacturer_id": "8",
+     "shipping": "1",
+     "tax_class_id": "9",
+     "date_available": "2009-02-03",
+     "weight_class_id": "1",
+     "length": "0.00000000",
+     "width": "0.00000000",
+     "height": "0.00000000",
+     "length_class_id": "1",
+     "subtract": "1",
+     "minimum": "1",
+     "rating": "0",
+     "sort_order": "0",
+     "status": "1",
+     "date_added": "2009-02-03 21:07:12",
+     "date_modified": "2011-09-30 01:06:53",
+     "language_id": "1",
+     "name": "iPhone",
+     "description": "&lt;p class=&quot;intro&quot;&gt;\r\n\tiPhone is a revolutionary new mobile phone that allows you to make a call by simply tapping a name or number in your address book, a favorites list, or a call log. ...(394)",
+     "tag": "",
+     "meta_title": "iPhone",
+     "meta_description": "",
+     "meta_keyword": ""
+    }
+   ],
+   "output": 2,
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token",
+     "customer",
+     "shipping_address",
+     "shipping_methods",
+     "shipping_method",
+     "payment_methods",
+     "payment_method"
+    ],
+    "order_id": null,
+    "payment_method": {
+     "code": "bank_transfer.bank_transfer",
+     "name": "Bank Transfer"
+    },
+    "customer_id": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:02Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h12",
+   "code": "axiprobe_order_model_wild",
+   "trigger": "catalog/model/checkout/order*",
+   "route_arg": "checkout/order.addTotal",
+   "request": {
+    "route": "checkout/confirm.confirm",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "language"
+    ],
+    "post": []
+   },
+   "args": [
+    2,
+    {
+     "extension": "opencart",
+     "code": "sub_total",
+     "title": "Sub-Total",
+     "value": 101,
+     "sort_order": 1
+    }
+   ],
+   "output": null,
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token",
+     "customer",
+     "shipping_address",
+     "shipping_methods",
+     "shipping_method",
+     "payment_methods",
+     "payment_method"
+    ],
+    "order_id": null,
+    "payment_method": {
+     "code": "bank_transfer.bank_transfer",
+     "name": "Bank Transfer"
+    },
+    "customer_id": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:02Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h12",
+   "code": "axiprobe_order_model_wild",
+   "trigger": "catalog/model/checkout/order*",
+   "route_arg": "checkout/order.addTotal",
+   "request": {
+    "route": "checkout/confirm.confirm",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "language"
+    ],
+    "post": []
+   },
+   "args": [
+    2,
+    {
+     "extension": "opencart",
+     "code": "sub_total",
+     "title": "Sub-Total",
+     "value": 101,
+     "sort_order": 1
+    }
+   ],
+   "output": 6,
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token",
+     "customer",
+     "shipping_address",
+     "shipping_methods",
+     "shipping_method",
+     "payment_methods",
+     "payment_method"
+    ],
+    "order_id": null,
+    "payment_method": {
+     "code": "bank_transfer.bank_transfer",
+     "name": "Bank Transfer"
+    },
+    "customer_id": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:02Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h12",
+   "code": "axiprobe_order_model_wild",
+   "trigger": "catalog/model/checkout/order*",
+   "route_arg": "checkout/order.addTotal",
+   "request": {
+    "route": "checkout/confirm.confirm",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "language"
+    ],
+    "post": []
+   },
+   "args": [
+    2,
+    {
+     "extension": "opencart",
+     "code": "shipping",
+     "title": "Flat Shipping Rate",
+     "value": "5.00",
+     "sort_order": 3
+    }
+   ],
+   "output": null,
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token",
+     "customer",
+     "shipping_address",
+     "shipping_methods",
+     "shipping_method",
+     "payment_methods",
+     "payment_method"
+    ],
+    "order_id": null,
+    "payment_method": {
+     "code": "bank_transfer.bank_transfer",
+     "name": "Bank Transfer"
+    },
+    "customer_id": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:02Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h12",
+   "code": "axiprobe_order_model_wild",
+   "trigger": "catalog/model/checkout/order*",
+   "route_arg": "checkout/order.addTotal",
+   "request": {
+    "route": "checkout/confirm.confirm",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "language"
+    ],
+    "post": []
+   },
+   "args": [
+    2,
+    {
+     "extension": "opencart",
+     "code": "shipping",
+     "title": "Flat Shipping Rate",
+     "value": "5.00",
+     "sort_order": 3
+    }
+   ],
+   "output": 7,
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token",
+     "customer",
+     "shipping_address",
+     "shipping_methods",
+     "shipping_method",
+     "payment_methods",
+     "payment_method"
+    ],
+    "order_id": null,
+    "payment_method": {
+     "code": "bank_transfer.bank_transfer",
+     "name": "Bank Transfer"
+    },
+    "customer_id": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:02Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h12",
+   "code": "axiprobe_order_model_wild",
+   "trigger": "catalog/model/checkout/order*",
+   "route_arg": "checkout/order.addTotal",
+   "request": {
+    "route": "checkout/confirm.confirm",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "language"
+    ],
+    "post": []
+   },
+   "args": [
+    2,
+    {
+     "extension": "opencart",
+     "code": "tax",
+     "title": "Eco Tax (-2.00)",
+     "value": 4,
+     "sort_order": 5
+    }
+   ],
+   "output": null,
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token",
+     "customer",
+     "shipping_address",
+     "shipping_methods",
+     "shipping_method",
+     "payment_methods",
+     "payment_method"
+    ],
+    "order_id": null,
+    "payment_method": {
+     "code": "bank_transfer.bank_transfer",
+     "name": "Bank Transfer"
+    },
+    "customer_id": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:02Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h12",
+   "code": "axiprobe_order_model_wild",
+   "trigger": "catalog/model/checkout/order*",
+   "route_arg": "checkout/order.addTotal",
+   "request": {
+    "route": "checkout/confirm.confirm",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "language"
+    ],
+    "post": []
+   },
+   "args": [
+    2,
+    {
+     "extension": "opencart",
+     "code": "tax",
+     "title": "Eco Tax (-2.00)",
+     "value": 4,
+     "sort_order": 5
+    }
+   ],
+   "output": 8,
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token",
+     "customer",
+     "shipping_address",
+     "shipping_methods",
+     "shipping_method",
+     "payment_methods",
+     "payment_method"
+    ],
+    "order_id": null,
+    "payment_method": {
+     "code": "bank_transfer.bank_transfer",
+     "name": "Bank Transfer"
+    },
+    "customer_id": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:02Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h12",
+   "code": "axiprobe_order_model_wild",
+   "trigger": "catalog/model/checkout/order*",
+   "route_arg": "checkout/order.addTotal",
+   "request": {
+    "route": "checkout/confirm.confirm",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "language"
+    ],
+    "post": []
+   },
+   "args": [
+    2,
+    {
+     "extension": "opencart",
+     "code": "tax",
+     "title": "VAT (20%)",
+     "value": 21.2,
+     "sort_order": 5
+    }
+   ],
+   "output": null,
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token",
+     "customer",
+     "shipping_address",
+     "shipping_methods",
+     "shipping_method",
+     "payment_methods",
+     "payment_method"
+    ],
+    "order_id": null,
+    "payment_method": {
+     "code": "bank_transfer.bank_transfer",
+     "name": "Bank Transfer"
+    },
+    "customer_id": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:02Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h12",
+   "code": "axiprobe_order_model_wild",
+   "trigger": "catalog/model/checkout/order*",
+   "route_arg": "checkout/order.addTotal",
+   "request": {
+    "route": "checkout/confirm.confirm",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "language"
+    ],
+    "post": []
+   },
+   "args": [
+    2,
+    {
+     "extension": "opencart",
+     "code": "tax",
+     "title": "VAT (20%)",
+     "value": 21.2,
+     "sort_order": 5
+    }
+   ],
+   "output": 9,
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token",
+     "customer",
+     "shipping_address",
+     "shipping_methods",
+     "shipping_method",
+     "payment_methods",
+     "payment_method"
+    ],
+    "order_id": null,
+    "payment_method": {
+     "code": "bank_transfer.bank_transfer",
+     "name": "Bank Transfer"
+    },
+    "customer_id": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:02Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h12",
+   "code": "axiprobe_order_model_wild",
+   "trigger": "catalog/model/checkout/order*",
+   "route_arg": "checkout/order.addTotal",
+   "request": {
+    "route": "checkout/confirm.confirm",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "language"
+    ],
+    "post": []
+   },
+   "args": [
+    2,
+    {
+     "extension": "opencart",
+     "code": "total",
+     "title": "Total",
+     "value": 131.2,
+     "sort_order": 9
+    }
+   ],
+   "output": null,
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token",
+     "customer",
+     "shipping_address",
+     "shipping_methods",
+     "shipping_method",
+     "payment_methods",
+     "payment_method"
+    ],
+    "order_id": null,
+    "payment_method": {
+     "code": "bank_transfer.bank_transfer",
+     "name": "Bank Transfer"
+    },
+    "customer_id": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:02Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h12",
+   "code": "axiprobe_order_model_wild",
+   "trigger": "catalog/model/checkout/order*",
+   "route_arg": "checkout/order.addTotal",
+   "request": {
+    "route": "checkout/confirm.confirm",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "language"
+    ],
+    "post": []
+   },
+   "args": [
+    2,
+    {
+     "extension": "opencart",
+     "code": "total",
+     "title": "Total",
+     "value": 131.2,
+     "sort_order": 9
+    }
+   ],
+   "output": 10,
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token",
+     "customer",
+     "shipping_address",
+     "shipping_methods",
+     "shipping_method",
+     "payment_methods",
+     "payment_method"
+    ],
+    "order_id": null,
+    "payment_method": {
+     "code": "bank_transfer.bank_transfer",
+     "name": "Bank Transfer"
+    },
+    "customer_id": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:02Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h12",
+   "code": "axiprobe_order_model_wild",
+   "trigger": "catalog/model/checkout/order*",
+   "route_arg": "checkout/order.addOrder",
+   "request": {
+    "route": "checkout/confirm.confirm",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "language"
+    ],
+    "post": []
+   },
+   "args": [
+    {
+     "invoice_prefix": "INV-2026-00",
+     "subscription_id": 0,
+     "store_id": 0,
+     "store_name": "Your Store",
+     "store_url": "http://localhost:8391/",
+     "customer_id": 0,
+     "customer_group_id": 1,
+     "firstname": "Ada",
+     "lastname": "Tester",
+     "email": "ada.tester@example.com",
+     "telephone": "",
+     "custom_field": [],
+     "payment_address_id": 0,
+     "payment_firstname": "",
+     "payment_lastname": "",
+     "payment_company": "",
+     "payment_address_1": "",
+     "payment_address_2": "",
+     "payment_city": "",
+     "payment_postcode": "",
+     "payment_zone": "",
+     "payment_zone_id": 0,
+     "payment_country": "",
+     "payment_country_id": 0,
+     "payment_address_format": "",
+     "payment_custom_field": [],
+     "payment_method": {
+      "code": "bank_transfer.bank_transfer",
+      "name": "Bank Transfer"
+     },
+     "shipping_address_id": 0,
+     "shipping_firstname": "Ada",
+     "shipping_lastname": "Tester",
+     "shipping_company": "",
+     "shipping_address_1": "1 Test Street",
+     "shipping_address_2": "",
+     "shipping_city": "London",
+     "shipping_postcode": "SW1A 1AA",
+     "shipping_zone": "Lancashire",
+     "shipping_zone_id": "3563",
+     "shipping_country": "United Kingdom",
+     "shipping_country_id": "222",
+     "shipping_address_format": "{firstname} {lastname}\r\n{company}\r\n{address_1}\r\n{address_2}\r\n{city}, {zone} {postcode}\r\n{country}",
+     "shipping_custom_field": [],
+     "shipping_method": {
+      "code": "flat.flat",
+      "name": "Flat Shipping Rate",
+      "cost": "5.00",
+      "tax_class_id": "9",
+      "text": "$8.00"
+     },
+     "comment": "",
+     "totals": [
+      {
+       "extension": "opencart",
+       "code": "sub_total",
+       "title": "Sub-Total",
+       "value": 101,
+       "sort_order": 1
+      },
+      {
+       "extension": "opencart",
+       "code": "shipping",
+       "title": "Flat Shipping Rate",
+       "value": "5.00",
+       "sort_order": 3
+      },
+      {
+       "extension": "opencart",
+       "code": "tax",
+       "title": "Eco Tax (-2.00)",
+       "value": 4,
+       "sort_order": 5
+      },
+      {
+       "extension": "opencart",
+       "code": "tax",
+       "title": "VAT (20%)",
+       "value": 21.2,
+       "sort_order": 5
+      },
+      {
+       "extension": "opencart",
+       "code": "total",
+       "title": "Total",
+       "value": 131.2,
+       "sort_order": 9
+      }
+     ],
+     "taxes": {
+      "86": 21.2,
+      "87": 4
+     },
+     "total": 131.2,
+     "affiliate_id": 0,
+     "commission": 0,
+     "marketing_id": 0,
+     "tracking": "",
+     "language_id": "1",
+     "language_code": "en-gb",
+     "currency_id": 2,
+     "currency_code": "USD",
+     "currency_value": 1,
+     "ip": "172.18.0.1",
+     "forwarded_ip": "",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+     "accept_language": "en-GB",
+     "products": [
+      {
+       "subscription": {
+        "__array_keys": []
+       },
+       "tax": 22.2,
+       "cart_id": "2",
+       "option": {
+        "__array_keys": []
+       },
+       "download": {
+        "__array_keys": []
+       },
+       "quantity": "1",
+       "minimum_status": true,
+       "stock": "969",
+       "stock_status": true,
+       "price": 101,
+       "total": 101,
+       "reward": 0,
+       "points": 0,
+       "weight": 10,
+       "product_id": "40",
+       "store_id": "0",
+       "master_id": "0",
+       "model": "product 11",
+       "location": "",
+       "variant": "",
+       "override": "",
+       "stock_status_id": "5",
+       "image": "catalog/demo/iphone_1.jpg",
+       "manufacturer_id": "8",
+       "shipping": "1",
+       "tax_class_id": "9",
+       "date_available": "2009-02-03",
+       "weight_class_id": "1",
+       "length": "0.00000000",
+       "width": "0.00000000",
+       "height": "0.00000000",
+       "length_class_id": "1",
+       "subtract": "1",
+       "minimum": "1",
+       "rating": "0",
+       "sort_order": "0",
+       "status": "1",
+       "date_added": "2009-02-03 21:07:12",
+       "date_modified": "2011-09-30 01:06:53",
+       "language_id": "1",
+       "name": "iPhone",
+       "description": "&lt;p class=&quot;intro&quot;&gt;\r\n\tiPhone is a revolutionary new mobile phone that allows you to make a call by simply tapping a name or number in your address book, a favorites list, or a call log. ...(394)",
+       "tag": "",
+       "meta_title": "iPhone",
+       "meta_description": "",
+       "meta_keyword": ""
+      }
+     ]
+    }
+   ],
+   "output": 2,
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token",
+     "customer",
+     "shipping_address",
+     "shipping_methods",
+     "shipping_method",
+     "payment_methods",
+     "payment_method"
+    ],
+    "order_id": null,
+    "payment_method": {
+     "code": "bank_transfer.bank_transfer",
+     "name": "Bank Transfer"
+    },
+    "customer_id": null
+   },
+   "order_row": {
+    "_columns": [
+     "order_id",
+     "subscription_id",
+     "invoice_no",
+     "invoice_prefix",
+     "transaction_id",
+     "store_id",
+     "store_name",
+     "store_url",
+     "customer_id",
+     "customer_group_id",
+     "firstname",
+     "lastname",
+     "email",
+     "telephone",
+     "custom_field",
+     "payment_address_id",
+     "payment_firstname",
+     "payment_lastname",
+     "payment_company",
+     "payment_address_1",
+     "payment_address_2",
+     "payment_city",
+     "payment_postcode",
+     "payment_country",
+     "payment_country_id",
+     "payment_zone",
+     "payment_zone_id",
+     "payment_address_format",
+     "payment_custom_field",
+     "payment_method",
+     "shipping_address_id",
+     "shipping_firstname",
+     "shipping_lastname",
+     "shipping_company",
+     "shipping_address_1",
+     "shipping_address_2",
+     "shipping_city",
+     "shipping_postcode",
+     "shipping_country",
+     "shipping_country_id",
+     "shipping_zone",
+     "shipping_zone_id",
+     "shipping_address_format",
+     "shipping_custom_field",
+     "shipping_method",
+     "comment",
+     "total",
+     "order_status_id",
+     "affiliate_id",
+     "commission",
+     "marketing_id",
+     "tracking",
+     "language_id",
+     "language_code",
+     "currency_id",
+     "currency_code",
+     "currency_value",
+     "ip",
+     "forwarded_ip",
+     "user_agent",
+     "accept_language",
+     "date_added",
+     "date_modified"
+    ],
+    "order_id": "2",
+    "store_id": "0",
+    "customer_id": "0",
+    "customer_group_id": "1",
+    "order_status_id": "0",
+    "payment_code": "__absent__",
+    "payment_method": {
+     "json": {
+      "code": "bank_transfer.bank_transfer",
+      "name": "Bank Transfer"
+     }
+    },
+    "shipping_code": "__absent__",
+    "shipping_method": {
+     "json": {
+      "code": "flat.flat",
+      "name": "Flat Shipping Rate",
+      "cost": "5.00",
+      "tax_class_id": "9",
+      "text": "$8.00"
+     }
+    },
+    "total": "131.2000",
+    "currency_id": "2",
+    "currency_code": "USD",
+    "currency_value": "1.00000000",
+    "date_added": "2026-11-22 18:08:02",
+    "date_modified": "2026-11-22 18:08:02",
+    "ip": "172.18.0.1",
+    "forwarded_ip": "",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "accept_language": "en-GB",
+    "language_id": "1",
+    "email": "ada.tester@example.com",
+    "telephone": "",
+    "_products": [
+     {
+      "order_product_id": "2",
+      "product_id": "40",
+      "name": "iPhone",
+      "model": "product 11",
+      "quantity": "1",
+      "price": "101.0000",
+      "total": "101.0000",
+      "tax": "22.2000"
+     }
+    ],
+    "_options": [],
+    "_history": []
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:02Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h15",
+   "code": "axiprobe_add_order_dot",
+   "trigger": "catalog/model/checkout/order.addOrder/after",
+   "route_arg": "checkout/order.addOrder",
+   "request": {
+    "route": "checkout/confirm.confirm",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "language"
+    ],
+    "post": []
+   },
+   "args": [
+    {
+     "invoice_prefix": "INV-2026-00",
+     "subscription_id": 0,
+     "store_id": 0,
+     "store_name": "Your Store",
+     "store_url": "http://localhost:8391/",
+     "customer_id": 0,
+     "customer_group_id": 1,
+     "firstname": "Ada",
+     "lastname": "Tester",
+     "email": "ada.tester@example.com",
+     "telephone": "",
+     "custom_field": [],
+     "payment_address_id": 0,
+     "payment_firstname": "",
+     "payment_lastname": "",
+     "payment_company": "",
+     "payment_address_1": "",
+     "payment_address_2": "",
+     "payment_city": "",
+     "payment_postcode": "",
+     "payment_zone": "",
+     "payment_zone_id": 0,
+     "payment_country": "",
+     "payment_country_id": 0,
+     "payment_address_format": "",
+     "payment_custom_field": [],
+     "payment_method": {
+      "code": "bank_transfer.bank_transfer",
+      "name": "Bank Transfer"
+     },
+     "shipping_address_id": 0,
+     "shipping_firstname": "Ada",
+     "shipping_lastname": "Tester",
+     "shipping_company": "",
+     "shipping_address_1": "1 Test Street",
+     "shipping_address_2": "",
+     "shipping_city": "London",
+     "shipping_postcode": "SW1A 1AA",
+     "shipping_zone": "Lancashire",
+     "shipping_zone_id": "3563",
+     "shipping_country": "United Kingdom",
+     "shipping_country_id": "222",
+     "shipping_address_format": "{firstname} {lastname}\r\n{company}\r\n{address_1}\r\n{address_2}\r\n{city}, {zone} {postcode}\r\n{country}",
+     "shipping_custom_field": [],
+     "shipping_method": {
+      "code": "flat.flat",
+      "name": "Flat Shipping Rate",
+      "cost": "5.00",
+      "tax_class_id": "9",
+      "text": "$8.00"
+     },
+     "comment": "",
+     "totals": [
+      {
+       "extension": "opencart",
+       "code": "sub_total",
+       "title": "Sub-Total",
+       "value": 101,
+       "sort_order": 1
+      },
+      {
+       "extension": "opencart",
+       "code": "shipping",
+       "title": "Flat Shipping Rate",
+       "value": "5.00",
+       "sort_order": 3
+      },
+      {
+       "extension": "opencart",
+       "code": "tax",
+       "title": "Eco Tax (-2.00)",
+       "value": 4,
+       "sort_order": 5
+      },
+      {
+       "extension": "opencart",
+       "code": "tax",
+       "title": "VAT (20%)",
+       "value": 21.2,
+       "sort_order": 5
+      },
+      {
+       "extension": "opencart",
+       "code": "total",
+       "title": "Total",
+       "value": 131.2,
+       "sort_order": 9
+      }
+     ],
+     "taxes": {
+      "86": 21.2,
+      "87": 4
+     },
+     "total": 131.2,
+     "affiliate_id": 0,
+     "commission": 0,
+     "marketing_id": 0,
+     "tracking": "",
+     "language_id": "1",
+     "language_code": "en-gb",
+     "currency_id": 2,
+     "currency_code": "USD",
+     "currency_value": 1,
+     "ip": "172.18.0.1",
+     "forwarded_ip": "",
+     "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+     "accept_language": "en-GB",
+     "products": [
+      {
+       "subscription": {
+        "__array_keys": []
+       },
+       "tax": 22.2,
+       "cart_id": "2",
+       "option": {
+        "__array_keys": []
+       },
+       "download": {
+        "__array_keys": []
+       },
+       "quantity": "1",
+       "minimum_status": true,
+       "stock": "969",
+       "stock_status": true,
+       "price": 101,
+       "total": 101,
+       "reward": 0,
+       "points": 0,
+       "weight": 10,
+       "product_id": "40",
+       "store_id": "0",
+       "master_id": "0",
+       "model": "product 11",
+       "location": "",
+       "variant": "",
+       "override": "",
+       "stock_status_id": "5",
+       "image": "catalog/demo/iphone_1.jpg",
+       "manufacturer_id": "8",
+       "shipping": "1",
+       "tax_class_id": "9",
+       "date_available": "2009-02-03",
+       "weight_class_id": "1",
+       "length": "0.00000000",
+       "width": "0.00000000",
+       "height": "0.00000000",
+       "length_class_id": "1",
+       "subtract": "1",
+       "minimum": "1",
+       "rating": "0",
+       "sort_order": "0",
+       "status": "1",
+       "date_added": "2009-02-03 21:07:12",
+       "date_modified": "2011-09-30 01:06:53",
+       "language_id": "1",
+       "name": "iPhone",
+       "description": "&lt;p class=&quot;intro&quot;&gt;\r\n\tiPhone is a revolutionary new mobile phone that allows you to make a call by simply tapping a name or number in your address book, a favorites list, or a call log. ...(394)",
+       "tag": "",
+       "meta_title": "iPhone",
+       "meta_description": "",
+       "meta_keyword": ""
+      }
+     ]
+    }
+   ],
+   "output": 2,
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token",
+     "customer",
+     "shipping_address",
+     "shipping_methods",
+     "shipping_method",
+     "payment_methods",
+     "payment_method"
+    ],
+    "order_id": null,
+    "payment_method": {
+     "code": "bank_transfer.bank_transfer",
+     "name": "Bank Transfer"
+    },
+    "customer_id": null
+   },
+   "order_row": {
+    "_columns": [
+     "order_id",
+     "subscription_id",
+     "invoice_no",
+     "invoice_prefix",
+     "transaction_id",
+     "store_id",
+     "store_name",
+     "store_url",
+     "customer_id",
+     "customer_group_id",
+     "firstname",
+     "lastname",
+     "email",
+     "telephone",
+     "custom_field",
+     "payment_address_id",
+     "payment_firstname",
+     "payment_lastname",
+     "payment_company",
+     "payment_address_1",
+     "payment_address_2",
+     "payment_city",
+     "payment_postcode",
+     "payment_country",
+     "payment_country_id",
+     "payment_zone",
+     "payment_zone_id",
+     "payment_address_format",
+     "payment_custom_field",
+     "payment_method",
+     "shipping_address_id",
+     "shipping_firstname",
+     "shipping_lastname",
+     "shipping_company",
+     "shipping_address_1",
+     "shipping_address_2",
+     "shipping_city",
+     "shipping_postcode",
+     "shipping_country",
+     "shipping_country_id",
+     "shipping_zone",
+     "shipping_zone_id",
+     "shipping_address_format",
+     "shipping_custom_field",
+     "shipping_method",
+     "comment",
+     "total",
+     "order_status_id",
+     "affiliate_id",
+     "commission",
+     "marketing_id",
+     "tracking",
+     "language_id",
+     "language_code",
+     "currency_id",
+     "currency_code",
+     "currency_value",
+     "ip",
+     "forwarded_ip",
+     "user_agent",
+     "accept_language",
+     "date_added",
+     "date_modified"
+    ],
+    "order_id": "2",
+    "store_id": "0",
+    "customer_id": "0",
+    "customer_group_id": "1",
+    "order_status_id": "0",
+    "payment_code": "__absent__",
+    "payment_method": {
+     "json": {
+      "code": "bank_transfer.bank_transfer",
+      "name": "Bank Transfer"
+     }
+    },
+    "shipping_code": "__absent__",
+    "shipping_method": {
+     "json": {
+      "code": "flat.flat",
+      "name": "Flat Shipping Rate",
+      "cost": "5.00",
+      "tax_class_id": "9",
+      "text": "$8.00"
+     }
+    },
+    "total": "131.2000",
+    "currency_id": "2",
+    "currency_code": "USD",
+    "currency_value": "1.00000000",
+    "date_added": "2026-11-22 18:08:02",
+    "date_modified": "2026-11-22 18:08:02",
+    "ip": "172.18.0.1",
+    "forwarded_ip": "",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "accept_language": "en-GB",
+    "language_id": "1",
+    "email": "ada.tester@example.com",
+    "telephone": "",
+    "_products": [
+     {
+      "order_product_id": "2",
+      "product_id": "40",
+      "name": "iPhone",
+      "model": "product 11",
+      "quantity": "1",
+      "price": "101.0000",
+      "total": "101.0000",
+      "tax": "22.2000"
+     }
+    ],
+    "_options": [],
+    "_history": []
+   },
+   "response_output": {
+    "length": 0,
+    "json": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:02Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h14",
+   "code": "axiprobe_payment_ctrl_wild",
+   "trigger": "catalog/controller/extension/opencart/payment/*/after",
+   "route_arg": "extension/opencart/payment/bank_transfer",
+   "request": {
+    "route": "checkout/confirm.confirm",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "language"
+    ],
+    "post": []
+   },
+   "args": [],
+   "output": {
+    "type": "string",
+    "length": 1459,
+    "has_header_tag": false,
+    "has_body_tag": false,
+    "marker_ref": false,
+    "marker_ret": false,
+    "head": "<fieldset>\n  <legend>Bank Transfer Instructions</legend>\n  <p><b>Please transfer the total amount to the following bank "
+   },
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token",
+     "customer",
+     "shipping_address",
+     "shipping_methods",
+     "shipping_method",
+     "payment_methods",
+     "payment_method",
+     "order_id"
+    ],
+    "order_id": 2,
+    "payment_method": {
+     "code": "bank_transfer.bank_transfer",
+     "name": "Bank Transfer"
+    },
+    "customer_id": null
+   },
+   "response_output": {
+    "length": 0,
+    "json": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:02Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h07",
+   "code": "axiprobe_checkout_wild",
+   "trigger": "catalog/controller/checkout/*/after",
+   "route_arg": "checkout/confirm.confirm",
+   "request": {
+    "route": "checkout/confirm.confirm",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "language"
+    ],
+    "post": []
+   },
+   "args": [],
+   "output": null,
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token",
+     "customer",
+     "shipping_address",
+     "shipping_methods",
+     "shipping_method",
+     "payment_methods",
+     "payment_method",
+     "order_id"
+    ],
+    "order_id": 2,
+    "payment_method": {
+     "code": "bank_transfer.bank_transfer",
+     "name": "Bank Transfer"
+    },
+    "customer_id": null
+   },
+   "response_output": {
+    "length": 2905,
+    "json": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:02Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h12",
+   "code": "axiprobe_order_model_wild",
+   "trigger": "catalog/model/checkout/order*",
+   "route_arg": "checkout/order.addHistory",
+   "request": {
+    "route": "extension/opencart/payment/bank_transfer.confirm",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "language"
+    ],
+    "post": []
+   },
+   "args": [
+    2,
+    "1",
+    "Bank Transfer Instructions\n\nE2E Test Bank, account 0000 0000 0000\n\nYour order will not ship until we receive payment.",
+    true
+   ],
+   "output": null,
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token",
+     "customer",
+     "shipping_address",
+     "shipping_methods",
+     "shipping_method",
+     "payment_methods",
+     "payment_method",
+     "order_id"
+    ],
+    "order_id": 2,
+    "payment_method": {
+     "code": "bank_transfer.bank_transfer",
+     "name": "Bank Transfer"
+    },
+    "customer_id": null
+   },
+   "order_row": {
+    "_columns": [
+     "order_id",
+     "subscription_id",
+     "invoice_no",
+     "invoice_prefix",
+     "transaction_id",
+     "store_id",
+     "store_name",
+     "store_url",
+     "customer_id",
+     "customer_group_id",
+     "firstname",
+     "lastname",
+     "email",
+     "telephone",
+     "custom_field",
+     "payment_address_id",
+     "payment_firstname",
+     "payment_lastname",
+     "payment_company",
+     "payment_address_1",
+     "payment_address_2",
+     "payment_city",
+     "payment_postcode",
+     "payment_country",
+     "payment_country_id",
+     "payment_zone",
+     "payment_zone_id",
+     "payment_address_format",
+     "payment_custom_field",
+     "payment_method",
+     "shipping_address_id",
+     "shipping_firstname",
+     "shipping_lastname",
+     "shipping_company",
+     "shipping_address_1",
+     "shipping_address_2",
+     "shipping_city",
+     "shipping_postcode",
+     "shipping_country",
+     "shipping_country_id",
+     "shipping_zone",
+     "shipping_zone_id",
+     "shipping_address_format",
+     "shipping_custom_field",
+     "shipping_method",
+     "comment",
+     "total",
+     "order_status_id",
+     "affiliate_id",
+     "commission",
+     "marketing_id",
+     "tracking",
+     "language_id",
+     "language_code",
+     "currency_id",
+     "currency_code",
+     "currency_value",
+     "ip",
+     "forwarded_ip",
+     "user_agent",
+     "accept_language",
+     "date_added",
+     "date_modified"
+    ],
+    "order_id": "2",
+    "store_id": "0",
+    "customer_id": "0",
+    "customer_group_id": "1",
+    "order_status_id": "0",
+    "payment_code": "__absent__",
+    "payment_method": {
+     "json": {
+      "code": "bank_transfer.bank_transfer",
+      "name": "Bank Transfer"
+     }
+    },
+    "shipping_code": "__absent__",
+    "shipping_method": {
+     "json": {
+      "code": "flat.flat",
+      "name": "Flat Shipping Rate",
+      "cost": "5.00",
+      "tax_class_id": "9",
+      "text": "$8.00"
+     }
+    },
+    "total": "131.2000",
+    "currency_id": "2",
+    "currency_code": "USD",
+    "currency_value": "1.00000000",
+    "date_added": "2026-11-22 18:08:02",
+    "date_modified": "2026-11-22 18:08:02",
+    "ip": "172.18.0.1",
+    "forwarded_ip": "",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "accept_language": "en-GB",
+    "language_id": "1",
+    "email": "ada.tester@example.com",
+    "telephone": "",
+    "_products": [
+     {
+      "order_product_id": "2",
+      "product_id": "40",
+      "name": "iPhone",
+      "model": "product 11",
+      "quantity": "1",
+      "price": "101.0000",
+      "total": "101.0000",
+      "tax": "22.2000"
+     }
+    ],
+    "_options": [],
+    "_history": []
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:02Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h12",
+   "code": "axiprobe_order_model_wild",
+   "trigger": "catalog/model/checkout/order*",
+   "route_arg": "checkout/order.editOrderStatusId",
+   "request": {
+    "route": "extension/opencart/payment/bank_transfer.confirm",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "language"
+    ],
+    "post": []
+   },
+   "args": [
+    2,
+    1
+   ],
+   "output": null,
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token",
+     "customer",
+     "shipping_address",
+     "shipping_methods",
+     "shipping_method",
+     "payment_methods",
+     "payment_method",
+     "order_id"
+    ],
+    "order_id": 2,
+    "payment_method": {
+     "code": "bank_transfer.bank_transfer",
+     "name": "Bank Transfer"
+    },
+    "customer_id": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:02Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h12",
+   "code": "axiprobe_order_model_wild",
+   "trigger": "catalog/model/checkout/order*",
+   "route_arg": "checkout/order.editOrderStatusId",
+   "request": {
+    "route": "extension/opencart/payment/bank_transfer.confirm",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "language"
+    ],
+    "post": []
+   },
+   "args": [
+    2,
+    1
+   ],
+   "output": null,
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token",
+     "customer",
+     "shipping_address",
+     "shipping_methods",
+     "shipping_method",
+     "payment_methods",
+     "payment_method",
+     "order_id"
+    ],
+    "order_id": 2,
+    "payment_method": {
+     "code": "bank_transfer.bank_transfer",
+     "name": "Bank Transfer"
+    },
+    "customer_id": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:02Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h12",
+   "code": "axiprobe_order_model_wild",
+   "trigger": "catalog/model/checkout/order*",
+   "route_arg": "checkout/order.addHistory",
+   "request": {
+    "route": "extension/opencart/payment/bank_transfer.confirm",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "language"
+    ],
+    "post": []
+   },
+   "args": [
+    2,
+    "1",
+    "Bank Transfer Instructions\n\nE2E Test Bank, account 0000 0000 0000\n\nYour order will not ship until we receive payment.",
+    true
+   ],
+   "output": 2,
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token",
+     "customer",
+     "shipping_address",
+     "shipping_methods",
+     "shipping_method",
+     "payment_methods",
+     "payment_method",
+     "order_id"
+    ],
+    "order_id": 2,
+    "payment_method": {
+     "code": "bank_transfer.bank_transfer",
+     "name": "Bank Transfer"
+    },
+    "customer_id": null
+   },
+   "order_row": {
+    "_columns": [
+     "order_id",
+     "subscription_id",
+     "invoice_no",
+     "invoice_prefix",
+     "transaction_id",
+     "store_id",
+     "store_name",
+     "store_url",
+     "customer_id",
+     "customer_group_id",
+     "firstname",
+     "lastname",
+     "email",
+     "telephone",
+     "custom_field",
+     "payment_address_id",
+     "payment_firstname",
+     "payment_lastname",
+     "payment_company",
+     "payment_address_1",
+     "payment_address_2",
+     "payment_city",
+     "payment_postcode",
+     "payment_country",
+     "payment_country_id",
+     "payment_zone",
+     "payment_zone_id",
+     "payment_address_format",
+     "payment_custom_field",
+     "payment_method",
+     "shipping_address_id",
+     "shipping_firstname",
+     "shipping_lastname",
+     "shipping_company",
+     "shipping_address_1",
+     "shipping_address_2",
+     "shipping_city",
+     "shipping_postcode",
+     "shipping_country",
+     "shipping_country_id",
+     "shipping_zone",
+     "shipping_zone_id",
+     "shipping_address_format",
+     "shipping_custom_field",
+     "shipping_method",
+     "comment",
+     "total",
+     "order_status_id",
+     "affiliate_id",
+     "commission",
+     "marketing_id",
+     "tracking",
+     "language_id",
+     "language_code",
+     "currency_id",
+     "currency_code",
+     "currency_value",
+     "ip",
+     "forwarded_ip",
+     "user_agent",
+     "accept_language",
+     "date_added",
+     "date_modified"
+    ],
+    "order_id": "2",
+    "store_id": "0",
+    "customer_id": "0",
+    "customer_group_id": "1",
+    "order_status_id": "1",
+    "payment_code": "__absent__",
+    "payment_method": {
+     "json": {
+      "code": "bank_transfer.bank_transfer",
+      "name": "Bank Transfer"
+     }
+    },
+    "shipping_code": "__absent__",
+    "shipping_method": {
+     "json": {
+      "code": "flat.flat",
+      "name": "Flat Shipping Rate",
+      "cost": "5.00",
+      "tax_class_id": "9",
+      "text": "$8.00"
+     }
+    },
+    "total": "131.2000",
+    "currency_id": "2",
+    "currency_code": "USD",
+    "currency_value": "1.00000000",
+    "date_added": "2026-11-22 18:08:02",
+    "date_modified": "2026-11-22 18:08:02",
+    "ip": "172.18.0.1",
+    "forwarded_ip": "",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "accept_language": "en-GB",
+    "language_id": "1",
+    "email": "ada.tester@example.com",
+    "telephone": "",
+    "_products": [
+     {
+      "order_product_id": "2",
+      "product_id": "40",
+      "name": "iPhone",
+      "model": "product 11",
+      "quantity": "1",
+      "price": "101.0000",
+      "total": "101.0000",
+      "tax": "22.2000"
+     }
+    ],
+    "_options": [],
+    "_history": [
+     {
+      "order_status_id": "1",
+      "notify": "1",
+      "date_added": "2026-11-22 18:08:02"
+     }
+    ]
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:02Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h17",
+   "code": "axiprobe_history_dot",
+   "trigger": "catalog/model/checkout/order.addHistory/after",
+   "route_arg": "checkout/order.addHistory",
+   "request": {
+    "route": "extension/opencart/payment/bank_transfer.confirm",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "language"
+    ],
+    "post": []
+   },
+   "args": [
+    2,
+    "1",
+    "Bank Transfer Instructions\n\nE2E Test Bank, account 0000 0000 0000\n\nYour order will not ship until we receive payment.",
+    true
+   ],
+   "output": 2,
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token",
+     "customer",
+     "shipping_address",
+     "shipping_methods",
+     "shipping_method",
+     "payment_methods",
+     "payment_method",
+     "order_id"
+    ],
+    "order_id": 2,
+    "payment_method": {
+     "code": "bank_transfer.bank_transfer",
+     "name": "Bank Transfer"
+    },
+    "customer_id": null
+   },
+   "order_row": {
+    "_columns": [
+     "order_id",
+     "subscription_id",
+     "invoice_no",
+     "invoice_prefix",
+     "transaction_id",
+     "store_id",
+     "store_name",
+     "store_url",
+     "customer_id",
+     "customer_group_id",
+     "firstname",
+     "lastname",
+     "email",
+     "telephone",
+     "custom_field",
+     "payment_address_id",
+     "payment_firstname",
+     "payment_lastname",
+     "payment_company",
+     "payment_address_1",
+     "payment_address_2",
+     "payment_city",
+     "payment_postcode",
+     "payment_country",
+     "payment_country_id",
+     "payment_zone",
+     "payment_zone_id",
+     "payment_address_format",
+     "payment_custom_field",
+     "payment_method",
+     "shipping_address_id",
+     "shipping_firstname",
+     "shipping_lastname",
+     "shipping_company",
+     "shipping_address_1",
+     "shipping_address_2",
+     "shipping_city",
+     "shipping_postcode",
+     "shipping_country",
+     "shipping_country_id",
+     "shipping_zone",
+     "shipping_zone_id",
+     "shipping_address_format",
+     "shipping_custom_field",
+     "shipping_method",
+     "comment",
+     "total",
+     "order_status_id",
+     "affiliate_id",
+     "commission",
+     "marketing_id",
+     "tracking",
+     "language_id",
+     "language_code",
+     "currency_id",
+     "currency_code",
+     "currency_value",
+     "ip",
+     "forwarded_ip",
+     "user_agent",
+     "accept_language",
+     "date_added",
+     "date_modified"
+    ],
+    "order_id": "2",
+    "store_id": "0",
+    "customer_id": "0",
+    "customer_group_id": "1",
+    "order_status_id": "1",
+    "payment_code": "__absent__",
+    "payment_method": {
+     "json": {
+      "code": "bank_transfer.bank_transfer",
+      "name": "Bank Transfer"
+     }
+    },
+    "shipping_code": "__absent__",
+    "shipping_method": {
+     "json": {
+      "code": "flat.flat",
+      "name": "Flat Shipping Rate",
+      "cost": "5.00",
+      "tax_class_id": "9",
+      "text": "$8.00"
+     }
+    },
+    "total": "131.2000",
+    "currency_id": "2",
+    "currency_code": "USD",
+    "currency_value": "1.00000000",
+    "date_added": "2026-11-22 18:08:02",
+    "date_modified": "2026-11-22 18:08:02",
+    "ip": "172.18.0.1",
+    "forwarded_ip": "",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "accept_language": "en-GB",
+    "language_id": "1",
+    "email": "ada.tester@example.com",
+    "telephone": "",
+    "_products": [
+     {
+      "order_product_id": "2",
+      "product_id": "40",
+      "name": "iPhone",
+      "model": "product 11",
+      "quantity": "1",
+      "price": "101.0000",
+      "total": "101.0000",
+      "tax": "22.2000"
+     }
+    ],
+    "_options": [],
+    "_history": [
+     {
+      "order_status_id": "1",
+      "notify": "1",
+      "date_added": "2026-11-22 18:08:02"
+     }
+    ]
+   },
+   "response_output": {
+    "length": 0,
+    "json": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:02Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h14",
+   "code": "axiprobe_payment_ctrl_wild",
+   "trigger": "catalog/controller/extension/opencart/payment/*/after",
+   "route_arg": "extension/opencart/payment/bank_transfer.confirm",
+   "request": {
+    "route": "extension/opencart/payment/bank_transfer.confirm",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "language"
+    ],
+    "post": []
+   },
+   "args": [],
+   "output": null,
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token",
+     "customer",
+     "shipping_address",
+     "shipping_methods",
+     "shipping_method",
+     "payment_methods",
+     "payment_method",
+     "order_id"
+    ],
+    "order_id": 2,
+    "payment_method": {
+     "code": "bank_transfer.bank_transfer",
+     "name": "Bank Transfer"
+    },
+    "customer_id": null
+   },
+   "response_output": {
+    "length": 88,
+    "json": {
+     "redirect": "http://localhost:8391/index.php?route=checkout/success&language=en-gb"
+    }
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:02Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h08",
+   "code": "axiprobe_success_before",
+   "trigger": "catalog/controller/checkout/success/before",
+   "route_arg": "checkout/success",
+   "request": {
+    "route": "checkout/success",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "language"
+    ],
+    "post": []
+   },
+   "args": [],
+   "output": null,
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token",
+     "customer",
+     "shipping_address",
+     "shipping_methods",
+     "shipping_method",
+     "payment_methods",
+     "payment_method",
+     "order_id"
+    ],
+    "order_id": 2,
+    "payment_method": {
+     "code": "bank_transfer.bank_transfer",
+     "name": "Bank Transfer"
+    },
+    "customer_id": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:03Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h02",
+   "code": "axiprobe_view_header_wild",
+   "trigger": "catalog/view/*common/header/after",
+   "route_arg": "common/header",
+   "request": {
+    "route": "checkout/success",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "language"
+    ],
+    "post": []
+   },
+   "args": {
+    "__keys": [
+     "analytics",
+     "lang",
+     "direction",
+     "title",
+     "base",
+     "description",
+     "keywords",
+     "bootstrap",
+     "icons",
+     "stylesheet",
+     "jquery",
+     "links",
+     "styles",
+     "scripts",
+     "name",
+     "icon",
+     "logo",
+     "text_wishlist",
+     "home",
+     "wishlist",
+     "logged",
+     "register",
+     "login",
+     "shopping_cart",
+     "checkout",
+     "contact",
+     "telephone",
+     "language",
+     "currency",
+     "search",
+     "cart",
+     "menu",
+     "code",
+     "date_format_short",
+     "date_format_long",
+     "time_format",
+     "datetime_format",
+     "decimal_point",
+     "thousand_point",
+     "text_home",
+     "text_yes",
+     "text_no",
+     "text_none",
+     "text_select",
+     "text_all_zones",
+     "text_pagination",
+     "text_loading",
+     "text_no_results",
+     "text_just_now",
+     "text_seconds_ago",
+     "text_minute_ago",
+     "text_minutes_ago",
+     "text_hour_ago",
+     "text_hours_ago",
+     "text_day_ago",
+     "text_days_ago",
+     "text_week_ago",
+     "text_weeks_ago",
+     "text_month_ago",
+     "text_months_ago",
+     "text_year_ago",
+     "text_years_ago",
+     "button_address_add",
+     "button_back",
+     "button_continue",
+     "button_cart",
+     "button_cancel",
+     "button_compare",
+     "button_wishlist",
+     "button_checkout",
+     "button_confirm",
+     "button_coupon",
+     "button_delete",
+     "button_download",
+     "button_edit",
+     "button_filter",
+     "button_new_address",
+     "button_change_address",
+     "button_reviews",
+     "button_write",
+     "button_login",
+     "button_update",
+     "button_remove",
+     "button_reorder",
+     "button_return",
+     "button_shopping",
+     "button_search",
+     "button_submit",
+     "button_guest",
+     "button_view",
+     "button_upload",
+     "button_reward",
+     "button_choose",
+     "button_shipping",
+     "button_quote",
+     "button_list",
+     "button_grid",
+     "button_map",
+     "error_exception",
+     "error_upload_1",
+     "error_upload_2",
+     "error_upload_3",
+     "error_upload_4",
+     "error_upload_6",
+     "error_upload_7",
+     "error_upload_8",
+     "error_upload_999",
+     "error_upload_size",
+     "error_curl",
+     "error_session",
+     "datepicker",
+     "backup",
+     "heading_title",
+     "text_basket",
+     "text_checkout",
+     "text_success",
+     "text_customer",
+     "text_guest",
+     "text_shopping_cart",
+     "text_account",
+     "text_register",
+     "text_login",
+     "text_order",
+     "text_transaction",
+     "text_download",
+     "text_logout"
+    ]
+   },
+   "output": {
+    "type": "string",
+    "length": 16208,
+    "has_header_tag": true,
+    "has_body_tag": true,
+    "marker_ref": false,
+    "marker_ret": false,
+    "head": "<!DOCTYPE html>\n<html dir=\"ltr\" lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\"/>\n  <meta name=\"viewport\" content=\"width=devic"
+   },
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token",
+     "customer",
+     "shipping_address"
+    ],
+    "order_id": null,
+    "payment_method": null,
+    "customer_id": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:03Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h01",
+   "code": "axiprobe_view_header",
+   "trigger": "catalog/view/common/header/after",
+   "route_arg": "common/header",
+   "request": {
+    "route": "checkout/success",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "language"
+    ],
+    "post": []
+   },
+   "args": {
+    "__keys": [
+     "analytics",
+     "lang",
+     "direction",
+     "title",
+     "base",
+     "description",
+     "keywords",
+     "bootstrap",
+     "icons",
+     "stylesheet",
+     "jquery",
+     "links",
+     "styles",
+     "scripts",
+     "name",
+     "icon",
+     "logo",
+     "text_wishlist",
+     "home",
+     "wishlist",
+     "logged",
+     "register",
+     "login",
+     "shopping_cart",
+     "checkout",
+     "contact",
+     "telephone",
+     "language",
+     "currency",
+     "search",
+     "cart",
+     "menu",
+     "code",
+     "date_format_short",
+     "date_format_long",
+     "time_format",
+     "datetime_format",
+     "decimal_point",
+     "thousand_point",
+     "text_home",
+     "text_yes",
+     "text_no",
+     "text_none",
+     "text_select",
+     "text_all_zones",
+     "text_pagination",
+     "text_loading",
+     "text_no_results",
+     "text_just_now",
+     "text_seconds_ago",
+     "text_minute_ago",
+     "text_minutes_ago",
+     "text_hour_ago",
+     "text_hours_ago",
+     "text_day_ago",
+     "text_days_ago",
+     "text_week_ago",
+     "text_weeks_ago",
+     "text_month_ago",
+     "text_months_ago",
+     "text_year_ago",
+     "text_years_ago",
+     "button_address_add",
+     "button_back",
+     "button_continue",
+     "button_cart",
+     "button_cancel",
+     "button_compare",
+     "button_wishlist",
+     "button_checkout",
+     "button_confirm",
+     "button_coupon",
+     "button_delete",
+     "button_download",
+     "button_edit",
+     "button_filter",
+     "button_new_address",
+     "button_change_address",
+     "button_reviews",
+     "button_write",
+     "button_login",
+     "button_update",
+     "button_remove",
+     "button_reorder",
+     "button_return",
+     "button_shopping",
+     "button_search",
+     "button_submit",
+     "button_guest",
+     "button_view",
+     "button_upload",
+     "button_reward",
+     "button_choose",
+     "button_shipping",
+     "button_quote",
+     "button_list",
+     "button_grid",
+     "button_map",
+     "error_exception",
+     "error_upload_1",
+     "error_upload_2",
+     "error_upload_3",
+     "error_upload_4",
+     "error_upload_6",
+     "error_upload_7",
+     "error_upload_8",
+     "error_upload_999",
+     "error_upload_size",
+     "error_curl",
+     "error_session",
+     "datepicker",
+     "backup",
+     "heading_title",
+     "text_basket",
+     "text_checkout",
+     "text_success",
+     "text_customer",
+     "text_guest",
+     "text_shopping_cart",
+     "text_account",
+     "text_register",
+     "text_login",
+     "text_order",
+     "text_transaction",
+     "text_download",
+     "text_logout"
+    ]
+   },
+   "output": {
+    "type": "string",
+    "length": 16208,
+    "has_header_tag": true,
+    "has_body_tag": true,
+    "marker_ref": false,
+    "marker_ret": false,
+    "head": "<!DOCTYPE html>\n<html dir=\"ltr\" lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\"/>\n  <meta name=\"viewport\" content=\"width=devic"
+   },
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token",
+     "customer",
+     "shipping_address"
+    ],
+    "order_id": null,
+    "payment_method": null,
+    "customer_id": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:08:03Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Catalog",
+   "method": "h07",
+   "code": "axiprobe_checkout_wild",
+   "trigger": "catalog/controller/checkout/*/after",
+   "route_arg": "checkout/success",
+   "request": {
+    "route": "checkout/success",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "language"
+    ],
+    "post": []
+   },
+   "args": [],
+   "output": null,
+   "session": {
+    "keys": [
+     "currency",
+     "upload_token",
+     "review_token",
+     "customer",
+     "shipping_address"
+    ],
+    "order_id": null,
+    "payment_method": null,
+    "customer_id": null
+   },
+   "response_output": {
+    "length": 20365,
+    "json": null
+   }
+  }
+ ]
+}

@@ -1,0 +1,75 @@
+{
+ "tag": "4.1.0.4",
+ "step": "view-header",
+ "experiments": [
+  {
+   "experiment": "baseline",
+   "fired": [
+    {
+     "method": "h02",
+     "trigger": "catalog/view/*common/header/after",
+     "route_arg": "common/header"
+    },
+    {
+     "method": "h01",
+     "trigger": "catalog/view/common/header/after",
+     "route_arg": "common/header"
+    }
+   ],
+   "page_has_rewritten_header": false,
+   "page_has_ref_marker": false,
+   "page_has_ret_marker": false
+  },
+  {
+   "experiment": "rewrite",
+   "fired": [
+    {
+     "method": "rewrite_header",
+     "trigger": "catalog/view/common/header/before",
+     "route_arg": "common/header"
+    },
+    {
+     "method": "h02",
+     "trigger": "catalog/view/*common/header/after",
+     "route_arg": "extension/axitraceprobe/common/header"
+    },
+    {
+     "method": "h01",
+     "trigger": "catalog/view/common/header/after",
+     "route_arg": "extension/axitraceprobe/common/header"
+    }
+   ],
+   "page_has_rewritten_header": true,
+   "page_has_ref_marker": false,
+   "page_has_ret_marker": false
+  },
+  {
+   "experiment": "refret",
+   "fired": [
+    {
+     "method": "h02",
+     "trigger": "catalog/view/*common/header/after",
+     "route_arg": "common/header"
+    },
+    {
+     "method": "h01",
+     "trigger": "catalog/view/common/header/after",
+     "route_arg": "common/header"
+    },
+    {
+     "method": "ref_header",
+     "trigger": "catalog/view/common/header/after",
+     "route_arg": "common/header"
+    },
+    {
+     "method": "ret_header",
+     "trigger": "catalog/view/common/header/after",
+     "route_arg": "common/header"
+    }
+   ],
+   "page_has_rewritten_header": false,
+   "page_has_ref_marker": true,
+   "page_has_ret_marker": false
+  }
+ ]
+}

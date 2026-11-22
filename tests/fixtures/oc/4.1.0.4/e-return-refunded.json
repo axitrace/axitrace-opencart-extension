@@ -1,0 +1,829 @@
+{
+ "tag": "4.1.0.4",
+ "step": "e-return-refunded",
+ "description": "Admin creates a Return (action Replacement Sent 3, addReturn) then edits it to Refunded 4 (editReturn)",
+ "oc_version": "4.1.0.4",
+ "php_version": "8.3.37",
+ "driver": {
+  "routes": [
+   "POST /admin/index.php?route=common/login.login",
+   "GET /admin/index.php?route=extension/opencart/dashboard/chart.chart",
+   "GET /admin/index.php?route=extension/opencart/dashboard/map.map",
+   "POST /admin/index.php?route=sale/returns.save",
+   "POST /admin/index.php?route=sale/returns.save"
+  ],
+  "add": {
+   "return_id": 3,
+   "success": "Success: You have modified returns!"
+  },
+  "edit": {
+   "success": "Success: You have modified returns!"
+  },
+  "return_id": "3"
+ },
+ "order_after_step": {
+  "order": [
+   {
+    "order_id": "2",
+    "subscription_id": "0",
+    "invoice_no": "0",
+    "invoice_prefix": "INV-2026-00",
+    "transaction_id": null,
+    "store_id": "0",
+    "store_name": "Your Store",
+    "store_url": "http://localhost:8391/",
+    "customer_id": "0",
+    "customer_group_id": "1",
+    "firstname": "Ada",
+    "lastname": "Tester",
+    "email": "ada.tester@example.com",
+    "telephone": "",
+    "custom_field": "[]",
+    "payment_address_id": "0",
+    "payment_firstname": "",
+    "payment_lastname": "",
+    "payment_company": "",
+    "payment_address_1": "",
+    "payment_address_2": "",
+    "payment_city": "",
+    "payment_postcode": "",
+    "payment_country": "",
+    "payment_country_id": "0",
+    "payment_zone": "",
+    "payment_zone_id": "0",
+    "payment_address_format": "",
+    "payment_custom_field": "[]",
+    "payment_method": "{\"code\":\"bank_transfer.bank_transfer\",\"name\":\"Bank Transfer\"}",
+    "shipping_address_id": "0",
+    "shipping_firstname": "Ada",
+    "shipping_lastname": "Tester",
+    "shipping_company": "",
+    "shipping_address_1": "1 Test Street",
+    "shipping_address_2": "",
+    "shipping_city": "London",
+    "shipping_postcode": "SW1A 1AA",
+    "shipping_country": "United Kingdom",
+    "shipping_country_id": "222",
+    "shipping_zone": "Lancashire",
+    "shipping_zone_id": "3563",
+    "shipping_address_format": "{firstname} {lastname}\r\n{company}\r\n{address_1}\r\n{address_2}\r\n{city}, {zone} {postcode}\r\n{country}",
+    "shipping_custom_field": "[]",
+    "shipping_method": "{\"code\":\"flat.flat\",\"name\":\"Flat Shipping Rate\",\"cost\":\"5.00\",\"tax_class_id\":\"9\",\"text\":\"$8.00\"}",
+    "comment": "",
+    "total": "131.2000",
+    "order_status_id": "2",
+    "affiliate_id": "0",
+    "commission": "0.0000",
+    "marketing_id": "0",
+    "tracking": "",
+    "language_id": "1",
+    "language_code": "en-gb",
+    "currency_id": "2",
+    "currency_code": "USD",
+    "currency_value": "1.00000000",
+    "ip": "172.18.0.1",
+    "forwarded_ip": "",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "accept_language": "en-GB",
+    "date_added": "2026-11-22 18:08:02",
+    "date_modified": "2026-11-22 18:08:02"
+   }
+  ],
+  "order_product": [
+   {
+    "order_product_id": "2",
+    "order_id": "2",
+    "product_id": "40",
+    "master_id": "0",
+    "name": "iPhone",
+    "model": "product 11",
+    "quantity": "1",
+    "price": "101.0000",
+    "total": "101.0000",
+    "tax": "22.2000",
+    "reward": "0"
+   }
+  ],
+  "order_option": [],
+  "order_history": [
+   {
+    "order_history_id": "2",
+    "order_id": "2",
+    "order_status_id": "1",
+    "notify": "1",
+    "comment": "Bank Transfer Instructions\n\nE2E Test Bank, account 0000 0000 0000\n\nYour order will not ship until we receive payment.",
+    "date_added": "2026-11-22 18:08:02"
+   },
+   {
+    "order_history_id": "3",
+    "order_id": "2",
+    "order_status_id": "2",
+    "notify": "0",
+    "comment": "",
+    "date_added": "2026-11-22 18:08:06"
+   },
+   {
+    "order_history_id": "4",
+    "order_id": "2",
+    "order_status_id": "2",
+    "notify": "0",
+    "comment": "",
+    "date_added": "2026-11-22 18:08:12"
+   }
+  ],
+  "order_total": [
+   {
+    "order_total_id": "6",
+    "order_id": "2",
+    "extension": "opencart",
+    "code": "sub_total",
+    "title": "Sub-Total",
+    "value": "101.0000",
+    "sort_order": "1"
+   },
+   {
+    "order_total_id": "7",
+    "order_id": "2",
+    "extension": "opencart",
+    "code": "shipping",
+    "title": "Flat Shipping Rate",
+    "value": "5.0000",
+    "sort_order": "3"
+   },
+   {
+    "order_total_id": "8",
+    "order_id": "2",
+    "extension": "opencart",
+    "code": "tax",
+    "title": "Eco Tax (-2.00)",
+    "value": "4.0000",
+    "sort_order": "5"
+   },
+   {
+    "order_total_id": "9",
+    "order_id": "2",
+    "extension": "opencart",
+    "code": "tax",
+    "title": "VAT (20%)",
+    "value": "21.2000",
+    "sort_order": "5"
+   },
+   {
+    "order_total_id": "10",
+    "order_id": "2",
+    "extension": "opencart",
+    "code": "total",
+    "title": "Total",
+    "value": "131.2000",
+    "sort_order": "9"
+   }
+  ],
+  "returns": [
+   {
+    "return_id": "3",
+    "order_id": "2",
+    "customer_id": "0",
+    "firstname": "Ada",
+    "lastname": "Tester",
+    "email": "ada.tester@example.com",
+    "telephone": "+44 20 7946 0000",
+    "product_id": "40",
+    "product": "iPhone",
+    "model": "product 11",
+    "quantity": "1",
+    "opened": "0",
+    "return_reason_id": "1",
+    "return_action_id": "4",
+    "return_status_id": "2",
+    "comment": "",
+    "date_ordered": "2026-11-22",
+    "date_added": "2026-11-22 18:09:41",
+    "date_modified": "2026-11-22 18:09:41"
+   }
+  ]
+ },
+ "events": [
+  {
+   "ts": "2026-11-22T18:09:41Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Admin",
+   "method": "h24",
+   "code": "axiprobe_admin_sale_ctrl_wild",
+   "trigger": "admin/controller/sale/*/after",
+   "route_arg": "sale/returns.form",
+   "request": {
+    "route": "sale/returns.form",
+    "http_method": "GET",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "user_token"
+    ],
+    "post": []
+   },
+   "args": [],
+   "output": null,
+   "session": {
+    "keys": [
+     "user_id",
+     "user_token"
+    ],
+    "order_id": null,
+    "payment_method": null,
+    "customer_id": null
+   },
+   "response_output": {
+    "length": 46437,
+    "json": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:09:41Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Admin",
+   "method": "h23",
+   "code": "axiprobe_admin_return_model_wild",
+   "trigger": "admin/model/sale/return*",
+   "route_arg": "sale/returns.addReturn",
+   "request": {
+    "route": "sale/returns.save",
+    "http_method": "POST",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "user_token"
+    ],
+    "post": {
+     "return_reason_id": "1",
+     "opened": "0",
+     "return_action_id": "3",
+     "comment": "",
+     "return_status_id": "2",
+     "return_id": "0",
+     "order_id": "2",
+     "date_ordered": "2026-11-22",
+     "customer_id": "0",
+     "firstname": "Ada",
+     "lastname": "Tester",
+     "email": "ada.tester@example.com",
+     "telephone": "+44 20 7946 0000",
+     "product_id": "40",
+     "product": "iPhone",
+     "model": "product 11",
+     "quantity": "1"
+    }
+   },
+   "args": [
+    {
+     "return_reason_id": "1",
+     "opened": "0",
+     "return_action_id": "3",
+     "comment": "",
+     "return_status_id": "2",
+     "return_id": "0",
+     "order_id": "2",
+     "date_ordered": "2026-11-22",
+     "customer_id": "0",
+     "firstname": "Ada",
+     "lastname": "Tester",
+     "email": "ada.tester@example.com",
+     "telephone": "+44 20 7946 0000",
+     "product_id": "40",
+     "product": "iPhone",
+     "model": "product 11",
+     "quantity": "1"
+    }
+   ],
+   "output": null,
+   "session": {
+    "keys": [
+     "user_id",
+     "user_token"
+    ],
+    "order_id": null,
+    "payment_method": null,
+    "customer_id": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:09:41Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Admin",
+   "method": "h23",
+   "code": "axiprobe_admin_return_model_wild",
+   "trigger": "admin/model/sale/return*",
+   "route_arg": "sale/returns.addReturn",
+   "request": {
+    "route": "sale/returns.save",
+    "http_method": "POST",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "user_token"
+    ],
+    "post": {
+     "return_reason_id": "1",
+     "opened": "0",
+     "return_action_id": "3",
+     "comment": "",
+     "return_status_id": "2",
+     "return_id": "0",
+     "order_id": "2",
+     "date_ordered": "2026-11-22",
+     "customer_id": "0",
+     "firstname": "Ada",
+     "lastname": "Tester",
+     "email": "ada.tester@example.com",
+     "telephone": "+44 20 7946 0000",
+     "product_id": "40",
+     "product": "iPhone",
+     "model": "product 11",
+     "quantity": "1"
+    }
+   },
+   "args": [
+    {
+     "return_reason_id": "1",
+     "opened": "0",
+     "return_action_id": "3",
+     "comment": "",
+     "return_status_id": "2",
+     "return_id": "0",
+     "order_id": "2",
+     "date_ordered": "2026-11-22",
+     "customer_id": "0",
+     "firstname": "Ada",
+     "lastname": "Tester",
+     "email": "ada.tester@example.com",
+     "telephone": "+44 20 7946 0000",
+     "product_id": "40",
+     "product": "iPhone",
+     "model": "product 11",
+     "quantity": "1"
+    }
+   ],
+   "output": 3,
+   "session": {
+    "keys": [
+     "user_id",
+     "user_token"
+    ],
+    "order_id": null,
+    "payment_method": null,
+    "customer_id": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:09:41Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Admin",
+   "method": "h23",
+   "code": "axiprobe_admin_return_model_wild",
+   "trigger": "admin/model/sale/return*",
+   "route_arg": "sale/returns.addHistory",
+   "request": {
+    "route": "sale/returns.save",
+    "http_method": "POST",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "user_token"
+    ],
+    "post": {
+     "return_reason_id": "1",
+     "opened": "0",
+     "return_action_id": "3",
+     "comment": "",
+     "return_status_id": "2",
+     "return_id": "0",
+     "order_id": "2",
+     "date_ordered": "2026-11-22",
+     "customer_id": "0",
+     "firstname": "Ada",
+     "lastname": "Tester",
+     "email": "ada.tester@example.com",
+     "telephone": "+44 20 7946 0000",
+     "product_id": "40",
+     "product": "iPhone",
+     "model": "product 11",
+     "quantity": "1"
+    }
+   },
+   "args": [
+    3,
+    "2"
+   ],
+   "output": null,
+   "session": {
+    "keys": [
+     "user_id",
+     "user_token"
+    ],
+    "order_id": null,
+    "payment_method": null,
+    "customer_id": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:09:41Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Admin",
+   "method": "h23",
+   "code": "axiprobe_admin_return_model_wild",
+   "trigger": "admin/model/sale/return*",
+   "route_arg": "sale/returns.addHistory",
+   "request": {
+    "route": "sale/returns.save",
+    "http_method": "POST",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "user_token"
+    ],
+    "post": {
+     "return_reason_id": "1",
+     "opened": "0",
+     "return_action_id": "3",
+     "comment": "",
+     "return_status_id": "2",
+     "return_id": "0",
+     "order_id": "2",
+     "date_ordered": "2026-11-22",
+     "customer_id": "0",
+     "firstname": "Ada",
+     "lastname": "Tester",
+     "email": "ada.tester@example.com",
+     "telephone": "+44 20 7946 0000",
+     "product_id": "40",
+     "product": "iPhone",
+     "model": "product 11",
+     "quantity": "1"
+    }
+   },
+   "args": [
+    3,
+    "2"
+   ],
+   "output": null,
+   "session": {
+    "keys": [
+     "user_id",
+     "user_token"
+    ],
+    "order_id": null,
+    "payment_method": null,
+    "customer_id": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:09:41Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Admin",
+   "method": "h24",
+   "code": "axiprobe_admin_sale_ctrl_wild",
+   "trigger": "admin/controller/sale/*/after",
+   "route_arg": "sale/returns.save",
+   "request": {
+    "route": "sale/returns.save",
+    "http_method": "POST",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "user_token"
+    ],
+    "post": {
+     "return_reason_id": "1",
+     "opened": "0",
+     "return_action_id": "3",
+     "comment": "",
+     "return_status_id": "2",
+     "return_id": "0",
+     "order_id": "2",
+     "date_ordered": "2026-11-22",
+     "customer_id": "0",
+     "firstname": "Ada",
+     "lastname": "Tester",
+     "email": "ada.tester@example.com",
+     "telephone": "+44 20 7946 0000",
+     "product_id": "40",
+     "product": "iPhone",
+     "model": "product 11",
+     "quantity": "1"
+    }
+   },
+   "args": [],
+   "output": null,
+   "session": {
+    "keys": [
+     "user_id",
+     "user_token"
+    ],
+    "order_id": null,
+    "payment_method": null,
+    "customer_id": null
+   },
+   "response_output": {
+    "length": 63,
+    "json": {
+     "return_id": 3,
+     "success": "Success: You have modified returns!"
+    }
+   }
+  },
+  {
+   "ts": "2026-11-22T18:09:41Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Admin",
+   "method": "h23",
+   "code": "axiprobe_admin_return_model_wild",
+   "trigger": "admin/model/sale/return*",
+   "route_arg": "sale/returns.editReturn",
+   "request": {
+    "route": "sale/returns.save",
+    "http_method": "POST",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "user_token"
+    ],
+    "post": {
+     "return_reason_id": "1",
+     "opened": "0",
+     "return_action_id": "4",
+     "comment": "",
+     "return_status_id": "2",
+     "return_id": "3",
+     "order_id": "2",
+     "date_ordered": "2026-11-22",
+     "customer_id": "0",
+     "firstname": "Ada",
+     "lastname": "Tester",
+     "email": "ada.tester@example.com",
+     "telephone": "+44 20 7946 0000",
+     "product_id": "40",
+     "product": "iPhone",
+     "model": "product 11",
+     "quantity": "1"
+    }
+   },
+   "args": [
+    "3",
+    {
+     "return_reason_id": "1",
+     "opened": "0",
+     "return_action_id": "4",
+     "comment": "",
+     "return_status_id": "2",
+     "return_id": "3",
+     "order_id": "2",
+     "date_ordered": "2026-11-22",
+     "customer_id": "0",
+     "firstname": "Ada",
+     "lastname": "Tester",
+     "email": "ada.tester@example.com",
+     "telephone": "+44 20 7946 0000",
+     "product_id": "40",
+     "product": "iPhone",
+     "model": "product 11",
+     "quantity": "1"
+    }
+   ],
+   "output": null,
+   "session": {
+    "keys": [
+     "user_id",
+     "user_token"
+    ],
+    "order_id": null,
+    "payment_method": null,
+    "customer_id": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:09:41Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Admin",
+   "method": "h23",
+   "code": "axiprobe_admin_return_model_wild",
+   "trigger": "admin/model/sale/return*",
+   "route_arg": "sale/returns.editReturn",
+   "request": {
+    "route": "sale/returns.save",
+    "http_method": "POST",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "user_token"
+    ],
+    "post": {
+     "return_reason_id": "1",
+     "opened": "0",
+     "return_action_id": "4",
+     "comment": "",
+     "return_status_id": "2",
+     "return_id": "3",
+     "order_id": "2",
+     "date_ordered": "2026-11-22",
+     "customer_id": "0",
+     "firstname": "Ada",
+     "lastname": "Tester",
+     "email": "ada.tester@example.com",
+     "telephone": "+44 20 7946 0000",
+     "product_id": "40",
+     "product": "iPhone",
+     "model": "product 11",
+     "quantity": "1"
+    }
+   },
+   "args": [
+    "3",
+    {
+     "return_reason_id": "1",
+     "opened": "0",
+     "return_action_id": "4",
+     "comment": "",
+     "return_status_id": "2",
+     "return_id": "3",
+     "order_id": "2",
+     "date_ordered": "2026-11-22",
+     "customer_id": "0",
+     "firstname": "Ada",
+     "lastname": "Tester",
+     "email": "ada.tester@example.com",
+     "telephone": "+44 20 7946 0000",
+     "product_id": "40",
+     "product": "iPhone",
+     "model": "product 11",
+     "quantity": "1"
+    }
+   ],
+   "output": null,
+   "session": {
+    "keys": [
+     "user_id",
+     "user_token"
+    ],
+    "order_id": null,
+    "payment_method": null,
+    "customer_id": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:09:41Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Admin",
+   "method": "h26",
+   "code": "axiprobe_admin_return_edit_dot",
+   "trigger": "admin/model/sale/returns.editReturn/after",
+   "route_arg": "sale/returns.editReturn",
+   "request": {
+    "route": "sale/returns.save",
+    "http_method": "POST",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "user_token"
+    ],
+    "post": {
+     "return_reason_id": "1",
+     "opened": "0",
+     "return_action_id": "4",
+     "comment": "",
+     "return_status_id": "2",
+     "return_id": "3",
+     "order_id": "2",
+     "date_ordered": "2026-11-22",
+     "customer_id": "0",
+     "firstname": "Ada",
+     "lastname": "Tester",
+     "email": "ada.tester@example.com",
+     "telephone": "+44 20 7946 0000",
+     "product_id": "40",
+     "product": "iPhone",
+     "model": "product 11",
+     "quantity": "1"
+    }
+   },
+   "args": [
+    "3",
+    {
+     "return_reason_id": "1",
+     "opened": "0",
+     "return_action_id": "4",
+     "comment": "",
+     "return_status_id": "2",
+     "return_id": "3",
+     "order_id": "2",
+     "date_ordered": "2026-11-22",
+     "customer_id": "0",
+     "firstname": "Ada",
+     "lastname": "Tester",
+     "email": "ada.tester@example.com",
+     "telephone": "+44 20 7946 0000",
+     "product_id": "40",
+     "product": "iPhone",
+     "model": "product 11",
+     "quantity": "1"
+    }
+   ],
+   "output": null,
+   "session": {
+    "keys": [
+     "user_id",
+     "user_token"
+    ],
+    "order_id": null,
+    "payment_method": null,
+    "customer_id": null
+   },
+   "response_output": {
+    "length": 0,
+    "json": null
+   }
+  },
+  {
+   "ts": "2026-11-22T18:09:41Z",
+   "oc": "4.1.0.4",
+   "php": "8.3.37",
+   "app": "Admin",
+   "method": "h24",
+   "code": "axiprobe_admin_sale_ctrl_wild",
+   "trigger": "admin/controller/sale/*/after",
+   "route_arg": "sale/returns.save",
+   "request": {
+    "route": "sale/returns.save",
+    "http_method": "POST",
+    "remote_addr": "172.18.0.1",
+    "x_forwarded_for": null,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "get_keys": [
+     "route",
+     "user_token"
+    ],
+    "post": {
+     "return_reason_id": "1",
+     "opened": "0",
+     "return_action_id": "4",
+     "comment": "",
+     "return_status_id": "2",
+     "return_id": "3",
+     "order_id": "2",
+     "date_ordered": "2026-11-22",
+     "customer_id": "0",
+     "firstname": "Ada",
+     "lastname": "Tester",
+     "email": "ada.tester@example.com",
+     "telephone": "+44 20 7946 0000",
+     "product_id": "40",
+     "product": "iPhone",
+     "model": "product 11",
+     "quantity": "1"
+    }
+   },
+   "args": [],
+   "output": null,
+   "session": {
+    "keys": [
+     "user_id",
+     "user_token"
+    ],
+    "order_id": null,
+    "payment_method": null,
+    "customer_id": null
+   },
+   "response_output": {
+    "length": 49,
+    "json": {
+     "success": "Success: You have modified returns!"
+    }
+   }
+  }
+ ]
+}

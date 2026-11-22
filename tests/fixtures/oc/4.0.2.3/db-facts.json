@@ -1,0 +1,1094 @@
+{
+ "tag": "4.0.2.3",
+ "step": "db-facts",
+ "order_status": [
+  {
+   "order_status_id": "1",
+   "name": "Pending"
+  },
+  {
+   "order_status_id": "2",
+   "name": "Processing"
+  },
+  {
+   "order_status_id": "3",
+   "name": "Shipped"
+  },
+  {
+   "order_status_id": "5",
+   "name": "Complete"
+  },
+  {
+   "order_status_id": "7",
+   "name": "Canceled"
+  },
+  {
+   "order_status_id": "8",
+   "name": "Denied"
+  },
+  {
+   "order_status_id": "9",
+   "name": "Canceled Reversal"
+  },
+  {
+   "order_status_id": "10",
+   "name": "Failed"
+  },
+  {
+   "order_status_id": "11",
+   "name": "Refunded"
+  },
+  {
+   "order_status_id": "12",
+   "name": "Reversed"
+  },
+  {
+   "order_status_id": "13",
+   "name": "Chargeback"
+  },
+  {
+   "order_status_id": "14",
+   "name": "Expired"
+  },
+  {
+   "order_status_id": "15",
+   "name": "Processed"
+  },
+  {
+   "order_status_id": "16",
+   "name": "Voided"
+  }
+ ],
+ "settings": [
+  {
+   "store_id": "0",
+   "code": "config",
+   "key": "config_api_id",
+   "value": "1",
+   "serialized": "0"
+  },
+  {
+   "store_id": "0",
+   "code": "config",
+   "key": "config_checkout_guest",
+   "value": "1",
+   "serialized": "0"
+  },
+  {
+   "store_id": "0",
+   "code": "config",
+   "key": "config_complete_status",
+   "value": "[\"5\",\"3\"]",
+   "serialized": "1"
+  },
+  {
+   "store_id": "0",
+   "code": "config",
+   "key": "config_cookie_id",
+   "value": "0",
+   "serialized": "0"
+  },
+  {
+   "store_id": "0",
+   "code": "config",
+   "key": "config_currency",
+   "value": "USD",
+   "serialized": "0"
+  },
+  {
+   "store_id": "0",
+   "code": "config",
+   "key": "config_customer_group_display",
+   "value": "[\"1\"]",
+   "serialized": "1"
+  },
+  {
+   "store_id": "0",
+   "code": "config",
+   "key": "config_customer_group_id",
+   "value": "1",
+   "serialized": "0"
+  },
+  {
+   "store_id": "0",
+   "code": "config",
+   "key": "config_encryption",
+   "value": "<redacted 1024 chars>",
+   "serialized": "0"
+  },
+  {
+   "store_id": "0",
+   "code": "config",
+   "key": "config_fraud_status_id",
+   "value": "8",
+   "serialized": "0"
+  },
+  {
+   "store_id": "0",
+   "code": "config",
+   "key": "config_gdpr_id",
+   "value": "0",
+   "serialized": "0"
+  },
+  {
+   "store_id": "0",
+   "code": "config",
+   "key": "config_language",
+   "value": "en-gb",
+   "serialized": "0"
+  },
+  {
+   "store_id": "0",
+   "code": "config",
+   "key": "config_order_status_id",
+   "value": "1",
+   "serialized": "0"
+  },
+  {
+   "store_id": "0",
+   "code": "config",
+   "key": "config_processing_status",
+   "value": "[\"5\",\"1\",\"2\",\"12\",\"3\"]",
+   "serialized": "1"
+  },
+  {
+   "store_id": "0",
+   "code": "config",
+   "key": "config_return_status_id",
+   "value": "2",
+   "serialized": "0"
+  },
+  {
+   "store_id": "0",
+   "code": "config",
+   "key": "config_seo_url",
+   "value": "0",
+   "serialized": "0"
+  },
+  {
+   "store_id": "0",
+   "code": "config",
+   "key": "config_session_expire",
+   "value": "86400",
+   "serialized": "0"
+  },
+  {
+   "store_id": "0",
+   "code": "config",
+   "key": "config_session_samesite",
+   "value": "Strict",
+   "serialized": "0"
+  },
+  {
+   "store_id": "0",
+   "code": "config",
+   "key": "config_timezone",
+   "value": "UTC",
+   "serialized": "0"
+  },
+  {
+   "store_id": "0",
+   "code": "payment_bank_transfer",
+   "key": "payment_bank_transfer_order_status_id",
+   "value": "1",
+   "serialized": "0"
+  },
+  {
+   "store_id": "0",
+   "code": "payment_cod",
+   "key": "payment_cod_order_status_id",
+   "value": "1",
+   "serialized": "0"
+  }
+ ],
+ "return_action": [
+  {
+   "return_action_id": "1",
+   "name": "Refunded"
+  },
+  {
+   "return_action_id": "2",
+   "name": "Credit Issued"
+  },
+  {
+   "return_action_id": "3",
+   "name": "Replacement Sent"
+  }
+ ],
+ "return_status": [
+  {
+   "return_status_id": "1",
+   "name": "Pending"
+  },
+  {
+   "return_status_id": "2",
+   "name": "Awaiting Products"
+  },
+  {
+   "return_status_id": "3",
+   "name": "Complete"
+  }
+ ],
+ "customer_group": [
+  {
+   "customer_group_id": "1",
+   "name": "Default"
+  }
+ ],
+ "currency": [
+  {
+   "currency_id": "1",
+   "code": "GBP",
+   "value": "0.61250001",
+   "status": "1"
+  },
+  {
+   "currency_id": "2",
+   "code": "USD",
+   "value": "1.00000000",
+   "status": "1"
+  },
+  {
+   "currency_id": "3",
+   "code": "EUR",
+   "value": "0.78460002",
+   "status": "1"
+  },
+  {
+   "currency_id": "4",
+   "code": "HKD",
+   "value": "7.82224000",
+   "status": "0"
+  },
+  {
+   "currency_id": "5",
+   "code": "INR",
+   "value": "64.40000000",
+   "status": "0"
+  },
+  {
+   "currency_id": "6",
+   "code": "RUB",
+   "value": "56.40360000",
+   "status": "0"
+  },
+  {
+   "currency_id": "7",
+   "code": "CNY",
+   "value": "6.34510000",
+   "status": "0"
+  },
+  {
+   "currency_id": "8",
+   "code": "AUD",
+   "value": "1.26544000",
+   "status": "0"
+  }
+ ],
+ "extensions": [
+  {
+   "extension_id": "1",
+   "extension": "opencart",
+   "type": "payment",
+   "code": "cod"
+  },
+  {
+   "extension_id": "9",
+   "extension": "opencart",
+   "type": "shipping",
+   "code": "flat"
+  },
+  {
+   "extension_id": "17",
+   "extension": "opencart",
+   "type": "payment",
+   "code": "free_checkout"
+  },
+  {
+   "extension_id": "46",
+   "extension": "opencart",
+   "type": "payment",
+   "code": "bank_transfer"
+  }
+ ],
+ "core_events": [
+  {
+   "code": "activity_customer_add",
+   "trigger": "catalog/model/account/customer/addCustomer/after",
+   "action": "event/activity.addCustomer",
+   "status": "1"
+  },
+  {
+   "code": "activity_customer_edit",
+   "trigger": "catalog/model/account/customer/editCustomer/after",
+   "action": "event/activity.editCustomer",
+   "status": "1"
+  },
+  {
+   "code": "activity_customer_password",
+   "trigger": "catalog/model/account/customer/editPassword/after",
+   "action": "event/activity.editPassword",
+   "status": "1"
+  },
+  {
+   "code": "activity_customer_forgotten",
+   "trigger": "catalog/model/account/customer/editCode/after",
+   "action": "event/activity.forgotten",
+   "status": "1"
+  },
+  {
+   "code": "activity_customer_login",
+   "trigger": "catalog/model/account/customer/deleteLoginAttempts/after",
+   "action": "event/activity.login",
+   "status": "1"
+  },
+  {
+   "code": "activity_customer_transaction",
+   "trigger": "catalog/model/account/customer/addTransaction/after",
+   "action": "event/activity.addTransaction",
+   "status": "1"
+  },
+  {
+   "code": "activity_address_add",
+   "trigger": "catalog/model/account/address/addAddress/after",
+   "action": "event/activity.addAddress",
+   "status": "1"
+  },
+  {
+   "code": "activity_address_edit",
+   "trigger": "catalog/model/account/address/editAddress/after",
+   "action": "event/activity.editAddress",
+   "status": "1"
+  },
+  {
+   "code": "activity_address_delete",
+   "trigger": "catalog/model/account/address/deleteAddress/after",
+   "action": "event/activity.deleteAddress",
+   "status": "1"
+  },
+  {
+   "code": "activity_affiliate_add",
+   "trigger": "catalog/model/account/affiliate/addAffiliate/after",
+   "action": "event/activity.addAffiliate",
+   "status": "1"
+  },
+  {
+   "code": "activity_affiliate_edit",
+   "trigger": "catalog/model/account/affiliate/editAffiliate/after",
+   "action": "event/activity.editAffiliate",
+   "status": "1"
+  },
+  {
+   "code": "activity_order_add",
+   "trigger": "catalog/model/checkout/order/addHistory/before",
+   "action": "event/activity.addHistory",
+   "status": "1"
+  },
+  {
+   "code": "activity_return_add",
+   "trigger": "catalog/model/account/returns/addReturn/after",
+   "action": "event/activity.addReturn",
+   "status": "1"
+  },
+  {
+   "code": "mail_customer_transaction",
+   "trigger": "catalog/model/account/customer/addTransaction/after",
+   "action": "mail/transaction",
+   "status": "1"
+  },
+  {
+   "code": "mail_customer_forgotten",
+   "trigger": "catalog/model/account/customer/editCode/after",
+   "action": "mail/forgotten",
+   "status": "1"
+  },
+  {
+   "code": "mail_customer_add",
+   "trigger": "catalog/model/account/customer/addCustomer/after",
+   "action": "mail/register",
+   "status": "1"
+  },
+  {
+   "code": "mail_customer_alert",
+   "trigger": "catalog/model/account/customer/addCustomer/after",
+   "action": "mail/register.alert",
+   "status": "1"
+  },
+  {
+   "code": "mail_affiliate_add",
+   "trigger": "catalog/model/account/affiliate/addAffiliate/after",
+   "action": "mail/affiliate",
+   "status": "1"
+  },
+  {
+   "code": "mail_affiliate_alert",
+   "trigger": "catalog/model/account/affiliate/addAffiliate/after",
+   "action": "mail/affiliate.alert",
+   "status": "1"
+  },
+  {
+   "code": "mail_order_alert",
+   "trigger": "catalog/model/checkout/order/addHistory/before",
+   "action": "mail/order.alert",
+   "status": "1"
+  },
+  {
+   "code": "mail_order_add",
+   "trigger": "catalog/model/checkout/order/addHistory/before",
+   "action": "mail/order",
+   "status": "1"
+  },
+  {
+   "code": "mail_gdpr",
+   "trigger": "catalog/model/account/gdpr/addGdpr/after",
+   "action": "mail/gdpr",
+   "status": "1"
+  },
+  {
+   "code": "mail_gdpr_delete",
+   "trigger": "catalog/model/account/gdpr/editStatus/after",
+   "action": "mail/gdpr.remove",
+   "status": "1"
+  },
+  {
+   "code": "mail_voucher",
+   "trigger": "catalog/model/checkout/order/addHistory/after",
+   "action": "mail/voucher",
+   "status": "1"
+  },
+  {
+   "code": "mail_review",
+   "trigger": "catalog/model/catalog/review/addReview/after",
+   "action": "mail/review",
+   "status": "1"
+  },
+  {
+   "code": "mail_subscription",
+   "trigger": "catalog/model/checkout/subscription/addSubscription/after",
+   "action": "mail/subscription",
+   "status": "1"
+  },
+  {
+   "code": "statistics_review_add",
+   "trigger": "catalog/model/catalog/review/addReview/after",
+   "action": "event/statistics.addReview",
+   "status": "1"
+  },
+  {
+   "code": "statistics_return_add",
+   "trigger": "catalog/model/account/returns/addReturn/after",
+   "action": "event/statistics.addReturn",
+   "status": "1"
+  },
+  {
+   "code": "statistics_return_delete",
+   "trigger": "admin/model/sale/returns/deleteReturn/after",
+   "action": "event/statistics.deleteReturn",
+   "status": "1"
+  },
+  {
+   "code": "statistics_order_history",
+   "trigger": "catalog/model/checkout/order/addHistory/before",
+   "action": "event/statistics.addHistory",
+   "status": "1"
+  },
+  {
+   "code": "admin_currency_add",
+   "trigger": "admin/model/localisation/currency/addCurrency/after",
+   "action": "event/currency",
+   "status": "1"
+  },
+  {
+   "code": "admin_currency_edit",
+   "trigger": "admin/model/localisation/currency/editCurrency/after",
+   "action": "event/currency",
+   "status": "1"
+  },
+  {
+   "code": "admin_currency_setting",
+   "trigger": "admin/model/setting/setting/editSetting/after",
+   "action": "event/currency",
+   "status": "1"
+  },
+  {
+   "code": "admin_mail_gdpr",
+   "trigger": "admin/model/customer/gdpr/editStatus/after",
+   "action": "mail/gdpr",
+   "status": "1"
+  },
+  {
+   "code": "admin_mail_affiliate_approve",
+   "trigger": "admin/model/customer/customer_approval/approveAffiliate/after",
+   "action": "mail/affiliate.approve",
+   "status": "1"
+  },
+  {
+   "code": "admin_mail_affiliate_deny",
+   "trigger": "admin/model/customer/customer_approval/denyAffiliate/after",
+   "action": "mail/affiliate.deny",
+   "status": "1"
+  },
+  {
+   "code": "admin_mail_customer_approve",
+   "trigger": "admin/model/customer/customer_approval/approveCustomer/after",
+   "action": "mail/customer.approve",
+   "status": "1"
+  },
+  {
+   "code": "admin_mail_customer_deny",
+   "trigger": "admin/model/customer/customer_approval/denyCustomer/after",
+   "action": "mail/customer.deny",
+   "status": "1"
+  },
+  {
+   "code": "admin_mail_customer_transaction",
+   "trigger": "admin/model/customer/customer/addTransaction/after",
+   "action": "mail/transaction",
+   "status": "1"
+  },
+  {
+   "code": "admin_mail_reward",
+   "trigger": "admin/model/customer/customer/addReward/after",
+   "action": "mail/reward",
+   "status": "1"
+  },
+  {
+   "code": "admin_mail_return",
+   "trigger": "admin/model/sale/returns/addHistory/after",
+   "action": "mail/returns",
+   "status": "1"
+  },
+  {
+   "code": "admin_mail_user_forgotten",
+   "trigger": "admin/model/user/user/editCode/after",
+   "action": "mail/forgotten",
+   "status": "1"
+  },
+  {
+   "code": "admin_mail_user_authorize",
+   "trigger": "admin/controller/common/authorize.send/after",
+   "action": "mail/authorize",
+   "status": "1"
+  },
+  {
+   "code": "admin_mail_user_authorize_reset",
+   "trigger": "admin/model/user/user/editCode/after",
+   "action": "mail/authorize.reset",
+   "status": "1"
+  }
+ ],
+ "api_ip": [
+  {
+   "api_id": "1",
+   "username": "Default",
+   "status": "1",
+   "ip": "172.18.0.1"
+  }
+ ],
+ "order_columns": [
+  {
+   "Field": "order_id",
+   "Type": "int",
+   "Null": "NO",
+   "Key": "PRI",
+   "Default": null,
+   "Extra": "auto_increment"
+  },
+  {
+   "Field": "subscription_id",
+   "Type": "int",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "invoice_no",
+   "Type": "int",
+   "Null": "NO",
+   "Key": "",
+   "Default": "0",
+   "Extra": ""
+  },
+  {
+   "Field": "invoice_prefix",
+   "Type": "varchar(26)",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "transaction_id",
+   "Type": "varchar(100)",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "store_id",
+   "Type": "int",
+   "Null": "NO",
+   "Key": "",
+   "Default": "0",
+   "Extra": ""
+  },
+  {
+   "Field": "store_name",
+   "Type": "varchar(64)",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "store_url",
+   "Type": "varchar(255)",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "customer_id",
+   "Type": "int",
+   "Null": "NO",
+   "Key": "",
+   "Default": "0",
+   "Extra": ""
+  },
+  {
+   "Field": "customer_group_id",
+   "Type": "int",
+   "Null": "NO",
+   "Key": "",
+   "Default": "0",
+   "Extra": ""
+  },
+  {
+   "Field": "firstname",
+   "Type": "varchar(32)",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "lastname",
+   "Type": "varchar(32)",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "email",
+   "Type": "varchar(96)",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "telephone",
+   "Type": "varchar(32)",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "custom_field",
+   "Type": "text",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "payment_address_id",
+   "Type": "int",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "payment_firstname",
+   "Type": "varchar(32)",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "payment_lastname",
+   "Type": "varchar(32)",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "payment_company",
+   "Type": "varchar(60)",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "payment_address_1",
+   "Type": "varchar(128)",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "payment_address_2",
+   "Type": "varchar(128)",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "payment_city",
+   "Type": "varchar(128)",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "payment_postcode",
+   "Type": "varchar(10)",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "payment_country",
+   "Type": "varchar(128)",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "payment_country_id",
+   "Type": "int",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "payment_zone",
+   "Type": "varchar(128)",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "payment_zone_id",
+   "Type": "int",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "payment_address_format",
+   "Type": "text",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "payment_custom_field",
+   "Type": "text",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "payment_method",
+   "Type": "text",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "shipping_address_id",
+   "Type": "int",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "shipping_firstname",
+   "Type": "varchar(32)",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "shipping_lastname",
+   "Type": "varchar(32)",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "shipping_company",
+   "Type": "varchar(60)",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "shipping_address_1",
+   "Type": "varchar(128)",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "shipping_address_2",
+   "Type": "varchar(128)",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "shipping_city",
+   "Type": "varchar(128)",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "shipping_postcode",
+   "Type": "varchar(10)",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "shipping_country",
+   "Type": "varchar(128)",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "shipping_country_id",
+   "Type": "int",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "shipping_zone",
+   "Type": "varchar(128)",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "shipping_zone_id",
+   "Type": "int",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "shipping_address_format",
+   "Type": "text",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "shipping_custom_field",
+   "Type": "text",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "shipping_method",
+   "Type": "text",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "comment",
+   "Type": "text",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "total",
+   "Type": "decimal(15,4)",
+   "Null": "NO",
+   "Key": "",
+   "Default": "0.0000",
+   "Extra": ""
+  },
+  {
+   "Field": "order_status_id",
+   "Type": "int",
+   "Null": "NO",
+   "Key": "",
+   "Default": "0",
+   "Extra": ""
+  },
+  {
+   "Field": "affiliate_id",
+   "Type": "int",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "commission",
+   "Type": "decimal(15,4)",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "marketing_id",
+   "Type": "int",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "tracking",
+   "Type": "varchar(64)",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "language_id",
+   "Type": "int",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "language_code",
+   "Type": "varchar(5)",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "currency_id",
+   "Type": "int",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "currency_code",
+   "Type": "varchar(3)",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "currency_value",
+   "Type": "decimal(15,8)",
+   "Null": "NO",
+   "Key": "",
+   "Default": "1.00000000",
+   "Extra": ""
+  },
+  {
+   "Field": "ip",
+   "Type": "varchar(40)",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "forwarded_ip",
+   "Type": "varchar(40)",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "user_agent",
+   "Type": "varchar(255)",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "accept_language",
+   "Type": "varchar(255)",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "date_added",
+   "Type": "datetime",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  },
+  {
+   "Field": "date_modified",
+   "Type": "datetime",
+   "Null": "NO",
+   "Key": "",
+   "Default": null,
+   "Extra": ""
+  }
+ ]
+}
