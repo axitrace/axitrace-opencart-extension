@@ -152,6 +152,49 @@ final class RetryTest extends TestCase
         self::assertNull($p->rows->find(99), 'abandoned checkout pruned');
     }
 
+    public function testRetentionKeepsTheRowOfALiveUnpaidOrder(): void
+    {
+        $p = (new Pipeline())->enable();
+        $p->snapshots->onOrderAdded(7, 0, new FakeRequest(['vt_vid' => 'vid_12345678']));
+        $p->snapshots->onOrderAdded(8, 0, new FakeRequest());
+        $p->snapshots->onOrderAdded(9, 0, new FakeRequest());
+        $p->db->pdo->exec('INSERT INTO oc_order (order_id, order_status_id) VALUES (7, 1), (8, 0)');
+        $p->ledger->markVoid(9, $p->clock->now());
+
+        $p->clock->advance(31 * 86400);
+        $p->runner->run(RetryRunner::LAZY_BATCH, RetryRunner::LAZY_BUDGET_SECONDS);
+
+        self::assertNotNull($p->rows->find(7), 'a bank transfer still waiting for its payment keeps its attribution');
+        self::assertNull($p->rows->find(8), 'abandoned checkout (status 0)');
+        self::assertNull($p->rows->find(9), 'void');
+    }
+
+    public function testACorruptRefundRowGivesItsReservationBackAndIsRecorded(): void
+    {
+        $p = new Pipeline();
+        $p->refundLedger->reserve(1, 'opencart:1:state:11', 'state', 10.0, 'USD');
+        $p->queue->enqueue('opencart:1:state:11', FailedEventQueue::ENDPOINT_REFUND, 0, ['refundId' => 'opencart:1:state:11'], 'timeout', $p->clock->now());
+        $p->db->pdo->exec("UPDATE oc_axitrace_failed_event SET payload = '[broken'");
+        $p->clock->advance(301);
+
+        $p->runner->run(5, 1.5);
+
+        self::assertSame([], $p->refundLedger->forOrder(1));
+        self::assertSame(RetryRunner::FAILURE_GIVEN_UP, $p->failures->allWithGlobal(0)[0]['code']);
+    }
+
+    public function testGivingUpIsRecordedForTheAdminPage(): void
+    {
+        $p = $this->queuedPurchase();
+        for ($i = 0; $i < 12; ++$i) {
+            $p->http->willAnswer(new HttpResponse(503));
+            $p->clock->advance(FailedEventQueue::MAX_DELAY_SECONDS + 1);
+            $p->trigger->runLocked(RetryRunner::LAZY_BATCH, RetryRunner::LAZY_BUDGET_SECONDS);
+        }
+
+        self::assertContains(RetryRunner::FAILURE_GIVEN_UP, array_column($p->failures->allWithGlobal(0), 'code'));
+    }
+
     public function testCronRouteNeedsTheToken(): void
     {
         $p = new Pipeline();

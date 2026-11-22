@@ -78,6 +78,38 @@ final class OrderRowRepository
         )) > 0;
     }
 
+    /**
+     * Keeps the purchase of a claimed order until it is delivered ({@see PurchaseLedger::markSent()}
+     * clears it).
+     *
+     * @param array<string, mixed> $payload
+     */
+    public function setPendingPayload(int $orderId, array $payload): void
+    {
+        $this->db->update(sprintf(
+            "UPDATE `%saxitrace_order` SET `pending_payload` = '%s' WHERE `order_id` = %d",
+            $this->db->prefix(),
+            $this->db->escape((string) json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PRESERVE_ZERO_FRACTION | JSON_THROW_ON_ERROR)),
+            $orderId
+        ));
+    }
+
+    /**
+     * Claims older than the cutoff that never reached SENT (a crash or a failed queue write between
+     * the claim and the queue): the retry runner checks whether the queue still has them.
+     *
+     * @return list<array<string, string|null>>
+     */
+    public function staleClaims(\DateTimeImmutable $cutoff, int $limit): array
+    {
+        return $this->db->select(sprintf(
+            "SELECT `order_id`, `store_id`, `event_id`, `pending_payload` FROM `%saxitrace_order` WHERE `purchase_claimed_at` IS NOT NULL AND `purchase_sent_at` IS NULL AND `purchase_claimed_at` < '%s' ORDER BY `purchase_claimed_at` LIMIT %d",
+            $this->db->prefix(),
+            Time::utc($cutoff),
+            max(1, $limit)
+        ));
+    }
+
     public function setRefundState(int $orderId, string $state, \DateTimeImmutable $now): void
     {
         if (!in_array($state, [self::REFUND_PARTIAL, self::REFUND_FULL, self::REFUND_CANCELLED], true)) {
@@ -94,8 +126,10 @@ final class OrderRowRepository
 
     /**
      * Retention (A44): rows sent more than the given days ago keep only the consent decision of
-     * their snapshot; rows never claimed (abandoned checkouts, void orders) older than that are
-     * deleted. Returns [snapshots blanked, rows deleted].
+     * their snapshot; rows never claimed older than that are deleted when the order is void, gone,
+     * or an abandoned checkout (OpenCart's order status 0). A live unpaid order (a bank transfer
+     * waiting for its payment) keeps its row, so it is still sent with its attribution when paid.
+     * Returns [snapshots blanked, rows deleted].
      *
      * @return array{int, int}
      */
@@ -120,9 +154,12 @@ final class OrderRowRepository
         }
 
         $deleted = $this->db->update(sprintf(
-            "DELETE FROM `%saxitrace_order` WHERE `purchase_claimed_at` IS NULL AND `created_at` < '%s'",
+            "DELETE FROM `%saxitrace_order` WHERE `purchase_claimed_at` IS NULL AND `created_at` < '%s'"
+            . ' AND (`voided_at` IS NOT NULL OR NOT EXISTS (SELECT 1 FROM `%sorder` `o` WHERE `o`.`order_id` = `%saxitrace_order`.`order_id` AND `o`.`order_status_id` > 0))',
             $this->db->prefix(),
-            $cutoff
+            $cutoff,
+            $this->db->prefix(),
+            $this->db->prefix()
         ));
 
         return [$blanked, $deleted];

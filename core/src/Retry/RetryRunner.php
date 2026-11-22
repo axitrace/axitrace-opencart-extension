@@ -37,6 +37,11 @@ final class RetryRunner
     public const RETENTION_DAYS = 30;
 
     public const FAILURE_CODE = 'retry_row_failed';
+    public const FAILURE_GIVEN_UP = 'delivery_given_up';
+    public const FAILURE_STALE_CLAIM = 'stale_claim_recovered';
+
+    /** A claim without a delivery or a queue row after this long is recovered by {@see sweepStaleClaims()}. */
+    public const STALE_CLAIM_MINUTES = 15;
     public const FAILURE_DELIVERED_STATE = 'delivered_state_not_saved';
 
     private FailedEventQueue $queue;
@@ -104,12 +109,78 @@ final class RetryRunner
             }
         } finally {
             $now = $this->clock->now();
-            $this->queue->pruneDead($now);
-            $this->rows->applyRetention($now, self::RETENTION_DAYS);
-            $this->queue->refreshDueAt();
+            $this->housekeeping($now);
         }
 
         return new RetryReport($processed, $delivered, $failed, $dead, $parked, $exhausted);
+    }
+
+    /** Each step on its own: one that fails is recorded and never stops the next. */
+    private function housekeeping(\DateTimeImmutable $now): void
+    {
+        $steps = [
+            'stale claims' => function () use ($now): void {
+                $this->sweepStaleClaims($now);
+            },
+            'dead rows' => function () use ($now): void {
+                $this->queue->pruneDead($now);
+            },
+            'retention' => function () use ($now): void {
+                $result = $this->rows->applyRetention($now, self::RETENTION_DAYS);
+                if ($result[0] + $result[1] > 0) {
+                    $this->logger->info(sprintf('retention: %d snapshots blanked, %d abandoned or void order rows deleted.', $result[0], $result[1]));
+                }
+            },
+            'due time' => function (): void {
+                $this->queue->refreshDueAt();
+            },
+        ];
+        foreach ($steps as $name => $step) {
+            try {
+                $step();
+            } catch (\Throwable $e) {
+                $this->failures->recordGlobal(self::FAILURE_CODE, sprintf('The retry housekeeping step "%s" failed (%s: %s).', $name, get_class($e), ErrorText::message($e)));
+            }
+        }
+    }
+
+    /**
+     * Claims that never became SENT and have no queue row (a crash, or a queue write that failed
+     * after the delivery failed): queued again from the pending payload with the same eventSalt,
+     * or given back when the payload is gone, so the next status change sends the order.
+     *
+     * @return int how many were recovered
+     */
+    public function sweepStaleClaims(\DateTimeImmutable $now): int
+    {
+        $recovered = 0;
+        foreach ($this->rows->staleClaims($now->modify(sprintf('-%d minutes', self::STALE_CLAIM_MINUTES)), 50) as $row) {
+            $orderId = (int) $row['order_id'];
+            $eventId = (string) $row['event_id'];
+            if ($eventId !== '' && $this->queue->hasAny($eventId, FailedEventQueue::ENDPOINT_PIXEL)) {
+                continue;
+            }
+            $payload = json_decode((string) $row['pending_payload'], true);
+            if (is_array($payload) && $eventId !== '') {
+                $clean = [];
+                foreach ($payload as $key => $value) {
+                    $clean[(string) $key] = $value;
+                }
+                $this->queue->enqueue($eventId, FailedEventQueue::ENDPOINT_PIXEL, (int) $row['store_id'], $clean, 'recovered: the purchase was claimed but neither delivered nor queued', $now);
+                $what = 'queued again';
+            } else {
+                $this->ledger->releaseClaim($orderId);
+                $what = 'released for the next status change';
+            }
+            ++$recovered;
+            $this->failures->recordGlobal(self::FAILURE_STALE_CLAIM, sprintf(
+                'The purchase of order %d was claimed but neither delivered nor queued (an interrupted request or a failed queue write); it was %s.',
+                $orderId,
+                $what
+            ), false, (string) $orderId);
+        }
+
+        return $recovered;
     }
 
     private function retry(FailedEvent $event): string
@@ -118,6 +189,15 @@ final class RetryRunner
         $payload = $event->decodedPayload();
         if ($payload === null) {
             $this->queue->markDead($event, 'stored payload is not valid JSON', $now);
+            if ($event->isRefund()) {
+                // A refund row is queued under its refund id: give the reservation back.
+                $this->refundLedger->release($event->eventId());
+            }
+            $this->failures->recordGlobal(self::FAILURE_GIVEN_UP, sprintf(
+                'The stored %s %s is not valid JSON and cannot be sent; it was marked failed.',
+                $event->isRefund() ? 'refund' : 'purchase',
+                $event->eventId()
+            ), false, $event->eventId());
 
             return 'dead';
         }
@@ -162,7 +242,14 @@ final class RetryRunner
         $isDead = $this->queue->recordFailure($event, $result->error(), $now) > 0 && FailedEventQueue::diesAtNextFailure($event);
         if ($isDead) {
             $this->releaseRefund($event, $payload);
-            $this->logger->error(sprintf('the %s %s was given up after %d attempts (%s).', $event->isRefund() ? 'refund' : 'purchase', $event->eventId(), FailedEventQueue::MAX_ATTEMPTS, $result->error()));
+            $this->failures->recordGlobal(self::FAILURE_GIVEN_UP, sprintf(
+                'The %s %s was given up after %d attempts (%s). It stays in the delivery log for %d days.',
+                $event->isRefund() ? 'refund' : 'purchase',
+                $event->eventId(),
+                FailedEventQueue::MAX_ATTEMPTS,
+                $result->error(),
+                FailedEventQueue::DEAD_RETENTION_DAYS
+            ), false, $event->eventId());
         }
 
         return $isDead ? 'dead' : 'failed';

@@ -81,9 +81,10 @@ final class PurchaseSender
         switch ($result->outcome()) {
             case DeliveryOutcome::SENT:
                 $this->health->recordSuccess($storeId, $keyUsed, $result->costKeyHeader());
+                // The key works again for the store; the per-order failures go only with their own order.
                 $this->failures->clear(self::FAILURE_PUBLIC_KEY_REJECTED, $storeId);
-                $this->failures->clear(self::FAILURE_DELIVERY, $storeId);
-                $this->failures->clear(self::FAILURE_QUEUE_WRITE, $storeId);
+                $this->failures->clearSubject(self::FAILURE_DELIVERY, $orderId, $storeId);
+                $this->failures->clearSubject(self::FAILURE_QUEUE_WRITE, $orderId, $storeId);
                 if ($keyUsed) {
                     $this->failures->clear(self::FAILURE_SECRET_KEY_REJECTED, $storeId);
                 }
@@ -99,14 +100,18 @@ final class PurchaseSender
                 $this->failures->record(
                     self::FAILURE_PAYLOAD_REJECTED,
                     sprintf('AxiTrace refused the purchase of order %s (%s); it is not retried.', $orderId, $result->error()),
-                    $storeId
+                    $storeId,
+                    false,
+                    $orderId
                 );
                 break;
             default:
                 $this->failures->record(
                     self::FAILURE_DELIVERY,
                     sprintf('The purchase of order %s could not be delivered (%s); it is retried later.', $orderId, $result->error()),
-                    $storeId
+                    $storeId,
+                    false,
+                    $orderId
                 );
         }
     }

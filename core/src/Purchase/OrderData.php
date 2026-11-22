@@ -81,10 +81,16 @@ final class OrderData
     public function storeId(): int { return $this->storeId; }
     public function customerGroupId(): int { return $this->customerGroupId; }
     public function currencyCode(): string { return $this->currencyCode; }
-    /** Order currency units per unit of the default currency; 1.0 when unusable. */
+    /** Order currency units per unit of the default currency, as stored (see {@see hasUsableCurrencyValue()}). */
     public function currencyValue(): float
     {
-        return is_finite($this->currencyValue) && $this->currencyValue > 0.0 ? $this->currencyValue : 1.0;
+        return $this->currencyValue;
+    }
+
+    /** False for 0, a negative or a non-finite rate: no amount of the order can be reported then. */
+    public function hasUsableCurrencyValue(): bool
+    {
+        return is_finite($this->currencyValue) && $this->currencyValue > 0.0;
     }
     public function total(): float { return $this->total; }
     public function taxTotal(): float { return $this->taxTotal; }

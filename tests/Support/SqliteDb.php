@@ -14,14 +14,14 @@ use Axitrace\OpenCart\Core\Install\SchemaInstaller;
  */
 final class SqliteDb implements DbGatewayInterface
 {
-    private \PDO $pdo;
+    public \PDO $pdo;
 
     private string $prefix;
 
     /** @var list<string> */
     public array $statements = [];
 
-    /** A statement mentioning this text fails like OpenCart's driver does (the SQL in the message). */
+    /** A write mentioning this text fails like OpenCart's driver does (the SQL in the message). */
     public string $failOn = '';
 
     public function __construct(string $prefix = 'oc_')
@@ -39,6 +39,8 @@ final class SqliteDb implements DbGatewayInterface
             return [];
         });
         $db->createSchema($installer->createStatements());
+        // The OpenCart order table the retention pass looks at (live orders keep their rows).
+        $db->pdo->exec(sprintf('CREATE TABLE `%sorder` (`order_id` INTEGER PRIMARY KEY, `order_status_id` INT NOT NULL DEFAULT 0)', $prefix));
 
         return $db;
     }
@@ -122,7 +124,7 @@ final class SqliteDb implements DbGatewayInterface
 
     private function failIfAsked(string $sql): void
     {
-        if ($this->failOn !== '' && strpos($sql, $this->failOn) !== false && strpos($sql, 'INSERT') === 0) {
+        if ($this->failOn !== '' && strpos($sql, $this->failOn) !== false) {
             throw new \Exception('Error: Table is full<br />Error No: 1114<br />' . $sql, 1114);
         }
     }

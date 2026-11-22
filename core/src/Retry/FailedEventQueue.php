@@ -283,6 +283,29 @@ final class FailedEventQueue
         return $changed;
     }
 
+    /** True when a row of this event id and endpoint has the status (queued, parked or dead). */
+    public function hasStatus(string $eventId, string $endpoint, string $status): bool
+    {
+        return $this->db->select(sprintf(
+            "SELECT `id` FROM `%saxitrace_failed_event` WHERE `event_id` = '%s' AND `endpoint` = '%s' AND `status` = '%s' LIMIT 1",
+            $this->db->prefix(),
+            $this->db->escape($eventId),
+            $this->db->escape($endpoint),
+            $this->db->escape($status)
+        )) !== [];
+    }
+
+    /** True when any row (queued, parked or dead) exists for this event id and endpoint. */
+    public function hasAny(string $eventId, string $endpoint): bool
+    {
+        return $this->db->select(sprintf(
+            "SELECT `id` FROM `%saxitrace_failed_event` WHERE `event_id` = '%s' AND `endpoint` = '%s' LIMIT 1",
+            $this->db->prefix(),
+            $this->db->escape($eventId),
+            $this->db->escape($endpoint)
+        )) !== [];
+    }
+
     /** True when a delivery of this event id waits in the queue (not dead, not parked). */
     public function isQueued(string $eventId, string $endpoint): bool
     {

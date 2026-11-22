@@ -122,6 +122,20 @@ final class RefundServiceTest extends TestCase
         self::assertSame(['https://stat.axitrace.com/v1/plugin/pixel'], $p->http->urls(), 'AxiTrace never got the purchase: nothing to refund');
     }
 
+    public function testAClaimedPurchaseWithoutAQueueRowIsStillRefunded(): void
+    {
+        $p = (new Pipeline())->enable();
+        $p->http->willAnswer(HttpResponse::transportError('timeout'));
+        $p->orders->add(OcFixtures::order('3.0.3.8', 'a-cod-order'));
+        $p->db->failOn = 'INSERT INTO `oc_axitrace_failed_event`';
+        $p->purchases->onHistory(1, 1);
+        $p->db->failOn = '';
+
+        $p->purchases->onHistory(1, 11);
+
+        self::assertSame('https://stat.axitrace.com/v1/refund', $p->http->urls()[1], 'only a refused purchase (a dead row) skips the refund');
+    }
+
     public function testAPurchaseWaitingInTheQueueCanBeRefunded(): void
     {
         $p = (new Pipeline())->enable();

@@ -14,7 +14,8 @@ use Axitrace\OpenCart\Core\Adapter\SecureRandomInterface;
  * shop's DB_PREFIX ({@see DbGatewayInterface::prefix()}).
  *
  * - `axitrace_order`: one row per order seen at placement (attribution snapshot, event id) and the
- *   purchase ledger (claim, sent, void, refund state).
+ *   purchase ledger (claim, sent, void, refund state); `pending_payload` keeps a claimed purchase
+ *   until it is delivered, so a claim whose queue write failed can still be recovered.
  * - `axitrace_refund`: refunds and cancellations sent per order, UNIQUE refund id.
  * - `axitrace_failed_event`: the retry queue.
  * - `axitrace_product_cost`: the extension's own cost price (D3), product level at option value 0.
@@ -154,6 +155,7 @@ final class SchemaInstaller
                 . '`purchase_sent_at` DATETIME NULL,'
                 . '`voided_at` DATETIME NULL,'
                 . '`refund_state` VARCHAR(32) NULL,'
+                . '`pending_payload` MEDIUMTEXT NULL,'
                 . '`created_at` DATETIME NOT NULL,'
                 . '`updated_at` DATETIME NOT NULL,'
                 . 'PRIMARY KEY (`order_id`),'

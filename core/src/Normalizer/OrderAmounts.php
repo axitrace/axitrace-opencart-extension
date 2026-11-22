@@ -68,8 +68,15 @@ final class OrderAmounts
         return self::money(($line->unitPrice() + ($withTax ? $line->unitTax() : 0.0)) * $currencyValue);
     }
 
+    /**
+     * @throws \RuntimeException for a non-finite amount: a broken order must fail visibly, never report 0
+     */
     public static function money(float $amount): float
     {
-        return is_finite($amount) ? max(0.0, round($amount, 2)) : 0.0;
+        if (!is_finite($amount)) {
+            throw new \RuntimeException('An order amount is not a finite number.');
+        }
+
+        return max(0.0, round($amount, 2));
     }
 }

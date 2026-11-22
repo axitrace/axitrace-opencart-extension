@@ -46,7 +46,7 @@ final class PurchaseLedger
     public function markSent(int $orderId, \DateTimeImmutable $now): void
     {
         $this->db->update(sprintf(
-            "UPDATE `%saxitrace_order` SET `purchase_sent_at` = '%s', `updated_at` = '%s' WHERE `order_id` = %d AND `purchase_sent_at` IS NULL",
+            "UPDATE `%saxitrace_order` SET `purchase_sent_at` = '%s', `pending_payload` = NULL, `updated_at` = '%s' WHERE `order_id` = %d AND `purchase_sent_at` IS NULL",
             $this->db->prefix(),
             Time::utc($now),
             Time::utc($now),
@@ -61,7 +61,7 @@ final class PurchaseLedger
     public function releaseClaim(int $orderId): void
     {
         $this->db->update(sprintf(
-            'UPDATE `%saxitrace_order` SET `purchase_claimed_at` = NULL, `send_trigger` = NULL WHERE `order_id` = %d AND `purchase_sent_at` IS NULL',
+            'UPDATE `%saxitrace_order` SET `purchase_claimed_at` = NULL, `send_trigger` = NULL, `pending_payload` = NULL WHERE `order_id` = %d AND `purchase_sent_at` IS NULL',
             $this->db->prefix(),
             $orderId
         ));

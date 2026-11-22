@@ -33,8 +33,8 @@ use Axitrace\OpenCart\Core\Support\ErrorText;
  *    x returned quantity, capped at what is still refundable ({@see onReturn()}). A later Refunded
  *    status then refunds only the remainder.
  *
- * Sent only for an order whose purchase was delivered or still waits in the retry queue (a refused
- * or given-up purchase gets no refund either), with tracking enabled and a
+ * Sent only for an order whose purchase was claimed and not refused or given up (a dead pixel row:
+ * AxiTrace never got the purchase, so no refund either), with tracking enabled and a
  * secret key for the ORDER's store. No key is an expected setup, logged as info.
  * `axitrace_refund` guarantees one send per refund id. Never throws.
  */
@@ -157,9 +157,9 @@ final class RefundService
             // Never sent (or placed before the extension was installed): AxiTrace has nothing to reduce.
             return null;
         }
-        if (!PurchaseLedger::isSent($row) && !$this->queue->isQueued((string) $row['event_id'], FailedEventQueue::ENDPOINT_PIXEL)) {
-            // Claimed but the purchase was refused or given up: AxiTrace never got it, so no refund either.
-            $this->logger->info(sprintf('refund of order %d not reported: its purchase never reached AxiTrace.', $orderId));
+        if (!PurchaseLedger::isSent($row) && $this->queue->hasStatus((string) $row['event_id'], FailedEventQueue::ENDPOINT_PIXEL, FailedEventQueue::STATUS_DEAD)) {
+            // The purchase was refused or given up: AxiTrace never got it, so no refund either.
+            $this->logger->info(sprintf('refund of order %d not reported: its purchase was refused by AxiTrace or given up.', $orderId));
 
             return null;
         }
@@ -167,6 +167,9 @@ final class RefundService
         $order = $this->orders->order($orderId);
         if ($order === null) {
             return null;
+        }
+        if (!$order->hasUsableCurrencyValue()) {
+            throw new \RuntimeException(sprintf('order %d: its currency_value is not a positive number, so no refund amount can be computed', $orderId));
         }
 
         $storeId = $order->storeId();
@@ -273,7 +276,11 @@ final class RefundService
             $message = sprintf('reporting the %s of order %d failed (%s: %s)', $what, $orderId, get_class($e), ErrorText::message($e));
             try {
                 $row = $orderId > 0 ? $this->rows->find($orderId) : null;
-                $this->failures->record(self::FAILURE_CODE, $message, (int) ($row['store_id'] ?? 0));
+                if ($row === null) {
+                    $this->failures->recordGlobal(self::FAILURE_CODE, $message, false, (string) $orderId);
+                } else {
+                    $this->failures->record(self::FAILURE_CODE, $message, (int) $row['store_id'], false, (string) $orderId);
+                }
             } catch (\Throwable $recordError) {
                 $this->logger->error(sprintf('%s; recording the failure failed too (%s: %s)', $message, get_class($recordError), ErrorText::message($recordError)));
             }

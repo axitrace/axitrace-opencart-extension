@@ -74,21 +74,25 @@ final class RefundSender
         switch ($result->outcome()) {
             case DeliveryOutcome::SENT:
                 $this->health->recordSuccess($storeId, true, $result->costKeyHeader());
-                $this->failures->clear(PurchaseSender::FAILURE_DELIVERY, $storeId);
+                $this->failures->clearSubject(PurchaseSender::FAILURE_DELIVERY, $refundId, $storeId);
                 $this->failures->clear(PurchaseSender::FAILURE_SECRET_KEY_REJECTED, $storeId);
                 break;
             case DeliveryOutcome::RETRY:
                 $this->failures->record(
                     PurchaseSender::FAILURE_DELIVERY,
                     sprintf('The refund %s could not be delivered (%s); it is retried later.', $refundId, $result->error()),
-                    $storeId
+                    $storeId,
+                    false,
+                    $refundId
                 );
                 break;
             default:
                 $this->failures->record(
                     PurchaseSender::FAILURE_PAYLOAD_REJECTED,
                     sprintf('AxiTrace refused the refund %s (%s); it is not retried.', $refundId, $result->error()),
-                    $storeId
+                    $storeId,
+                    false,
+                    $refundId
                 );
         }
 

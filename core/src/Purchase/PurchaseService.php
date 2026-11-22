@@ -39,6 +39,8 @@ final class PurchaseService
 {
     public const FAILURE_CODE = 'order_history';
     public const FAILURE_SNAPSHOT_MISSING = 'snapshot_missing';
+    public const FAILURE_SNAPSHOT_UNREADABLE = 'snapshot_unreadable';
+    public const FAILURE_DELIVERED_STATE = 'delivered_state_not_saved';
 
     private ExtensionConfig $config;
     private OrderReaderInterface $orders;
@@ -95,7 +97,7 @@ final class PurchaseService
 
     public function onHistory(int $orderId, int $statusId): void
     {
-        $storeId = 0;
+        $storeId = null;
         try {
             if ($orderId <= 0) {
                 return;
@@ -109,7 +111,12 @@ final class PurchaseService
         } catch (\Throwable $e) {
             $message = sprintf('handling the status change of order %d to status %d failed (%s: %s)', $orderId, $statusId, get_class($e), ErrorText::message($e));
             try {
-                $this->failures->record(self::FAILURE_CODE, $message, $storeId);
+                if ($storeId === null) {
+                    // The order could not even be read: its store is unknown.
+                    $this->failures->recordGlobal(self::FAILURE_CODE, $message, false, (string) $orderId);
+                } else {
+                    $this->failures->record(self::FAILURE_CODE, $message, $storeId, false, (string) $orderId);
+                }
             } catch (\Throwable $recordError) {
                 $this->logger->error(sprintf('%s; recording the failure failed too (%s: %s)', $message, get_class($recordError), ErrorText::message($recordError)));
             }
@@ -138,7 +145,14 @@ final class PurchaseService
                 $row = $this->createRow($order);
             }
             $rawSnapshot = $row['snapshot'] ?? null;
-            $snapshot = SnapshotBuilder::decode($rawSnapshot);
+            $snapshot = SnapshotBuilder::decode($rawSnapshot, $this->logger);
+            if ($snapshot === null && trim((string) $rawSnapshot) !== '') {
+                // Stored but unreadable: an extension bug or a damaged row, never an expected state.
+                $this->failures->record(self::FAILURE_SNAPSHOT_UNREADABLE, sprintf(
+                    'order %d: its attribution snapshot is stored but unreadable, so the purchase carries no attribution or consent.',
+                    $orderId
+                ), $storeId, false, (string) $orderId);
+            }
 
             if ($this->exclusion->excludes($order->customerGroupId(), $storeId)) {
                 $this->ledger->markVoid($orderId, $this->clock->now());
@@ -150,7 +164,15 @@ final class PurchaseService
             $consent = $snapshot['consent'] ?? null;
             if (!$this->consentGate->allowsServerTracking($this->config->consentMode($storeId), is_string($consent) ? $consent : null)) {
                 $this->ledger->markVoid($orderId, $this->clock->now());
-                $this->logger->info(sprintf('order %d not sent: no consent recorded for server-side tracking.', $orderId));
+                if ($snapshot === null || !isset($snapshot['consent'])) {
+                    // Not the buyer's choice: nothing recorded the consent of this checkout.
+                    $this->failures->record(self::FAILURE_SNAPSHOT_MISSING, sprintf(
+                        'order %d not sent: no consent decision was recorded at checkout (the order was created outside the storefront checkout, or the consent cookie was not set), and the consent mode "browser and server-side" requires one.',
+                        $orderId
+                    ), $storeId, false, (string) $orderId);
+                } else {
+                    $this->logger->info(sprintf('order %d not sent: the shopper did not consent to server-side tracking.', $orderId));
+                }
 
                 return;
             }
@@ -217,9 +239,11 @@ final class PurchaseService
                 $statusId,
                 $this->costs->forProducts($productIds)
             );
+            // Kept until delivered: a claim whose queue write fails is recovered from it.
+            $this->rows->setPendingPayload($orderId, $payload);
         } catch (\Throwable $e) {
             // Nothing left the shop: give the claim back so the next status change tries again.
-            $this->ledger->releaseClaim($orderId);
+            $this->releaseClaim($orderId, $storeId, $e);
 
             throw $e;
         }
@@ -232,7 +256,17 @@ final class PurchaseService
         }
 
         if ($result->isSent()) {
-            $this->ledger->markSent($orderId, $this->clock->now());
+            try {
+                $this->ledger->markSent($orderId, $this->clock->now());
+            } catch (\Throwable $e) {
+                // AxiTrace has it: say so plainly, so nobody re-sends it by hand.
+                $this->failures->record(self::FAILURE_DELIVERED_STATE, sprintf(
+                    'The purchase of order %d WAS delivered to AxiTrace, but marking it sent in the shop failed (%s: %s). Do not send it again manually.',
+                    $orderId,
+                    get_class($e),
+                    ErrorText::message($e)
+                ), $storeId, false, (string) $orderId);
+            }
 
             return;
         }
@@ -245,16 +279,32 @@ final class PurchaseService
                 $this->queue->enqueue($eventId, FailedEventQueue::ENDPOINT_PIXEL, $storeId, $payload, $result->error(), $this->clock->now());
             }
         } catch (\Throwable $e) {
-            // Neither delivered nor queued: give the claim back so the next status change sends it
-            // again (the same eventSalt deduplicates if the first request did arrive).
-            $this->ledger->releaseClaim($orderId);
+            // Neither delivered nor queued. The claim and its pending payload stay: the retry
+            // runner's stale-claim sweep queues it again with the same eventSalt.
             $this->failures->record(PurchaseSender::FAILURE_QUEUE_WRITE, sprintf(
-                'The purchase of order %d was not delivered (%s) and could not be queued for a retry (%s: %s); it is sent again at the next status change.',
+                'The purchase of order %d was not delivered (%s) and could not be queued for a retry (%s: %s); it is queued again by the next retry run.',
                 $orderId,
                 $result->error(),
                 get_class($e),
                 ErrorText::message($e)
-            ), $storeId);
+            ), $storeId, false, (string) $orderId);
+        }
+    }
+
+    /** Gives a claim back; a failure here is recorded without hiding the error that caused it. */
+    private function releaseClaim(int $orderId, int $storeId, \Throwable $cause): void
+    {
+        try {
+            $this->ledger->releaseClaim($orderId);
+        } catch (\Throwable $e) {
+            $this->failures->record(self::FAILURE_CODE, sprintf(
+                'order %d: building its purchase failed (%s: %s) and giving its claim back failed too (%s: %s); the retry run recovers the claim.',
+                $orderId,
+                get_class($cause),
+                ErrorText::message($cause),
+                get_class($e),
+                ErrorText::message($e)
+            ), $storeId, false, (string) $orderId);
         }
     }
 

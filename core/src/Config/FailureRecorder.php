@@ -21,12 +21,20 @@ use Axitrace\OpenCart\Core\Install\StateStore;
  * A failure repeating on every request does not write on every request: a recorded entry is
  * updated at most once every {@see UPDATE_INTERVAL_SECONDS}, so `count` is a lower bound. Every
  * occurrence is still logged.
+ *
+ * A failure about one order (delivery failed, could not be queued) names it as the entry's
+ * subject: the entry keeps the latest message and the last {@see MAX_SUBJECTS} orders affected,
+ * and a new order is always written. {@see clearSubject()} removes one order after its own
+ * success; the entry goes away only when no affected order is left, so a success of another
+ * order never hides a failure.
  */
 final class FailureRecorder
 {
     public const UPDATE_INTERVAL_SECONDS = 600;
 
     private const MAX_MESSAGE_LENGTH = 512;
+
+    public const MAX_SUBJECTS = 20;
 
     private StateStore $state;
 
@@ -44,16 +52,31 @@ final class FailureRecorder
     /**
      * @param bool $critical true for a failure that switches a feature off (logged as critical)
      */
-    public function record(string $code, string $message, int $storeId, bool $critical = false): void
+    public function record(string $code, string $message, int $storeId, bool $critical = false, ?string $subject = null): void
     {
         $this->log($message, $critical);
-        $this->upsert(StateStore::LAST_FAILURE, $storeId, $code, $message);
+        $this->upsert(StateStore::LAST_FAILURE, $storeId, $code, $message, $subject);
     }
 
-    public function recordGlobal(string $code, string $message, bool $critical = false): void
+    /** A failure of the shared retry queue, or one whose store is not known. */
+    public function recordGlobal(string $code, string $message, bool $critical = false, ?string $subject = null): void
     {
         $this->log($message, $critical);
-        $this->upsert(StateStore::QUEUE_FAILURE, StateStore::GLOBAL_STORE, $code, $message);
+        $this->upsert(StateStore::QUEUE_FAILURE, StateStore::GLOBAL_STORE, $code, $message, $subject);
+    }
+
+    /** One affected order succeeded: it leaves the entry; the entry goes when none is left. */
+    public function clearSubject(string $code, string $subject, int $storeId): void
+    {
+        $entries = $this->entries(StateStore::LAST_FAILURE, $storeId);
+        if (!isset($entries[$code]) || !in_array($subject, $entries[$code]['subjects'], true)) {
+            return;
+        }
+        $entries[$code]['subjects'] = array_values(array_diff($entries[$code]['subjects'], [$subject]));
+        if ($entries[$code]['subjects'] === []) {
+            unset($entries[$code]);
+        }
+        $this->write(StateStore::LAST_FAILURE, $storeId, $entries);
     }
 
     public function clear(string $code, int $storeId): void
@@ -69,7 +92,7 @@ final class FailureRecorder
     /**
      * The failures of the store, newest first.
      *
-     * @return list<array{code: string, message: string, first_at: string, last_at: string, count: int}>
+     * @return list<array{code: string, message: string, first_at: string, last_at: string, count: int, subjects: list<string>}>
      */
     public function all(int $storeId): array
     {
@@ -79,7 +102,7 @@ final class FailureRecorder
     /**
      * The store's failures and the queue's, newest first: what the health panel shows.
      *
-     * @return list<array{code: string, message: string, first_at: string, last_at: string, count: int}>
+     * @return list<array{code: string, message: string, first_at: string, last_at: string, count: int, subjects: list<string>}>
      */
     public function allWithGlobal(int $storeId): array
     {
@@ -99,22 +122,27 @@ final class FailureRecorder
         $this->logger->error($message);
     }
 
-    private function upsert(string $name, int $storeId, string $code, string $message): void
+    private function upsert(string $name, int $storeId, string $code, string $message, ?string $subject): void
     {
         $now = $this->clock->now();
         $at = $now->format(DATE_ATOM);
         $entries = $this->entries($name, $storeId);
-        $message = function_exists('mb_substr') ? mb_substr($message, 0, self::MAX_MESSAGE_LENGTH) : substr($message, 0, self::MAX_MESSAGE_LENGTH);
+        $message = function_exists('mb_substr') ? mb_substr($message, 0, self::MAX_MESSAGE_LENGTH) : (string) substr($message, 0, self::MAX_MESSAGE_LENGTH);
 
         if (isset($entries[$code])) {
-            if ($now->getTimestamp() - self::time($entries[$code]['last_at']) < self::UPDATE_INTERVAL_SECONDS) {
+            $newSubject = $subject !== null && !in_array($subject, $entries[$code]['subjects'], true);
+            if (!$newSubject && $now->getTimestamp() - self::time($entries[$code]['last_at']) < self::UPDATE_INTERVAL_SECONDS) {
                 return;
             }
             $entries[$code]['last_at'] = $at;
             $entries[$code]['count']++;
             $entries[$code]['message'] = $message;
+            if ($newSubject) {
+                $entries[$code]['subjects'][] = (string) $subject;
+                $entries[$code]['subjects'] = array_slice($entries[$code]['subjects'], -self::MAX_SUBJECTS);
+            }
         } else {
-            $entries[$code] = ['code' => $code, 'message' => $message, 'first_at' => $at, 'last_at' => $at, 'count' => 1];
+            $entries[$code] = ['code' => $code, 'message' => $message, 'first_at' => $at, 'last_at' => $at, 'count' => 1, 'subjects' => $subject !== null ? [$subject] : []];
         }
 
         $this->write($name, $storeId, $entries);
@@ -132,7 +160,7 @@ final class FailureRecorder
     }
 
     /**
-     * @return array<string, array{code: string, message: string, first_at: string, last_at: string, count: int}>
+     * @return array<string, array{code: string, message: string, first_at: string, last_at: string, count: int, subjects: list<string>}>
      */
     private function entries(string $name, int $storeId): array
     {
@@ -159,6 +187,7 @@ final class FailureRecorder
                 'first_at' => isset($entry['first_at']) && is_string($entry['first_at']) ? $entry['first_at'] : '',
                 'last_at' => isset($entry['last_at']) && is_string($entry['last_at']) ? $entry['last_at'] : '',
                 'count' => isset($entry['count']) && is_int($entry['count']) && $entry['count'] > 0 ? $entry['count'] : 1,
+                'subjects' => self::subjects($entry['subjects'] ?? []),
             ];
         }
 
@@ -166,7 +195,7 @@ final class FailureRecorder
     }
 
     /**
-     * @param array<string, array{code: string, message: string, first_at: string, last_at: string, count: int}> $entries
+     * @param array<string, array{code: string, message: string, first_at: string, last_at: string, count: int, subjects: list<string>}> $entries
      */
     private function write(string $name, int $storeId, array $entries): void
     {
@@ -184,9 +213,9 @@ final class FailureRecorder
     }
 
     /**
-     * @param list<array{code: string, message: string, first_at: string, last_at: string, count: int}>|array<string, array{code: string, message: string, first_at: string, last_at: string, count: int}> $entries
+     * @param list<array{code: string, message: string, first_at: string, last_at: string, count: int, subjects: list<string>}>|array<string, array{code: string, message: string, first_at: string, last_at: string, count: int, subjects: list<string>}> $entries
      *
-     * @return list<array{code: string, message: string, first_at: string, last_at: string, count: int}>
+     * @return list<array{code: string, message: string, first_at: string, last_at: string, count: int, subjects: list<string>}>
      */
     private static function newestFirst(array $entries): array
     {
@@ -196,6 +225,25 @@ final class FailureRecorder
         });
 
         return $entries;
+    }
+
+    /**
+     * @param mixed $raw
+     *
+     * @return list<string>
+     */
+    private static function subjects($raw): array
+    {
+        $subjects = [];
+        if (is_array($raw)) {
+            foreach ($raw as $subject) {
+                if (is_string($subject) || is_int($subject)) {
+                    $subjects[] = (string) $subject;
+                }
+            }
+        }
+
+        return array_slice($subjects, -self::MAX_SUBJECTS);
     }
 
     private static function time(string $atom): int

@@ -10,6 +10,7 @@ use Axitrace\OpenCart\Core\Adapter\LoggerInterface;
 use Axitrace\OpenCart\Core\Adapter\RequestContextInterface;
 use Axitrace\OpenCart\Core\Config\ExtensionConfig;
 use Axitrace\OpenCart\Core\Config\FailureRecorder;
+use Axitrace\OpenCart\Core\Consent\ConsentMode;
 use Axitrace\OpenCart\Core\EventId\Ga4TransactionEventId;
 use Axitrace\OpenCart\Core\Purchase\OrderRowRepository;
 use Axitrace\OpenCart\Core\Support\Time;
@@ -88,9 +89,12 @@ final class SnapshotWriter
         try {
             $work();
         } catch (\Throwable $e) {
-            $message = sprintf('recording the attribution of order %d failed (%s: %s); its purchase is sent without browser ids.', $orderId, get_class($e), ErrorText::message($e));
+            $consequence = ConsentMode::requiresServerConsent($this->config->consentMode($storeId))
+                ? 'no consent is recorded for it, so with the consent mode "browser and server-side" its purchase is NOT sent'
+                : 'its purchase is sent without browser ids';
+            $message = sprintf('recording the attribution of order %d failed (%s: %s); %s.', $orderId, get_class($e), ErrorText::message($e), $consequence);
             try {
-                $this->failures->record(self::FAILURE_CODE, $message, $storeId);
+                $this->failures->record(self::FAILURE_CODE, $message, $storeId, false, (string) $orderId);
             } catch (\Throwable $recordError) {
                 $this->logger->error(sprintf('%s; recording the failure failed too (%s: %s)', $message, get_class($recordError), ErrorText::message($recordError)));
             }

@@ -229,8 +229,10 @@ final class PurchaseServiceTest extends TestCase
         $p->purchases->onHistory(1, 1);
         $p->snapshots->onOrderAdded(1, 0, new FakeRequest());
 
-        self::assertSame(PurchaseService::FAILURE_CODE, $p->failures->all(0)[0]['code']);
-        self::assertStringContainsString('RuntimeException: code 1062, database gone', $p->failures->all(0)[0]['message']);
+        $failure = $p->failures->allWithGlobal(0)[0];
+        self::assertSame(PurchaseService::FAILURE_CODE, $failure['code']);
+        self::assertStringContainsString('RuntimeException: code 1062, database gone', $failure['message']);
+        self::assertSame([], $p->failures->all(0), 'the order could not be read: its store is unknown, so the record is shop-wide');
     }
 
     public function testADatabaseErrorNeverPutsTheSqlOrBuyerDataIntoTheLogOrTheAdminPage(): void
@@ -242,11 +244,11 @@ final class PurchaseServiceTest extends TestCase
         $p->purchases->onHistory(1, 1);
         $p->snapshots->onOrderAdded(1, 0, new FakeRequest());
 
-        $recorded = json_encode($p->failures->all(0)) . json_encode($p->logger->lines);
+        $recorded = json_encode($p->failures->allWithGlobal(0)) . json_encode($p->logger->lines);
         self::assertStringNotContainsString('ada.tester@example.com', (string) $recorded);
         self::assertStringNotContainsString('7946', (string) $recorded);
         self::assertStringNotContainsString('INSERT', (string) $recorded);
-        self::assertStringContainsString('code 1062, Error: Duplicate entry ? for key ?', $p->failures->all(0)[0]['message']);
+        self::assertStringContainsString('code 1062, Error: Duplicate entry ? for key ?', $p->failures->allWithGlobal(0)[0]['message']);
     }
 
     public function testAQueueWriteFailureKeepsTheSqlOutOfTheRecord(): void
@@ -254,7 +256,7 @@ final class PurchaseServiceTest extends TestCase
         $p = (new Pipeline())->enable();
         $p->http->willAnswer(\Axitrace\OpenCart\Core\Adapter\HttpResponse::transportError('timeout'));
         $p->orders->add(OcFixtures::order('3.0.3.8', 'a-cod-order'));
-        $p->db->failOn = 'oc_axitrace_failed_event';
+        $p->db->failOn = 'INSERT INTO `oc_axitrace_failed_event`';
 
         $p->purchases->onHistory(1, 1);
 
@@ -262,7 +264,137 @@ final class PurchaseServiceTest extends TestCase
         self::assertSame(PurchaseSender::FAILURE_QUEUE_WRITE, $failure['code']);
         self::assertStringNotContainsString('ada.tester@example.com', $failure['message']);
         self::assertStringNotContainsString('INSERT', $failure['message']);
-        self::assertFalse(PurchaseLedger::isClaimed($p->row(1)), 'neither delivered nor queued: the claim is given back');
+        self::assertSame(['1'], $failure['subjects']);
+        self::assertTrue(PurchaseLedger::isClaimed($p->row(1)), 'the claim stays with its pending payload');
+        self::assertNotNull($p->row(1)['pending_payload']);
+
+        // The next retry run, once the claim is stale, queues it again with the same eventSalt.
+        $p->db->failOn = '';
+        $p->clock->advance(16 * 60);
+        $p->runner->run(1, 1.5);
+        $queued = $p->queueRows();
+        self::assertCount(1, $queued);
+        self::assertSame($p->http->body(0)['eventSalt'], $queued[0]['event_id']);
+        self::assertSame('stale_claim_recovered', $p->failures->allWithGlobal(0)[0]['code']);
+    }
+
+    public function testAStaleClaimWithoutPayloadIsReleasedForTheNextStatusChange(): void
+    {
+        $p = (new Pipeline())->enable();
+        $p->orders->add(OcFixtures::order('3.0.3.8', 'a-cod-order'));
+        $p->snapshots->onOrderAdded(1, 0, new FakeRequest());
+        $p->ledger->claim(1, 'status', $p->clock->now());
+
+        $p->clock->advance(16 * 60);
+        self::assertSame(1, $p->runner->sweepStaleClaims($p->clock->now()));
+
+        self::assertFalse(PurchaseLedger::isClaimed($p->row(1)));
+        $p->purchases->onHistory(1, 5);
+        self::assertCount(1, $p->http->requests);
+    }
+
+    public function testAnotherOrdersSuccessNeverClearsADeliveryFailure(): void
+    {
+        $p = (new Pipeline())->enable();
+        $p->http->willAnswer(HttpResponse::transportError('timeout'), new HttpResponse(200));
+        $p->orders->add(OcFixtures::order('3.0.3.8', 'a-cod-order'));
+        $p->orders->add(OcFixtures::order('3.0.3.8', 'b1-bank-transfer-order'));
+
+        $p->purchases->onHistory(1, 1);
+        $p->purchases->onHistory(2, 1);
+
+        $failures = array_column($p->failures->all(0), null, 'code');
+        self::assertArrayHasKey(PurchaseSender::FAILURE_DELIVERY, $failures, 'order 2 was delivered; order 1 still was not');
+        self::assertSame(['1'], $failures[PurchaseSender::FAILURE_DELIVERY]['subjects']);
+
+        $p->clock->advance(301);
+        $p->runner->run(5, 1.5);
+        self::assertSame([], $p->failures->all(0), 'order 1 delivered by the retry: its failure goes');
+    }
+
+    public function testAnUnusableCurrencyValueIsNeverSentAsZero(): void
+    {
+        $p = (new Pipeline())->enable();
+        $order = OcFixtures::order('3.0.3.8', 'a-cod-order');
+        $p->orders->add(new \Axitrace\OpenCart\Core\Purchase\OrderData(1, 0, 1, 'USD', 0.0, $order->total(), $order->taxTotal(), $order->shippingTotal(), 'cod', 1, $order->dateAdded(), 'UTC', $order->customer(), $order->lines()));
+
+        $p->purchases->onHistory(1, 1);
+
+        self::assertSame([], $p->http->requests);
+        self::assertFalse(PurchaseLedger::isClaimed($p->row(1)), 'nothing left the shop: the claim is given back');
+        self::assertStringContainsString('currency_value is not a positive number', $p->failures->all(0)[0]['message']);
+    }
+
+    public function testAFailedClaimReleaseKeepsTheOriginalError(): void
+    {
+        $p = (new Pipeline())->enable();
+        $order = OcFixtures::order('3.0.3.8', 'a-cod-order');
+        $p->orders->add(new \Axitrace\OpenCart\Core\Purchase\OrderData(1, 0, 1, 'USD', 0.0, $order->total(), $order->taxTotal(), $order->shippingTotal(), 'cod', 1, $order->dateAdded(), 'UTC', $order->customer(), $order->lines()));
+        $p->db->failOn = 'SET `purchase_claimed_at` = NULL';
+
+        $p->purchases->onHistory(1, 1);
+
+        $messages = implode("\n", array_column($p->failures->all(0), 'message'));
+        self::assertStringContainsString('giving its claim back failed too', $messages);
+        self::assertStringContainsString('currency_value is not a positive number', $messages);
+    }
+
+    public function testAFailedSentMarkAfterADeliveryIsSaidPlainly(): void
+    {
+        $p = (new Pipeline())->enable();
+        $p->orders->add(OcFixtures::order('3.0.3.8', 'a-cod-order'));
+        $p->db->failOn = 'SET `purchase_sent_at`';
+
+        $p->purchases->onHistory(1, 1);
+
+        self::assertCount(1, $p->http->requests);
+        self::assertSame(PurchaseService::FAILURE_DELIVERED_STATE, $p->failures->all(0)[0]['code']);
+        self::assertStringContainsString('WAS delivered', $p->failures->all(0)[0]['message']);
+    }
+
+    public function testConsentModeAllWithoutAnySnapshotIsRecordedNotJustLogged(): void
+    {
+        $p = (new Pipeline(true))->enable(0, Pipeline::PK, Pipeline::SK, [ExtensionConfig::CONSENT_MODE => 'all']);
+        $p->orders->add(OcFixtures::order('4.1.0.4', 'a-cod-order'));
+
+        $p->purchases->onHistory(1, 1);
+
+        self::assertSame([], $p->http->requests);
+        self::assertSame(PurchaseService::FAILURE_SNAPSHOT_MISSING, $p->failures->all(0)[0]['code']);
+    }
+
+    public function testACorruptSnapshotIsRecordedAndLogged(): void
+    {
+        $p = (new Pipeline())->enable();
+        $p->orders->add(OcFixtures::order('3.0.3.8', 'a-cod-order'));
+        $p->rows->insertNew(1, 0, 'evt', null, $p->clock->now());
+        $p->db->pdo->exec("UPDATE oc_axitrace_order SET snapshot = '{broken' WHERE order_id = 1");
+
+        $p->purchases->onHistory(1, 1);
+
+        self::assertSame(PurchaseService::FAILURE_SNAPSHOT_UNREADABLE, $p->failures->all(0)[0]['code']);
+        self::assertStringContainsString('not a JSON object', implode("\n", $p->logger->messages('error')));
+    }
+
+    public function testTheSnapshotFailureMessageSaysWhatHappensInModeAll(): void
+    {
+        $p = (new Pipeline(true))->enable(0, Pipeline::PK, Pipeline::SK, [ExtensionConfig::CONSENT_MODE => 'all']);
+        $p->db->failOn = 'INSERT IGNORE INTO `oc_axitrace_order`';
+
+        $p->snapshots->onOrderAdded(1, 0, new FakeRequest());
+
+        self::assertStringContainsString('its purchase is NOT sent', $p->failures->all(0)[0]['message']);
+    }
+
+    public function testAnUnusableOrderDateIsLogged(): void
+    {
+        $p = (new Pipeline())->enable();
+        $order = OcFixtures::order('3.0.3.8', 'a-cod-order');
+        $p->orders->add(new \Axitrace\OpenCart\Core\Purchase\OrderData(1, 0, 1, 'USD', 1.0, $order->total(), $order->taxTotal(), $order->shippingTotal(), 'cod', 1, '0000-00-00 00:00:00', 'UTC', $order->customer(), $order->lines()));
+
+        $p->purchases->onHistory(1, 1);
+
+        self::assertStringContainsString('order 1: its date_added', implode("\n", $p->logger->messages('warning')));
     }
 
     public function testRefundedAfterSendReportsAFullRefund(): void

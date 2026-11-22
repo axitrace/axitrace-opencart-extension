@@ -87,6 +87,25 @@ final class FailureRecorderTest extends TestCase
         self::assertSame(['store_one'], array_column($this->failures->allWithGlobal(1), 'code'));
     }
 
+    public function testPerOrderFailuresKeepTheLatestMessageAndTheAffectedOrders(): void
+    {
+        for ($order = 1; $order <= FailureRecorder::MAX_SUBJECTS + 5; ++$order) {
+            $this->failures->record('delivery_failed', 'order ' . $order . ' failed', 0, false, (string) $order);
+        }
+
+        $entry = $this->failures->all(0)[0];
+        self::assertSame('order 25 failed', $entry['message'], 'a new order is always written, throttle or not');
+        self::assertCount(FailureRecorder::MAX_SUBJECTS, $entry['subjects']);
+        self::assertSame('25', $entry['subjects'][FailureRecorder::MAX_SUBJECTS - 1]);
+
+        $this->failures->clearSubject('delivery_failed', '25', 0);
+        self::assertNotContains('25', $this->failures->all(0)[0]['subjects']);
+        foreach (range(6, 24) as $order) {
+            $this->failures->clearSubject('delivery_failed', (string) $order, 0);
+        }
+        self::assertSame([], $this->failures->all(0), 'the last affected order delivered: the entry goes');
+    }
+
     public function testCorruptStateIsResetWithALogLine(): void
     {
         $this->state->set(StateStore::LAST_FAILURE, '{not json', 0);

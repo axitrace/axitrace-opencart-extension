@@ -174,6 +174,7 @@ final class OrderEventNormalizer
 
         $date = \DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $order->dateAdded(), $zone);
         if ($date === false || (int) $date->format('Y') < 2000) {
+            $this->logger->warning(sprintf('order %d: its date_added "%s" is unusable; the purchase is dated now.', $order->orderId(), substr($order->dateAdded(), 0, 32)));
             $date = $this->clock->now();
         }
 
@@ -192,6 +193,11 @@ final class OrderEventNormalizer
         if (preg_match('/^[A-Z]{3}$/', $currency) !== 1) {
             // Never a purchase without its currency: AxiTrace would book it in the workspace currency.
             throw new \RuntimeException(sprintf('order %d: the currency "%s" is not an ISO 4217 code, so the purchase is not sent', $order->orderId(), substr($currency, 0, 16)));
+        }
+
+        if (!$order->hasUsableCurrencyValue()) {
+            // Never a purchase worth 0: a broken currency rate would book it in AxiTrace as free.
+            throw new \RuntimeException(sprintf('order %d: its currency_value is not a positive number, so the purchase is not sent', $order->orderId()));
         }
 
         $basis = ConversionValueBasis::fromConfigValue($basis);

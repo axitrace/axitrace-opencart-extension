@@ -5,6 +5,7 @@ declare(strict_types=1);
 
 namespace Axitrace\OpenCart\Core\Snapshot;
 
+use Axitrace\OpenCart\Core\Adapter\LoggerInterface;
 use Axitrace\OpenCart\Core\Adapter\RequestContextInterface;
 use Axitrace\OpenCart\Core\Consent\ConsentGate;
 use Axitrace\OpenCart\Core\Normalizer\ClickIdReader;
@@ -208,15 +209,21 @@ final class SnapshotBuilder
     }
 
     /**
+     * @param LoggerInterface|null $logger told why a stored snapshot cannot be read
+     *
      * @return array<string, mixed>|null null when the value is not a JSON object
      */
-    public static function decode(?string $json): ?array
+    public static function decode(?string $json, ?LoggerInterface $logger = null): ?array
     {
         if ($json === null || trim($json) === '') {
             return null;
         }
         $decoded = json_decode($json, true);
         if (!is_array($decoded)) {
+            if ($logger !== null) {
+                $logger->error(sprintf('A stored attribution snapshot is not a JSON object (%s); it is ignored.', json_last_error() !== JSON_ERROR_NONE ? json_last_error_msg() : gettype($decoded)));
+            }
+
             return null;
         }
 
