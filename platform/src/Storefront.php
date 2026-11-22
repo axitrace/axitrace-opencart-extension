@@ -1,0 +1,396 @@
+<?php
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+declare(strict_types=1);
+
+namespace Axitrace\OpenCart\Platform;
+
+use Axitrace\OpenCart\Core\Purchase\OrderRowMapper;
+use Axitrace\OpenCart\Core\Storefront\CartView;
+use Axitrace\OpenCart\Core\Storefront\HeaderRenderer;
+use Axitrace\OpenCart\Core\Storefront\OutboxEventFactory;
+use Axitrace\OpenCart\Core\Storefront\StatusResponder;
+use Axitrace\OpenCart\Core\Storefront\StorefrontProduct;
+use Axitrace\OpenCart\Core\Version;
+use Axitrace\OpenCart\Core\Domain\DomainProof;
+use Axitrace\OpenCart\Core\Retry\CronResponder;
+
+/**
+ * The catalog side of both branches: the analytics block (L1), the header fallback (L2), the
+ * controller and model events feeding the outbox and the purchase pipeline, and the status, cron
+ * and proof routes. Every method returns normally whatever happens: a failure is logged and
+ * recorded for the admin page, never thrown into OpenCart's checkout.
+ */
+final class Storefront
+{
+    public const FAILURE_CODE = 'storefront_event';
+
+    private Services $services;
+
+    public function __construct(Services $services)
+    {
+        $this->services = $services;
+    }
+
+    /** L1: the block for OpenCart's header analytics loop ('' when tracking is off). */
+    public function analyticsBlock(): string
+    {
+        return $this->guarded('analytics block', function (): string {
+            return $this->block();
+        }, '');
+    }
+
+    /** L2 (header view after-event): inserts the block when the theme's header has none, then schedules the lazy work. */
+    public function header(string $output): string
+    {
+        $result = $this->guarded('header', function () use ($output): string {
+            return HeaderRenderer::inject($output, HeaderRenderer::contains($output) ? '' : $this->block());
+        }, $output);
+        $this->lazyWork(true);
+
+        return $result;
+    }
+
+    public function cartAdd(): void
+    {
+        $this->guarded('add to cart', function (): void {
+            $json = json_decode((string) $this->services->oc('response')->getOutput(), true);
+            if (!is_array($json) || !isset($json['success']) || isset($json['error'])) {
+                return;
+            }
+            $request = new OcRequest($this->services->oc('request'));
+            $post = $request->post();
+            $productId = (int) ($post['product_id'] ?? 0);
+            if ($productId <= 0 || !$this->enabled()) {
+                return;
+            }
+            $quantity = max(1, (int) ($post['quantity'] ?? 1));
+            $product = null;
+            foreach ($this->cartProducts() as $item) {
+                if ($item['product']->productId() === $productId) {
+                    $product = $item['product'];
+                }
+            }
+            if ($product === null) {
+                return;
+            }
+            $this->services->outbox()->push(OutboxEventFactory::ADD_TO_CART, $this->services->outboxEvents()->addToCart($product, $quantity, $this->currency()));
+        });
+    }
+
+    public function checkoutBegin(): void
+    {
+        $this->guarded('begin checkout', function (): void {
+            if (!$this->enabled() || !$this->services->oc('cart')->hasProducts()) {
+                return;
+            }
+            $this->services->outbox()->push(OutboxEventFactory::BEGIN_CHECKOUT, $this->services->outboxEvents()->beginCheckout($this->cart()));
+        });
+    }
+
+    public function paymentSave(): void
+    {
+        $this->guarded('payment method', function (): void {
+            $json = json_decode((string) $this->services->oc('response')->getOutput(), true);
+            if (is_array($json) && isset($json['error'])) {
+                return;
+            }
+            $session = $this->services->oc('session');
+            $code = $session->data['payment_method']['code'] ?? '';
+            if (!is_string($code) || $code === '' || !$this->enabled() || !$this->services->oc('cart')->hasProducts()) {
+                return;
+            }
+            $this->services->outbox()->push(OutboxEventFactory::ADD_PAYMENT_INFO, $this->services->outboxEvents()->paymentInfo($this->cart(), $code));
+        });
+    }
+
+    /** `checkout/success` before: the browser purchase, while the session still holds the order id. */
+    public function successBefore(): void
+    {
+        $this->guarded('success page', function (): void {
+            $orderId = (int) ($this->services->oc('session')->data['order_id'] ?? 0);
+            if ($orderId <= 0) {
+                return;
+            }
+            $item = $this->services->browserPurchase()->forOrder($orderId);
+            if ($item !== null) {
+                $this->services->outbox()->push($item['event'], $item['data'], $item['eventSalt']);
+            }
+        });
+    }
+
+    /**
+     * `addOrder/after`: args [order data], output = the new order id.
+     *
+     * @param array<int, mixed> $args
+     * @param mixed             $output
+     */
+    public function orderAdd(array $args, $output): void
+    {
+        $this->guarded('order snapshot', function () use ($args, $output): void {
+            $data = isset($args[0]) && is_array($args[0]) ? $args[0] : [];
+            $orderId = is_numeric($output) ? (int) $output : 0;
+            if ($orderId <= 0 || $data === []) {
+                return;
+            }
+            $this->services->snapshots()->onOrderAdded(
+                $orderId,
+                (int) ($data['store_id'] ?? 0),
+                new OcRequest($this->services->oc('request')),
+                OrderRowMapper::lineOptionsFromOrderData($data)
+            );
+        });
+    }
+
+    /**
+     * OpenCart 4 `editOrder/after` (args [order id, order data]): refreshes the snapshot of an
+     * unclaimed order when the buyer confirms the checkout again.
+     *
+     * @param array<int, mixed> $args
+     */
+    public function orderEdit(array $args): void
+    {
+        $this->guarded('order snapshot', function () use ($args): void {
+            $request = new OcRequest($this->services->oc('request'));
+            if (strpos($request->route(), 'checkout/') !== 0) {
+                return; // an admin or API edit: the request is not the buyer's
+            }
+            $orderId = isset($args[0]) && is_numeric($args[0]) ? (int) $args[0] : 0;
+            $data = isset($args[1]) && is_array($args[1]) ? $args[1] : [];
+            if ($orderId <= 0 || $data === []) {
+                return;
+            }
+            $this->services->snapshots()->onOrderEdited($orderId, (int) ($data['store_id'] ?? 0), $request, OrderRowMapper::lineOptionsFromOrderData($data));
+        });
+    }
+
+    /**
+     * Order history after-event: args [order id, order status id, ...] (strings on OpenCart 3,
+     * ints on 4; T1 finding 6).
+     *
+     * @param array<int, mixed> $args
+     */
+    public function history(array $args): void
+    {
+        $orderId = isset($args[0]) && is_numeric($args[0]) ? (int) $args[0] : 0;
+        $statusId = isset($args[1]) && is_numeric($args[1]) ? (int) $args[1] : 0;
+        if ($orderId > 0) {
+            $this->services->purchases()->onHistory($orderId, $statusId);
+        }
+    }
+
+    /**
+     * The status route body; the controller sends {@see StatusResponder::HEADERS}.
+     */
+    public function status(): string
+    {
+        return $this->guarded('status', function (): string {
+            $customer = $this->services->oc('customer');
+            $groupId = $customer !== null && $customer->isLogged() ? (int) $customer->getGroupId() : null;
+
+            return $this->services->status()->body($this->services->storeId(), $groupId, $this->services->outbox());
+        }, '{"tracked":true,"events":[]}');
+    }
+
+    /**
+     * @return array{status: int, body: string, headers: array<string, string>}
+     */
+    public function cron(): array
+    {
+        $request = new OcRequest($this->services->oc('request'));
+        $answer = $this->services->cron()->respond($request->get('token'));
+        if ($answer['status'] === 200) {
+            $this->services->claimTrigger()->maybeSchedule(false);
+        }
+
+        return $answer + ['headers' => CronResponder::HEADERS];
+    }
+
+    /**
+     * @return array{status: int, body: string, headers: array<string, string>}
+     */
+    public function proof(): array
+    {
+        $request = new OcRequest($this->services->oc('request'));
+        $storeId = $this->services->storeId();
+        $answer = $this->services->proof()->answer($request->get('nonce'), $this->services->storeHosts()->store($storeId), $request->host());
+
+        return $answer + ['headers' => DomainProof::HEADERS];
+    }
+
+    private function block(): string
+    {
+        $storeId = $this->services->storeId();
+        if (!$this->services->config()->isEnabled($storeId)) {
+            return '';
+        }
+        $request = new OcRequest($this->services->oc('request'));
+        $route = $request->route();
+        $product = null;
+        if ($route === 'product/product' && is_numeric($request->get('product_id'))) {
+            $product = $this->product((int) $request->get('product_id'));
+        }
+        $categoryId = null;
+        $categoryName = '';
+        $path = $request->get('path');
+        if (is_string($path) && $path !== '') {
+            $parts = explode('_', $path);
+            $categoryId = (int) end($parts);
+            $categoryName = $this->categoryName($categoryId);
+        }
+        $search = $request->get('search');
+        $context = $this->services->pageContext()->build($route, $this->currency(), $product, $categoryId, $categoryName, is_string($search) ? $search : '');
+
+        $base = $this->services->catalogUrl();
+        $script = $this->services->isOpenCart4()
+            ? $base . 'extension/axitrace/catalog/view/javascript/axitrace-storefront.js'
+            : $base . 'catalog/view/javascript/axitrace/axitrace-storefront.js';
+
+        return $this->services->header()->render(
+            $storeId,
+            $context,
+            $base . 'index.php?route=extension/axitrace/status',
+            $script . '?v=' . Version::EXTENSION,
+            $this->services->isOpenCart4() && (int) $this->services->oc('config')->get('config_cookie_id') > 0
+        );
+    }
+
+    /** The retry queue and the daily domain claim, after the response (PHP-FPM only on the storefront). */
+    public function lazyWork(bool $storefront): void
+    {
+        $this->guarded('scheduled work', function () use ($storefront): void {
+            $this->services->lazyTrigger()->maybeSchedule($storefront);
+            $this->services->claimTrigger()->maybeSchedule($storefront);
+        });
+    }
+
+    private function enabled(): bool
+    {
+        return $this->services->config()->isEnabled($this->services->storeId());
+    }
+
+    private function currency(): string
+    {
+        $currency = $this->services->oc('session')->data['currency'] ?? $this->services->oc('config')->get('config_currency');
+
+        return is_string($currency) ? strtoupper($currency) : '';
+    }
+
+    /** A price as the shopper sees it: with tax when the shop displays tax, in the session currency. */
+    private function displayPrice(float $price, int $taxClassId): float
+    {
+        $config = $this->services->oc('config');
+        $value = (float) $this->services->oc('tax')->calculate($price, $taxClassId, (bool) $config->get('config_tax'));
+
+        return (float) $this->services->oc('currency')->convert($value, (string) $config->get('config_currency'), $this->currency());
+    }
+
+    private function product(int $productId): ?StorefrontProduct
+    {
+        $p = DB_PREFIX;
+        $languageId = (int) $this->services->oc('config')->get('config_language_id');
+        $rows = $this->services->db()->select(sprintf(
+            'SELECT `p`.`product_id`, `p`.`model`, `p`.`price`, `p`.`tax_class_id`, `pd`.`name`, `m`.`name` AS `brand` FROM `%sproduct` `p`'
+            . ' LEFT JOIN `%sproduct_description` `pd` ON (`pd`.`product_id` = `p`.`product_id` AND `pd`.`language_id` = %d)'
+            . ' LEFT JOIN `%smanufacturer` `m` ON (`m`.`manufacturer_id` = `p`.`manufacturer_id`)'
+            . ' WHERE `p`.`product_id` = %d LIMIT 1',
+            $p,
+            $p,
+            $languageId,
+            $p,
+            $productId
+        ));
+        if (!isset($rows[0])) {
+            return null;
+        }
+        $row = $rows[0];
+
+        return new StorefrontProduct(
+            $productId,
+            html_entity_decode((string) $row['name'], ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+            (string) $row['model'],
+            $this->displayPrice((float) $row['price'], (int) $row['tax_class_id']),
+            html_entity_decode((string) $row['brand'], ENT_QUOTES | ENT_HTML5, 'UTF-8')
+        );
+    }
+
+    private function categoryName(int $categoryId): string
+    {
+        $rows = $this->services->db()->select(sprintf(
+            'SELECT `name` FROM `%scategory_description` WHERE `category_id` = %d AND `language_id` = %d LIMIT 1',
+            DB_PREFIX,
+            $categoryId,
+            (int) $this->services->oc('config')->get('config_language_id')
+        ));
+
+        return html_entity_decode((string) ($rows[0]['name'] ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    }
+
+    /**
+     * @return list<array{product: StorefrontProduct, quantity: int}>
+     */
+    private function cartProducts(): array
+    {
+        $items = [];
+        foreach ((array) $this->services->oc('cart')->getProducts() as $line) {
+            if (!is_array($line)) {
+                continue;
+            }
+            $optionValueIds = [];
+            foreach ((array) ($line['option'] ?? []) as $option) {
+                if (is_array($option) && isset($option['option_value_id']) && is_numeric($option['option_value_id'])) {
+                    $optionValueIds[] = (int) $option['option_value_id'];
+                }
+            }
+            $items[] = [
+                'product' => new StorefrontProduct(
+                    (int) ($line['product_id'] ?? 0),
+                    html_entity_decode((string) ($line['name'] ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+                    (string) ($line['model'] ?? ''),
+                    $this->displayPrice((float) ($line['price'] ?? 0), (int) ($line['tax_class_id'] ?? 0)),
+                    '',
+                    '',
+                    $optionValueIds
+                ),
+                'quantity' => max(1, (int) ($line['quantity'] ?? 1)),
+            ];
+        }
+
+        return $items;
+    }
+
+    private function cart(): CartView
+    {
+        $items = $this->cartProducts();
+        $value = 0.0;
+        foreach ($items as $item) {
+            $value += $item['product']->price() * $item['quantity'];
+        }
+
+        return new CartView($this->currency(), $value, $items);
+    }
+
+    /**
+     * @template T
+     *
+     * @param callable(): T $work
+     * @param T             $fallback
+     *
+     * @return T
+     */
+    private function guarded(string $what, callable $work, $fallback = null)
+    {
+        try {
+            return $work();
+        } catch (\Throwable $e) {
+            $message = sprintf('the %s event failed (%s: %s)', $what, get_class($e), $e->getMessage());
+            try {
+                $this->services->failures()->record(self::FAILURE_CODE, $message, $this->services->storeId());
+            } catch (\Throwable $recordError) {
+                $this->services->oc('log')->write('AxiTrace ERROR: ' . $message . '; recording it failed too (' . get_class($recordError) . ': ' . $recordError->getMessage() . ')');
+            }
+
+            return $fallback;
+        }
+    }
+}

@@ -41,6 +41,13 @@ foreach ($iterator as $file) {
 }
 sort($files);
 
+$cronResponderComparesSafely = false;
+foreach ($files as $candidate) {
+    if (substr($candidate, -strlen('core/src/Retry/CronResponder.php')) === 'core/src/Retry/CronResponder.php') {
+        $cronResponderComparesSafely = strpos((string) file_get_contents($root . '/' . $candidate), 'hash_equals(') !== false;
+    }
+}
+
 $lines = static function (string $content): array {
     return preg_split('/\r\n|\n|\r/', $content) ?: [];
 };
@@ -80,7 +87,10 @@ foreach ($files as $rel) {
         }
         // 6. the cron controller compares the token in constant time
         if ($base === 'cron.php' && strpos('/' . $rel, '/catalog/controller/') !== false && strpos($content, 'hash_equals(') === false) {
-            $report(6, $rel, 'cron controller without hash_equals()');
+            $delegates = strpos($content, '->cron()') !== false && $cronResponderComparesSafely;
+            if (!$delegates) {
+                $report(6, $rel, 'cron controller without hash_equals() (directly or through the core CronResponder)');
+            }
         }
     }
 

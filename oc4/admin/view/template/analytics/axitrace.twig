@@ -1,0 +1,210 @@
+{{ header }}{{ column_left }}
+<div id="content" class="axitrace-settings">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-axitrace" id="button-save" data-bs-toggle="tooltip" title="{{ t.button_save }}" class="btn btn-primary"><i class="fa-solid fa-save"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ t.button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ t.heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}<li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>{% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if override_active %}<div class="alert alert-danger" id="axitrace-override"><i class="fa-solid fa-triangle-exclamation"></i> {{ t.text_override_active|replace({'%url%': override_url}) }}</div>{% endif %}
+    {% if store_links|length > 1 %}
+    <ul class="nav nav-tabs mb-3">
+      {% for store in store_links %}<li class="nav-item"><a class="nav-link{% if store.active %} active{% endif %}" href="{{ store.href }}">{{ store.name }}</a></li>{% endfor %}
+    </ul>
+    {% endif %}
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ t.text_edit }}</div>
+      <div class="card-body">
+        <p>{{ t.text_intro }}</p>
+        <form action="{{ save }}" method="post" id="form-axitrace" data-oc-toggle="ajax">
+          <fieldset>
+            <legend class="float-none">{{ t.text_section_connection }}</legend>
+            <div class="row mb-3">
+              <label class="col-sm-2 col-form-label" for="input-analytics-axitrace-status">{{ t.entry_status }}</label>
+              <div class="col-sm-10">
+                <select name="analytics_axitrace_status" id="input-analytics-axitrace-status" class="form-select">
+                  <option value="1"{% if values.analytics_axitrace_status == '1' %} selected{% endif %}>{{ t.text_enabled }}</option>
+                  <option value="0"{% if values.analytics_axitrace_status != '1' %} selected{% endif %}>{{ t.text_disabled }}</option>
+                </select>
+                <p class="form-text">{{ t.help_status }}</p>
+              </div>
+            </div>
+            <div class="row mb-3 required">
+              <label class="col-sm-2 col-form-label" for="input-analytics-axitrace-public-key">{{ t.entry_public_key }}</label>
+              <div class="col-sm-10">
+                <input type="text" name="analytics_axitrace_public_key" value="{{ values.analytics_axitrace_public_key }}" id="input-analytics-axitrace-public-key" class="form-control" autocomplete="off"/>
+                <div id="error-analytics-axitrace-public-key" class="invalid-feedback"></div>
+                <p class="form-text">{{ t.help_public_key }}</p>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <label class="col-sm-2 col-form-label" for="input-analytics-axitrace-secret-key">{{ t.entry_secret_key }}</label>
+              <div class="col-sm-10">
+                <input type="password" name="analytics_axitrace_secret_key" value="" id="input-analytics-axitrace-secret-key" class="form-control" autocomplete="new-password"/>
+                <div id="error-analytics-axitrace-secret-key" class="invalid-feedback"></div>
+                <p class="form-text">{{ text_secret_key_state }} {{ t.help_secret_key }}</p>
+                {% if secret_key_saved %}<div class="form-check"><label class="form-check-label"><input type="checkbox" class="form-check-input" name="{{ secret_key_clear_field }}" value="1"/> {{ t.text_clear_secret_key }}</label></div>{% endif %}
+              </div>
+            </div>
+            <div class="row mb-3">
+              <label class="col-sm-2 col-form-label" for="input-analytics-axitrace-tracking-domain">{{ t.entry_tracking_domain }}</label>
+              <div class="col-sm-10">
+                <input type="text" name="analytics_axitrace_tracking_domain" value="{{ values.analytics_axitrace_tracking_domain }}" id="input-analytics-axitrace-tracking-domain" class="form-control"/>
+                <p class="form-text">{{ t.help_tracking_domain }}</p>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <label class="col-sm-2 col-form-label" for="input-analytics-axitrace-value-basis">{{ t.entry_value_basis }}</label>
+              <div class="col-sm-10">
+                <select name="analytics_axitrace_value_basis" id="input-analytics-axitrace-value-basis" class="form-select">
+                  {% for basis in value_bases %}<option value="{{ basis }}"{% if values.analytics_axitrace_value_basis == basis %} selected{% endif %}>{{ t['text_value_basis_' ~ basis] }}</option>{% endfor %}
+                </select>
+                <p class="form-text">{{ t.help_value_basis }}</p>
+              </div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend class="float-none">{{ t.text_section_orders }}</legend>
+            <div class="row mb-3">
+              <label class="col-sm-2 col-form-label">{{ t.entry_purchase_statuses }}</label>
+              <div class="col-sm-10">
+                <div class="form-control p-2" style="height: 150px; overflow: auto;">
+                  {% for status in order_statuses %}<div class="form-check"><label class="form-check-label"><input type="checkbox" class="form-check-input" name="analytics_axitrace_purchase_statuses[]" value="{{ status.id }}"{% if status.id in purchase_statuses_selected %} checked{% endif %}/> {{ status.name }}</label></div>{% endfor %}
+                </div>
+                <p class="form-text">{{ t.help_purchase_statuses }} {{ t.text_follow_opencart|replace({'%statuses%': opencart_purchase_statuses|join(', ')}) }}</p>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <label class="col-sm-2 col-form-label" for="input-analytics-axitrace-cod-codes">{{ t.entry_cod_codes }}</label>
+              <div class="col-sm-10">
+                <input type="text" name="analytics_axitrace_cod_codes" value="{{ values.analytics_axitrace_cod_codes }}" id="input-analytics-axitrace-cod-codes" class="form-control" list="axitrace-payment-codes"/>
+                <datalist id="axitrace-payment-codes">{% for code in payment_codes %}<option value="{{ code }}">{% endfor %}</datalist>
+                <div id="error-analytics-axitrace-cod-codes" class="invalid-feedback"></div>
+                <p class="form-text">{{ t.help_cod_codes }}</p>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <label class="col-sm-2 col-form-label">{{ t.entry_refund_statuses }}</label>
+              <div class="col-sm-10">
+                <div class="form-control p-2" style="height: 150px; overflow: auto;">
+                  {% for status in order_statuses %}<div class="form-check"><label class="form-check-label"><input type="checkbox" class="form-check-input" name="analytics_axitrace_refund_statuses[]" value="{{ status.id }}"{% if status.id in refund_statuses_selected %} checked{% endif %}/> {{ status.name }}</label></div>{% endfor %}
+                </div>
+                <p class="form-text">{{ t.help_refund_statuses }}</p>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <label class="col-sm-2 col-form-label">{{ t.entry_cancel_statuses }}</label>
+              <div class="col-sm-10">
+                <div class="form-control p-2" style="height: 150px; overflow: auto;">
+                  {% for status in order_statuses %}<div class="form-check"><label class="form-check-label"><input type="checkbox" class="form-check-input" name="analytics_axitrace_cancel_statuses[]" value="{{ status.id }}"{% if status.id in cancel_statuses_selected %} checked{% endif %}/> {{ status.name }}</label></div>{% endfor %}
+                </div>
+                <p class="form-text">{{ t.help_cancel_statuses }}</p>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <label class="col-sm-2 col-form-label" for="input-analytics-axitrace-returns-refund">{{ t.entry_returns_refund }}</label>
+              <div class="col-sm-10">
+                <select name="analytics_axitrace_returns_refund" id="input-analytics-axitrace-returns-refund" class="form-select">
+                  <option value="1"{% if values.analytics_axitrace_returns_refund == '1' %} selected{% endif %}>{{ t.text_enabled }}</option>
+                  <option value="0"{% if values.analytics_axitrace_returns_refund != '1' %} selected{% endif %}>{{ t.text_disabled }}</option>
+                </select>
+                <p class="form-text">{{ t.help_returns_refund }}</p>
+                <label>{{ t.entry_return_actions }}</label>
+                {% for action in return_actions %}<div class="form-check"><label class="form-check-label"><input type="checkbox" class="form-check-input" name="analytics_axitrace_return_action_ids[]" value="{{ action.id }}"{% if action.id in return_actions_selected %} checked{% endif %}/> {{ action.name }}</label></div>{% endfor %}
+              </div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend class="float-none">{{ t.text_section_privacy }}</legend>
+            <div class="row mb-3">
+              <label class="col-sm-2 col-form-label" for="input-analytics-axitrace-consent-mode">{{ t.entry_consent_mode }}</label>
+              <div class="col-sm-10">
+                <select name="analytics_axitrace_consent_mode" id="input-analytics-axitrace-consent-mode" class="form-select">
+                  {% for mode in consent_modes %}<option value="{{ mode }}"{% if values.analytics_axitrace_consent_mode == mode %} selected{% endif %}>{{ t['text_consent_' ~ mode] }}</option>{% endfor %}
+                </select>
+                <p class="form-text">{{ t.help_consent_mode }}</p>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <label class="col-sm-2 col-form-label" for="input-analytics-axitrace-consent-cookie">{{ t.entry_consent_cookie }}</label>
+              <div class="col-sm-10">
+                <input type="text" name="analytics_axitrace_consent_cookie" value="{{ values.analytics_axitrace_consent_cookie }}" id="input-analytics-axitrace-consent-cookie" class="form-control"/>
+                <div id="error-analytics-axitrace-consent-cookie" class="invalid-feedback"></div>
+                <p class="form-text">{{ t.help_consent_cookie }}</p>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <label class="col-sm-2 col-form-label">{{ t.entry_excluded_groups }}</label>
+              <div class="col-sm-10">
+                {% for group in customer_groups %}<div class="form-check"><label class="form-check-label"><input type="checkbox" class="form-check-input" name="analytics_axitrace_excluded_customer_groups[]" value="{{ group.id }}"{% if group.id in customer_groups_selected %} checked{% endif %}/> {{ group.name }}</label></div>{% endfor %}
+                <p class="form-text">{{ t.help_excluded_groups }}</p>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <label class="col-sm-2 col-form-label" for="input-analytics-axitrace-debug">{{ t.entry_debug }}</label>
+              <div class="col-sm-10">
+                <select name="analytics_axitrace_debug" id="input-analytics-axitrace-debug" class="form-select">
+                  <option value="1"{% if values.analytics_axitrace_debug == '1' %} selected{% endif %}>{{ t.text_enabled }}</option>
+                  <option value="0"{% if values.analytics_axitrace_debug != '1' %} selected{% endif %}>{{ t.text_disabled }}</option>
+                </select>
+                <p class="form-text">{{ t.help_debug }}</p>
+              </div>
+            </div>
+          </fieldset>
+        </form>
+      </div>
+    </div>
+    <div class="card mb-3" id="axitrace-health">
+      <div class="card-header"><i class="fa-solid fa-heartbeat"></i> {{ t.text_section_health }}</div>
+      <table class="table table-bordered mb-0">
+        {% for row in health %}<tr class="{% if row.state == 'error' %}table-danger{% elseif row.state == 'warning' %}table-warning{% endif %}"><th style="width: 25%;">{{ row.label }}</th><td>{{ row.value }}</td></tr>{% endfor %}
+        <tr id="axitrace-other-tags"><th>{{ t.text_other_tags }}</th><td><span data-axitrace-other-tags>{{ t.text_checking }}</span>{% if other_extensions %}<br/>{{ t.text_other_extensions|replace({'%extensions%': other_extensions|join(', ')}) }}{% endif %}</td></tr>
+        <tr><th>{{ t.entry_cron_url }}</th><td><div class="input-group"><input type="text" readonly value="{{ cron_url }}" id="axitrace-cron-url" class="form-control"/><button type="button" class="btn btn-outline-secondary" data-axitrace-copy="#axitrace-cron-url">{{ t.button_copy }}</button></div><p class="form-text">{{ t.text_cron_help }}</p></td></tr>
+      </table>
+      <div class="card-footer">
+        <form action="{{ claim_action }}" method="post" data-oc-toggle="ajax" class="d-inline"><button type="submit" class="btn btn-outline-primary" id="button-claim">{{ t.button_claim_now }}</button></form>
+        <span class="form-text">{{ t.text_claim_help }}</span>
+      </div>
+    </div>
+    <div class="card mb-3" id="axitrace-log">
+      <div class="card-header"><i class="fa-solid fa-list"></i> {{ t.text_section_log }}</div>
+      {% if delivery_log %}
+      <div class="table-responsive"><table class="table table-bordered table-hover">
+        <thead><tr><th>{{ t.column_type }}</th><th>{{ t.column_event }}</th><th>{{ t.column_status }}</th><th>{{ t.column_attempts }}</th><th>{{ t.column_next_attempt }}</th><th>{{ t.column_last_error }}</th><th>{{ t.column_created }}</th></tr></thead>
+        <tbody>{% for entry in delivery_log %}<tr class="{% if entry.failed %}table-danger{% endif %}"><td>{{ entry.type }}</td><td><code>{{ entry.event_id }}</code></td><td>{{ entry.status }}</td><td>{{ entry.attempts }}</td><td>{{ entry.next_attempt_at }}</td><td>{{ entry.last_error }}</td><td>{{ entry.created_at }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+      {% else %}<div class="card-body">{{ t.text_log_empty }}</div>{% endif %}
+      <div class="card-footer"><form action="{{ retry_action }}" method="post" data-oc-toggle="ajax"><button type="submit" class="btn btn-outline-primary" id="button-retry">{{ t.button_retry_now }}</button></form></div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+(function () {
+  var needles = {{ other_tag_needles|json_encode|raw }};
+  var target = document.querySelector('[data-axitrace-other-tags]');
+  var texts = { none: {{ t.text_other_tags_none|json_encode|raw }}, found: {{ t.text_other_tags_found|json_encode|raw }}, failed: {{ t.text_other_tags_failed|json_encode|raw }} };
+  if (target && window.fetch) {
+    fetch({{ storefront_url|json_encode|raw }}, { credentials: 'omit' }).then(function (r) { return r.text(); }).then(function (html) {
+      var found = needles.filter(function (n) { return html.indexOf(n) !== -1; });
+      target.textContent = found.length ? texts.found.replace('%tags%', found.join(', ')) : texts.none;
+    }, function () { target.textContent = texts.failed; });
+  } else if (target) { target.textContent = texts.failed; }
+  var copy = document.querySelector('[data-axitrace-copy]');
+  if (copy) {
+    copy.addEventListener('click', function () {
+      var input = document.querySelector(copy.getAttribute('data-axitrace-copy'));
+      input.select();
+      document.execCommand('copy');
+      copy.textContent = {{ t.text_copied|json_encode|raw }};
+    });
+  }
+})();
+</script>
+{{ footer }}

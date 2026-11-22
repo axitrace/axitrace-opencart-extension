@@ -80,8 +80,10 @@ scripts/build-zip.sh /tmp/axi-oc       # writes opencart-3/ and opencart-4/axitr
 bash scripts/lint-package.sh --zip /tmp/axi-oc/opencart-3/axitrace.ocmod.zip /tmp/axi-oc/opencart-4/axitrace.ocmod.zip
 ```
 
-`core/` is plain PHP 7.4 without any OpenCart symbol, covered by unit tests; `oc3/` and `oc4/` hold
-the thin adapters for each branch. For local end-to-end tests only, a shop whose `config.php` defines
+`core/` is plain PHP 7.4 without any OpenCart symbol, covered by unit tests on the orders captured
+from real OpenCart 3 and 4 stores (`tests/fixtures/oc/`). `platform/` is the OpenCart glue both
+branches share (settings, order queries, storefront and admin handlers, the English strings);
+`oc3/` and `oc4/` hold only the controllers, templates and language files OpenCart requires. For local end-to-end tests only, a shop whose `config.php` defines
 `AXITRACE_DEV_MODE` as `true` honours the environment variables `AXITRACE_DEV_API_BASE_URL`,
 `AXITRACE_DEV_SDK_BASE_URL` and `AXITRACE_DEV_ADMIN_BASE_URL`; the settings page then shows a red
 developer override banner. Production shops never read them.

@@ -56,9 +56,12 @@ copy_tree() {
 }
 
 stage_core() {
-    # stage_core <library dir>: core sources, the loader and the licence
+    # stage_core <library dir>: core and platform sources, their loaders and the licence
     copy_tree "${EXT_DIR}/core/src" "$1/core/src"
     cp "${EXT_DIR}/core/autoload.php" "$1/core/autoload.php"
+    copy_tree "${EXT_DIR}/platform/src" "$1/platform/src"
+    copy_tree "${EXT_DIR}/platform/language" "$1/platform/language"
+    cp "${EXT_DIR}/platform/autoload.php" "$1/platform/autoload.php"
     cp "${EXT_DIR}/LICENSE" "$1/LICENSE"
 }
 

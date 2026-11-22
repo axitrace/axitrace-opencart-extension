@@ -13,7 +13,8 @@
 #     and stat.axitrace.com
 #  4. every PHP file carries the SPDX-License-Identifier: GPL-3.0-or-later header line
 #  5. SQL table names always go through the prefix (DB_PREFIX / DbGateway::prefix())
-#  6. the cron controller checks its token with hash_equals()
+#  6. the cron token is compared with hash_equals(): in the cron controller, or in the core
+#     CronResponder the controller delegates to
 #  7. no em/en dash (character or HTML entity) in language files, templates, install.json, README.md
 #  8. no Polish letters in shipped files (English only)
 #  9. no `axitrace-config"` element id without the -opencart infix (the SDK's Shopware adapter owns it)
@@ -153,7 +154,7 @@ else
     # these parts are scanned.
     SHIPPED="${TMP_DIR}/source"
     mkdir -p "${SHIPPED}"
-    for part in core oc3 oc4 assets README.md; do
+    for part in core platform oc3 oc4 assets README.md; do
         if [ -e "${EXT_DIR}/${part}" ]; then
             cp -R "${EXT_DIR}/${part}" "${SHIPPED}/${part}"
         fi

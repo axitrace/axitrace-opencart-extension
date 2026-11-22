@@ -4,7 +4,7 @@
 declare(strict_types=1);
 
 /*
- * Entry point of the AxiTrace library inside OpenCart: loads the platform-neutral core, which the
- * build copies into core/ next to this file. The adapters and the object graph are added on top.
+ * Entry point of the AxiTrace library inside OpenCart: loads the platform-neutral core and the
+ * OpenCart glue (core/ and platform/ next to this file, copied there by scripts/build-zip.sh).
  */
-require_once __DIR__ . '/core/autoload.php';
+require_once __DIR__ . '/platform/autoload.php';
