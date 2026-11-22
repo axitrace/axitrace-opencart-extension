@@ -34,6 +34,30 @@ final class PlatformFailureTest extends TestCase
         self::assertStringStartsWith('AxiTrace CRITICAL', $registry->log->lines[0] ?? '');
     }
 
+    public function testTheLastResortCostAlertIsEscaped(): void
+    {
+        $alert = Admin::plainCostAlert('<script>alert(1)</script>');
+
+        self::assertStringNotContainsString('<script>', $alert);
+        self::assertStringContainsString('AxiTrace cost price could not be loaded', $alert);
+    }
+
+    public function testAShopThatNeverOpensTheAdminIsUpgradedByAStorefrontRequest(): void
+    {
+        $db = new FakeOpenCartDb();
+        $registry = new FakeRegistry($db);
+        $services = new Services($registry, false, sys_get_temp_dir(), ['http://shop.example.com/'], '3.0.3.8');
+        $db->installVersion1($services->schema()->createStatements());
+        self::assertFalse($db->hasColumn('oc_axitrace_order', 'pending_payload'));
+
+        (new Storefront($services))->header('<html><head></head><body></body></html>');
+
+        self::assertTrue($db->hasColumn('oc_axitrace_order', 'pending_payload'));
+        self::assertTrue($db->hasColumn('oc_axitrace_order', 'purchase_failed_at'));
+        self::assertFalse($services->schema()->needsUpgrade());
+        self::assertSame([], $registry->log->lines);
+    }
+
     public function testAnInvalidCostIsShownInTheCardNextTime(): void
     {
         $registry = new FakeRegistry(new FakeOpenCartDb(), ['product_id' => '42'], ['axitrace_cost' => ['product' => '-3']]);

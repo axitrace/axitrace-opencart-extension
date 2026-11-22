@@ -279,9 +279,22 @@ final class Admin
         } catch (\Throwable $e) {
             $error = get_class($e) . ': ' . ErrorText::message($e);
             $this->failed('product form', $e);
+            try {
+                $alert = $this->services->costForm()->renderError($error, $bootstrap);
+            } catch (\Throwable $renderError) {
+                $alert = self::plainCostAlert($error);
+            }
 
-            return CostFormRenderer::inject($output, $this->services->costForm()->renderError($error, $bootstrap));
+            return CostFormRenderer::inject($output, $alert);
         }
+    }
+
+    /** The cost card alert without the translator or the renderer: the last fallback, escaped. */
+    public static function plainCostAlert(string $error): string
+    {
+        return '<div id="' . CostFormRenderer::CARD_ID . '-error" class="alert alert-danger" role="alert">'
+            . htmlspecialchars('AxiTrace cost price could not be loaded: ' . $error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+            . '</div>';
     }
 
     public function productSave(int $productId): void

@@ -289,9 +289,24 @@ final class Storefront
     /** The retry queue and the daily domain claim, after the response (PHP-FPM only on the storefront). */
     public function lazyWork(bool $storefront): void
     {
+        $this->upgradeIfNeeded();
         $this->guarded('scheduled work', function () use ($storefront): void {
             $this->services->lazyTrigger()->maybeSchedule($storefront);
             $this->services->claimTrigger()->maybeSchedule($storefront);
+        });
+    }
+
+    /**
+     * The schema upgrade of a new extension version, also for a shop whose admin is never opened:
+     * one state read per request, the upgrade itself only while the stored version is lower.
+     */
+    public function upgradeIfNeeded(): void
+    {
+        $this->guarded('schema upgrade', function (): void {
+            $schema = $this->services->schema();
+            if ($schema->needsUpgrade()) {
+                $schema->upgrade();
+            }
         });
     }
 

@@ -34,6 +34,7 @@ final class FakeOpenCartDb
 
             return true;
         }
+        $sql = \Axitrace\OpenCart\Tests\Support\SqliteDb::toSqlite($sql);
         if (stripos($sql, 'SELECT') === 0) {
             $statement = $this->pdo->query($sql);
             $rows = $statement !== false ? $statement->fetchAll(\PDO::FETCH_ASSOC) : [];
@@ -44,6 +45,31 @@ final class FakeOpenCartDb
         $this->affected = (int) $this->pdo->exec($sql);
 
         return true;
+    }
+
+    /**
+     * The extension's tables as version 1 created them (before pending_payload and purchase_failed_at).
+     *
+     * @param list<string> $createStatements SchemaInstaller::createStatements()
+     */
+    public function installVersion1(array $createStatements): void
+    {
+        foreach ($createStatements as $sql) {
+            $sql = str_replace(['`pending_payload` MEDIUMTEXT NULL,', '`purchase_failed_at` DATETIME NULL,'], '', $sql);
+            $this->pdo->exec(\Axitrace\OpenCart\Tests\Support\SqliteDb::toSqlite($sql));
+        }
+        $this->pdo->exec("INSERT INTO oc_axitrace_state (store_id, name, value, updated_at) VALUES (0, 'schema_version', '1', '2026-11-01 00:00:00')");
+    }
+
+    public function hasColumn(string $table, string $column): bool
+    {
+        foreach ($this->pdo->query('PRAGMA table_info(' . $table . ')') ?: [] as $row) {
+            if (is_array($row) && ($row['name'] ?? null) === $column) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function escape(string $value): string
