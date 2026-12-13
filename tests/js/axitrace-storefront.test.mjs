@@ -8,6 +8,13 @@ import vm from 'node:vm';
 const source = readFileSync(fileURLToPath(new URL('../../assets/axitrace-storefront.js', import.meta.url)), 'utf8');
 const denyFixture = readFileSync(fileURLToPath(new URL('../fixtures/sdk_deny_values.txt', import.meta.url)), 'utf8').trim();
 
+/** The exported helpers, loaded the way a bundler or Node would (no window, no boot). */
+function loadApi() {
+    const module = { exports: {} };
+    vm.runInNewContext(source, { module });
+    return module.exports;
+}
+
 const STATUS_URL = 'https://shop.example.com/index.php?route=extension/axitrace/status';
 
 /** A minimal browser: manual timers, a scripted status endpoint, an SDK that records events. */
@@ -185,6 +192,44 @@ test('re-poll after a checkout XHR (OpenCart 3 jQuery ajax)', async () => {
     xhr.listeners.loadend();
     await b.advance(301);
     assert.equal(b.fetches.filter((u) => u === STATUS_URL).length, 2);
+});
+
+test('re-poll after a theme add to cart route (SmartAddons so_theme, quick checkout modules)', async () => {
+    const b = browser(config());
+    b.run();
+    await b.advance(0);
+    const xhr = new b.window.XMLHttpRequest();
+    xhr.open('POST', 'index.php?route=extension/so_theme/soconfig/cart.add');
+    xhr.send('product_id=40&quantity=1');
+    xhr.listeners.loadend();
+    await b.advance(301);
+    assert.equal(b.fetches.filter((u) => u === STATUS_URL).length, 2);
+});
+
+test('which requests count as a cart or checkout change', () => {
+    const api = loadApi();
+    const win = { location: { origin: 'https://shop.example.com' } };
+    for (const url of [
+        'index.php?route=checkout/cart.add',
+        'index.php?route=checkout/cart/add',
+        'https://shop.example.com/index.php?route=extension/so_theme/soconfig/cart.add',
+        'index.php?route=extension/so_theme/soconfig/cart%7Cadd',
+        'index.php?route=extension/ajax_quick_checkout/checkout/update',
+        'index.php?route=checkout/payment_method.save',
+    ]) {
+        assert.equal(api.isCheckoutRequest(win, url), true, url);
+    }
+    for (const url of [
+        'index.php?route=common/cart.info',
+        'index.php?route=extension/so_theme/soconfig/cart|info',
+        'index.php?route=common/cart/info',
+        'index.php?route=extension/axitrace/status',
+        'index.php?route=product/product&product_id=40',
+        'https://cdn.example.net/index.php?route=checkout/cart.add',
+        '/catalog/view/javascript/cart.js',
+    ]) {
+        assert.equal(api.isCheckoutRequest(win, url), false, url);
+    }
 });
 
 test('OpenCart 4 cookie policy: nothing before agree, starts within 600 ms of policy=1', async () => {

@@ -88,6 +88,9 @@ final class Services
     /** @var list<int>|null */
     private ?array $refundedReturnActionIds = null;
 
+    /** @var array<string, true> */
+    private array $done = [];
+
     /**
      * @param object       $registry    OpenCart's registry
      * @param list<string> $catalogUrls store 0's catalog URLs
@@ -101,6 +104,20 @@ final class Services
             return $url !== '';
         }));
         $this->ocVersion = $ocVersion;
+    }
+
+    /**
+     * True the first time it is asked for `$what` in this request (the object graph lives for one
+     * request), false afterwards: work two event handlers could both do runs once.
+     */
+    public function firstTime(string $what): bool
+    {
+        if (isset($this->done[$what])) {
+            return false;
+        }
+        $this->done[$what] = true;
+
+        return true;
     }
 
     public function isOpenCart4(): bool

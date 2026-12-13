@@ -7,9 +7,11 @@ namespace Axitrace\OpenCart\Platform;
 
 use Axitrace\OpenCart\Core\Consent\NativeCookieGate;
 use Axitrace\OpenCart\Core\Purchase\OrderRowMapper;
+use Axitrace\OpenCart\Core\Storefront\CartChanges;
 use Axitrace\OpenCart\Core\Storefront\CartView;
 use Axitrace\OpenCart\Core\Storefront\HeaderRenderer;
 use Axitrace\OpenCart\Core\Storefront\OutboxEventFactory;
+use Axitrace\OpenCart\Core\Storefront\PageContextBuilder;
 use Axitrace\OpenCart\Core\Storefront\StatusResponder;
 use Axitrace\OpenCart\Core\Storefront\StorefrontProduct;
 use Axitrace\OpenCart\Core\Version;
@@ -37,9 +39,12 @@ final class Storefront
     /** L1: the block for OpenCart's header analytics loop ('' when tracking is off). */
     public function analyticsBlock(): string
     {
-        return $this->guarded('analytics block', function (): string {
+        $block = $this->guarded('analytics block', function (): string {
             return $this->block();
         }, '');
+        $this->pageWork();
+
+        return $block;
     }
 
     /** L2 (header view after-event): inserts the block when the theme's header has none, then schedules the lazy work. */
@@ -48,13 +53,87 @@ final class Storefront
         $result = $this->guarded('header', function () use ($output): string {
             return HeaderRenderer::inject($output, HeaderRenderer::contains($output) ? '' : $this->block());
         }, $output);
+        $this->pageWork();
         $this->lazyWork(true);
 
         return $result;
     }
 
+    /**
+     * Once per rendered page: additions to the cart since the previous request (any theme's add to
+     * cart route), and begin_checkout on a checkout page whose controller a checkout module took
+     * over (the `checkout/checkout` before-event never ran).
+     */
+    private function pageWork(): void
+    {
+        if (!$this->services->firstTime('page work')) {
+            return;
+        }
+        $this->syncCart();
+        $this->guarded('begin checkout', function (): void {
+            $route = (new OcRequest($this->services->oc('request')))->route();
+            if (PageContextBuilder::isCheckoutPage($route)) {
+                $this->pushBeginCheckout();
+            }
+        });
+    }
+
+    /**
+     * Theme-agnostic add to cart: every line whose quantity grew since the session's cart snapshot
+     * goes to the outbox. Runs on every rendered page, every status poll and after OpenCart's own
+     * `checkout/cart.add`.
+     *
+     * @return bool whether the session held a snapshot to compare with
+     */
+    private function syncCart(): bool
+    {
+        return $this->guarded('cart change', function (): bool {
+            $cart = $this->services->oc('cart');
+            $session = $this->services->oc('session');
+            if ($cart === null || $session === null) {
+                return false;
+            }
+            $items = $this->cartProducts();
+            $quantities = [];
+            foreach ($items as $item) {
+                $quantities[$item['key']] = ($quantities[$item['key']] ?? 0) + $item['quantity'];
+            }
+            $previous = $session->data[CartChanges::SESSION_KEY] ?? null;
+            $changes = CartChanges::compare($previous, $this->cartOwner(), $quantities);
+            $session->data[CartChanges::SESSION_KEY] = $changes->snapshot();
+            if ($changes->additions() === [] || !$this->enabled()) {
+                return is_array($previous);
+            }
+            $currency = $this->currency();
+            foreach ($changes->additions() as $key => $added) {
+                foreach ($items as $item) {
+                    if ($item['key'] === $key) {
+                        $this->services->outbox()->push(OutboxEventFactory::ADD_TO_CART, $this->services->outboxEvents()->addToCart($item['product'], $added, $currency));
+                        break;
+                    }
+                }
+            }
+
+            return true;
+        }, false);
+    }
+
+    private function cartOwner(): string
+    {
+        $customer = $this->services->oc('customer');
+        if ($customer !== null && $customer->isLogged()) {
+            return 'customer:' . (int) $customer->getId();
+        }
+
+        return 'guest';
+    }
+
+    /** OpenCart's own add to cart: the cart change, or the posted product when the session had no snapshot yet. */
     public function cartAdd(): void
     {
+        if ($this->syncCart()) {
+            return;
+        }
         $this->guarded('add to cart', function (): void {
             $json = json_decode((string) $this->services->oc('response')->getOutput(), true);
             if (!is_array($json) || !isset($json['success']) || isset($json['error'])) {
@@ -83,11 +162,17 @@ final class Storefront
     public function checkoutBegin(): void
     {
         $this->guarded('begin checkout', function (): void {
-            if (!$this->enabled() || !$this->services->oc('cart')->hasProducts()) {
-                return;
-            }
-            $this->services->outbox()->push(OutboxEventFactory::BEGIN_CHECKOUT, $this->services->outboxEvents()->beginCheckout($this->cart()));
+            $this->pushBeginCheckout();
         });
+    }
+
+    /** begin_checkout once per request: the `checkout/checkout` before-event and the checkout page header both ask. */
+    private function pushBeginCheckout(): void
+    {
+        if (!$this->enabled() || !$this->services->oc('cart')->hasProducts() || !$this->services->firstTime('begin checkout')) {
+            return;
+        }
+        $this->services->outbox()->push(OutboxEventFactory::BEGIN_CHECKOUT, $this->services->outboxEvents()->beginCheckout($this->cart()));
     }
 
     public function paymentSave(): void
@@ -188,6 +273,8 @@ final class Storefront
      */
     public function status(): string
     {
+        $this->syncCart();
+
         return $this->guarded('status', function (): string {
             $customer = $this->services->oc('customer');
             $groupId = $customer !== null && $customer->isLogged() ? (int) $customer->getGroupId() : null;
@@ -385,7 +472,7 @@ final class Storefront
     }
 
     /**
-     * @return list<array{product: StorefrontProduct, quantity: int}>
+     * @return list<array{key: string, product: StorefrontProduct, quantity: int}>
      */
     private function cartProducts(): array
     {
@@ -401,6 +488,7 @@ final class Storefront
                 }
             }
             $items[] = [
+                'key' => CartChanges::lineKey($line),
                 'product' => new StorefrontProduct(
                     (int) ($line['product_id'] ?? 0),
                     html_entity_decode((string) ($line['name'] ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8'),

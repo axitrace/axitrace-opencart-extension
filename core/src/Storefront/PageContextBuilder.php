@@ -35,6 +35,18 @@ final class PageContextBuilder
     }
 
     /**
+     * A checkout page, also one a checkout module renders under its own route (a one-page or quick
+     * checkout takes over `checkout/checkout` or links to `extension/<module>/checkout`): any route
+     * naming a checkout that is not the cart, the success or failure page or the gift voucher.
+     */
+    public static function isCheckoutPage(string $route): bool
+    {
+        $route = strtolower(trim($route));
+
+        return strpos($route, 'checkout') !== false && preg_match('/cart|success|failure|voucher/', $route) !== 1;
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function build(string $route, string $currency, ?StorefrontProduct $product = null, ?int $categoryId = null, string $categoryName = '', string $searchTerm = ''): array

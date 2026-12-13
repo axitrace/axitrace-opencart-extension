@@ -8,9 +8,12 @@
  *   - product.view       product page, from the non-personal page context
  *   - outbox events      product.addToCart, begin_checkout, add_payment_info and the browser
  *                        purchase (transaction.charge with the server purchase's eventSalt), pushed
- *                        by OpenCart's own controllers and models, never read from theme markup
- * After every same-origin XHR or fetch whose URL contains "route=checkout/" (add to cart, the
- * checkout steps) the status endpoint is asked again (300 ms debounce).
+ *                        by the extension on the server (OpenCart's own controllers and models, and
+ *                        the session cart compared between requests, so a theme's own add to cart
+ *                        route counts too), never read from theme markup
+ * After every same-origin XHR or fetch whose route names a cart or a checkout (OpenCart's
+ * checkout/cart.add, a theme's extension/so_theme/soconfig/cart.add, a quick-checkout module's
+ * steps), except read-only "info" routes, the status endpoint is asked again (300 ms debounce).
  *
  * No jQuery, no theme selectors, no dataLayer, no direct calls to gtag, fbq or any ad tag.
  *
@@ -138,8 +141,26 @@
         }
     }
 
+    // The route parameter of a same-origin URL that names a cart or a checkout, minus the mini-cart
+    // refreshes (common/cart.info, soconfig/cart|info) that only read the cart.
     function isCheckoutRequest(win, url) {
-        return sameOrigin(win, url) && url.indexOf('route=checkout/') !== -1;
+        if (!sameOrigin(win, url)) {
+            return false;
+        }
+        var match = /[?&]route=([^&#]*)/.exec(url);
+        if (!match) {
+            return false;
+        }
+        var route;
+        try {
+            route = decodeURIComponent(match[1]).toLowerCase();
+        } catch (e) {
+            route = match[1].toLowerCase();
+        }
+        if (route.indexOf('extension/axitrace/') === 0) {
+            return false;
+        }
+        return /cart|checkout/.test(route) && !/[.|\/]info$/.test(route);
     }
 
     function boot(win, doc) {

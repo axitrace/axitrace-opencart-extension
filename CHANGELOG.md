@@ -3,6 +3,20 @@
 All notable changes to the AxiTrace OpenCart extension. Versions follow semantic versioning; the
 OpenCart 3 and OpenCart 4 packages always carry the same version.
 
+## 1.0.2 - 2026-12-13
+
+- Fixed: add to cart is recorded whichever route the theme uses. The extension compares the session
+  cart between requests, so themes that add through their own controller (for example SmartAddons
+  `so_theme`, `extension/so_theme/soconfig/cart.add`) report it too. A cart restored at login is not
+  reported as an addition.
+- Fixed: begin checkout is recorded on checkout pages that a one-page or quick checkout module
+  renders instead of OpenCart's `checkout/checkout` controller.
+- The storefront script asks for pending events after any same-origin request whose route names a
+  cart or a checkout, not only `route=checkout/`.
+
+To upgrade (settings are kept), the same steps as 1.0.1 below. Upgrading from 1.0.0 brings the
+1.0.1 fix too.
+
 ## 1.0.1 - 2026-12-13
 
 - Fixed: store domain verification works without the secret key. The secret key is optional (profit
