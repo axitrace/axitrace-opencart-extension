@@ -62,8 +62,19 @@ final class DomainTest extends TestCase
 
         self::assertSame(400, $proof->answer('bad nonce!', $store, 'shop.example.com')['status']);
         self::assertSame(400, $proof->answer(['x'], $store, 'shop.example.com')['status']);
-        self::assertSame(['status' => 404, 'body' => '{"error":"not_configured"}'], $proof->answer(self::NONCE, $store, 'shop.example.com'), 'no secret key: no proof');
-        self::assertSame(404, $proof->answer(self::NONCE, StoreHosts::fromUrls(5, ['https://b.example.com/']), 'b.example.com')['status']);
+        self::assertSame(['status' => 404, 'body' => '{"error":"not_configured"}'], $proof->answer(self::NONCE, StoreHosts::fromUrls(5, ['https://b.example.com/']), 'b.example.com'), 'no public key: no proof');
+    }
+
+    public function testProofWithoutASecretKeyIsUnsigned(): void
+    {
+        $p = (new Pipeline())->enable(0, Pipeline::PK, '');
+        $answer = (new DomainProof($p->credentials))->answer(self::NONCE, StoreHosts::fromUrls(0, ['https://shop.example.com/']), 'shop.example.com');
+
+        self::assertSame(200, $answer['status']);
+        self::assertSame(
+            ['axitrace_domain_proof' => 1, 'public_key' => Pipeline::PK, 'nonce' => self::NONCE, 'platform' => 'opencart'],
+            json_decode($answer['body'], true)
+        );
     }
 
     public function testClaimGroupsStoresByKeysAndStoresTheAnswerPerStore(): void

@@ -3,6 +3,21 @@
 All notable changes to the AxiTrace OpenCart extension. Versions follow semantic versioning; the
 OpenCart 3 and OpenCart 4 packages always carry the same version.
 
+## 1.0.1 - 2026-12-13
+
+- Fixed: store domain verification works without the secret key. The secret key is optional (profit
+  reports only), but the proof URL answered 404 without it, so AxiTrace rejected every browser event
+  of such a store.
+
+To upgrade (settings are kept):
+
+- OpenCart 3: upload the new `axitrace.ocmod.zip` in Extensions > Installer over 1.0.0.
+- OpenCart 4: the Installer does not accept a package that is already installed. Do not uninstall
+  AxiTrace: that deletes its settings and data. Unzip the new package and copy its contents over
+  the files in `extension/axitrace/` of your shop (FTP or the hosting file manager).
+
+Then open the AxiTrace settings and click "Verify store domain".
+
 ## 1.0.0 - 2026-11-22
 
 Initial release.

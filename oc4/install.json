@@ -2,7 +2,7 @@
     "name": "AxiTrace",
     "description": "Server-side conversion tracking for OpenCart: the AxiTrace SDK on the storefront, purchases sent from your server with deduplication, product costs and refunds for profit reports.",
     "code": "axitrace",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "author": "AxiTrace",
     "link": "https://axitrace.com/integrations/opencart/"
 }

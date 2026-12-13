@@ -14,8 +14,9 @@ use Axitrace\OpenCart\Core\Config\StoreCredentials;
  *
  * The answer names the public key of the store the URL belongs to and echoes the nonce; with a
  * secret key it adds hex(HMAC-SHA256(secret key, nonce|host|public key)) for a host the store
- * claims. The body carries exactly these keys: AxiTrace refuses any other. No public key or no
- * secret key: 404 (an unsigned proof proves nothing the plan relies on).
+ * claims. The body carries exactly these keys: AxiTrace refuses any other. No public key: 404.
+ * The secret key is optional: without it the proof is unsigned, which AxiTrace accepts for a
+ * claim that was also sent without it (see {@see StoreDomainClaimer}).
  */
 final class DomainProof
 {
@@ -54,11 +55,6 @@ final class DomainProof
             return self::json(404, ['error' => 'not_configured']);
         }
 
-        $secretKey = $this->credentials->secretKeyValue($store->storeId());
-        if ($secretKey === '') {
-            return self::json(404, ['error' => 'not_configured']);
-        }
-
         $body = [
             'axitrace_domain_proof' => 1,
             'public_key' => $publicKey,
@@ -66,8 +62,9 @@ final class DomainProof
             'platform' => self::PLATFORM,
         ];
 
+        $secretKey = $this->credentials->secretKeyValue($store->storeId());
         $host = self::signedHost($store, $requestHost);
-        if ($host !== '') {
+        if ($secretKey !== '' && $host !== '') {
             $body['signature'] = self::signature($secretKey, $nonce, $host, $publicKey);
         }
 
