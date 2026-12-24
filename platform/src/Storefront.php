@@ -12,6 +12,7 @@ use Axitrace\OpenCart\Core\Storefront\CartView;
 use Axitrace\OpenCart\Core\Storefront\HeaderRenderer;
 use Axitrace\OpenCart\Core\Storefront\OutboxEventFactory;
 use Axitrace\OpenCart\Core\Storefront\PageContextBuilder;
+use Axitrace\OpenCart\Core\Storefront\SearchContextBlock;
 use Axitrace\OpenCart\Core\Storefront\StatusResponder;
 use Axitrace\OpenCart\Core\Storefront\StorefrontProduct;
 use Axitrace\OpenCart\Core\Version;
@@ -266,6 +267,60 @@ final class Storefront
                 $this->services->purchases()->onHistory($orderId, $statusId);
             }
         });
+    }
+
+    /**
+     * `getTotalProducts/after`: args [filter data], output = the number of products.
+     *
+     * @param array<int, mixed> $args
+     * @param mixed             $output
+     */
+    public function searchTotal(array $args, $output): void
+    {
+        $this->guarded('search total', function () use ($args, $output): void {
+            $search = $this->services->searchResults();
+            if ($search !== null) {
+                $search->counted($args[0] ?? null, $output);
+            }
+        });
+    }
+
+    /**
+     * OpenCart 4 `product/thumb/after`: args [product data], output = the tile's HTML.
+     *
+     * @param array<int, mixed> $args
+     * @param mixed             $output
+     */
+    public function searchTile(array $args, $output): void
+    {
+        $this->guarded('search result', function () use ($args, $output): void {
+            $search = $this->services->searchResults();
+            if ($search !== null) {
+                $search->tile($args[0] ?? null, $output);
+            }
+        });
+    }
+
+    /**
+     * `product/search` view after-event: the page with the search context the AxiTrace SDK reads.
+     *
+     * @param array<string, mixed> $data the view's data
+     */
+    public function searchPage(array $data, string $output): string
+    {
+        return $this->guarded('search page', function () use ($data, $output): string {
+            $search = $this->services->searchResults();
+            if ($search === null || !$this->enabled()) {
+                return $output;
+            }
+            $products = $data['products'] ?? null;
+            // The search itself is known without a readable list: only the products are left out then.
+            $items = $this->guarded('search results', static function () use ($search, $products): array {
+                return $search->items($products);
+            });
+
+            return SearchContextBlock::inject($output, SearchContextBlock::render($search->term(), $search->total($products), $items));
+        }, $output);
     }
 
     /**

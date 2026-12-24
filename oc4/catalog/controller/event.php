@@ -18,6 +18,27 @@ class Event extends \Opencart\System\Engine\Controller {
 		return null;
 	}
 
+	public function searchPage(&$route = '', &$args = [], &$output = null) {
+		if (is_array($args) && is_string($output) && $output !== '') {
+			$output = $this->storefront()->searchPage($args, $output);
+		}
+		return null;
+	}
+
+	public function searchTotal(&$route = '', &$args = [], &$output = null) {
+		if (is_array($args) && $args) {
+			$this->storefront()->searchTotal($args, $output);
+		}
+		return null;
+	}
+
+	public function searchTile(&$route = '', &$args = [], &$output = null) {
+		if (is_array($args) && $args) {
+			$this->storefront()->searchTile($args, $output);
+		}
+		return null;
+	}
+
 	public function cartAdd(&$route = '', &$args = [], &$output = null) {
 		if ($route !== '') {
 			$this->storefront()->cartAdd();

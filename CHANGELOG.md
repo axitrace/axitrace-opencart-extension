@@ -3,6 +3,20 @@
 All notable changes to the AxiTrace OpenCart extension. Versions follow semantic versioning; the
 OpenCart 3 and OpenCart 4 packages always carry the same version.
 
+## 1.1.0 - unreleased
+
+- New: searches in the shop are collected completely. The search results page prints a small JSON
+  element (`axitrace-search-context`) with the phrase, the number of products OpenCart's own search
+  query counted over all pages and the products of the page in display order. The AxiTrace SDK sends
+  the search with its result count, and clicks on results with their position. Tag listings,
+  categories and an empty search box are not searches and print nothing. A number the shop does not
+  give is left out, never sent as 0. The element holds nothing about the visitor, so a page cache
+  can serve it to everyone.
+- New: the extension registers the events a new version adds on the first storefront request after
+  the update. Reinstalling is not needed.
+
+To upgrade (settings are kept), the same steps as 1.0.1 below.
+
 ## 1.0.2 - 2026-12-13
 
 - Fixed: add to cart is recorded whichever route the theme uses. The extension compares the session

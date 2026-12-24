@@ -58,6 +58,9 @@ store domain verification goes to `axitrace.com`. Nothing is sent to any other h
 
 - From the browser, through the AxiTrace SDK: page views, product views, add to cart, checkout steps
   and the purchase, with the AxiTrace visitor and session cookies.
+- From the browser, on the search results page: the search phrase, the number of products found, and
+  clicks on results (product, position, phrase). Searches and result clicks go to AxiTrace reports
+  only, never to ad platforms.
 - From your server, for each order: order id, totals, currency, products (id, model, name, quantity,
   price), the buyer's e-mail address and phone number (AxiTrace hashes them before they reach any ad
   platform), the attribution cookies and click ids captured when the order was placed, IP address and

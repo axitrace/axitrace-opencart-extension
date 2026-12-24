@@ -5,6 +5,8 @@ declare(strict_types=1);
 
 namespace Axitrace\OpenCart\Platform;
 
+use Axitrace\OpenCart\Core\Install\SchemaInstaller;
+
 /**
  * Every OpenCart event the extension registers (codes `axitrace_*`), per branch, as observed on the
  * T1 matrix (claude-work/opencart-fixture-findings.md):
@@ -13,7 +15,11 @@ namespace Axitrace\OpenCart\Platform;
  * - the OpenCart 4 header fallback uses the wildcard `catalog/view/*common/header/after` only (it
  *   also matches the plain route; on 4.0.2.x a theme may rewrite the route before the view);
  * - a Return can be created with a refund action directly, so `addReturn` is registered next to
- *   `editReturn`.
+ *   `editReturn`;
+ * - the search page's view gets no number of results and, on OpenCart 4, only the HTML of the tiles,
+ *   so the count and the tiles have events of their own.
+ * An event added here reaches updated shops only with a higher {@see SchemaInstaller::SCHEMA_VERSION}
+ * ({@see EventRegistrar}).
  * Handler methods live in `extension/axitrace/event` of the catalog or admin application.
  */
 final class EventMap
@@ -25,6 +31,8 @@ final class EventMap
     {
         return [
             ['code' => 'axitrace_header', 'trigger' => 'catalog/view/common/header/after', 'method' => 'header'],
+            ['code' => 'axitrace_search', 'trigger' => 'catalog/view/*product/search/after', 'method' => 'searchPage'],
+            ['code' => 'axitrace_search_total', 'trigger' => 'catalog/model/catalog/product/getTotalProducts/after', 'method' => 'searchTotal'],
             ['code' => 'axitrace_cart_add', 'trigger' => 'catalog/controller/checkout/cart/add/after', 'method' => 'cartAdd'],
             ['code' => 'axitrace_checkout', 'trigger' => 'catalog/controller/checkout/checkout/before', 'method' => 'checkoutBegin'],
             ['code' => 'axitrace_payment', 'trigger' => 'catalog/controller/checkout/payment_method/save/after', 'method' => 'paymentSave'],
@@ -47,6 +55,8 @@ final class EventMap
     {
         $events = [
             ['code' => 'axitrace_header', 'trigger' => 'catalog/view/*common/header/after', 'method' => 'header'],
+            ['code' => 'axitrace_search', 'trigger' => 'catalog/view/*product/search/after', 'method' => 'searchPage'],
+            ['code' => 'axitrace_search_tile', 'trigger' => 'catalog/controller/product/thumb/after', 'method' => 'searchTile'],
             ['code' => 'axitrace_cart_add', 'trigger' => 'catalog/controller/checkout/cart.add/after', 'method' => 'cartAdd'],
             ['code' => 'axitrace_checkout', 'trigger' => 'catalog/controller/checkout/checkout/before', 'method' => 'checkoutBegin'],
             ['code' => 'axitrace_payment', 'trigger' => 'catalog/controller/checkout/payment_method.save/after', 'method' => 'paymentSave'],
@@ -57,6 +67,7 @@ final class EventMap
             ['axitrace_order_add', 'catalog/model/checkout/order', 'addOrder', 'orderAdd'],
             ['axitrace_order_edit', 'catalog/model/checkout/order', 'editOrder', 'orderEdit'],
             ['axitrace_history', 'catalog/model/checkout/order', 'addHistory', 'history'],
+            ['axitrace_search_total', 'catalog/model/catalog/product', 'getTotalProducts', 'searchTotal'],
             ['axitrace_product_add', 'admin/model/catalog/product', 'addProduct', 'productAdd'],
             ['axitrace_product_edit', 'admin/model/catalog/product', 'editProduct', 'productEdit'],
             ['axitrace_product_delete', 'admin/model/catalog/product', 'deleteProduct', 'productDelete'],

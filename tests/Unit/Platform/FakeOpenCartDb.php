@@ -47,6 +47,12 @@ final class FakeOpenCartDb
         return true;
     }
 
+    /** OpenCart's event table; only OpenCart 4 has a description, which must be given. */
+    public function createEventTable(bool $openCart4): void
+    {
+        $this->pdo->exec('CREATE TABLE oc_event (event_id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT NOT NULL, ' . ($openCart4 ? 'description TEXT NOT NULL, ' : '') . '`trigger` TEXT NOT NULL, action TEXT NOT NULL, status INT NOT NULL, sort_order INT NOT NULL)');
+    }
+
     /**
      * The extension's tables as version 1 created them (before pending_payload and purchase_failed_at).
      *

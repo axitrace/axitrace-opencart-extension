@@ -24,8 +24,11 @@ use Axitrace\OpenCart\Core\Adapter\SecureRandomInterface;
  */
 final class SchemaInstaller
 {
-    /** Bumped with every change of {@see createStatements()} or {@see addedColumns()}. */
-    public const SCHEMA_VERSION = 2;
+    /**
+     * Bumped with every change of {@see createStatements()} or {@see addedColumns()}, and with every
+     * event added to the extension (version 3: the search page), so that updated shops register it.
+     */
+    public const SCHEMA_VERSION = 3;
 
     public const TABLES = [
         'axitrace_order',
@@ -46,17 +49,23 @@ final class SchemaInstaller
     /** @var callable(): array<string, array<string, string>> */
     private $requirements;
 
+    /** @var callable(): void */
+    private $registerEvents;
+
     /**
      * @param callable(): array<string, array<string, string>>|null $requirements unmet requirements;
      *                                                                     {@see Requirements::unmetHere()} by default
+     * @param callable(): void|null                                 $registerEvents registers the events an updated extension added
      */
-    public function __construct(DbGatewayInterface $db, StateStore $state, SecureRandomInterface $random, ?callable $requirements = null)
+    public function __construct(DbGatewayInterface $db, StateStore $state, SecureRandomInterface $random, ?callable $requirements = null, ?callable $registerEvents = null)
     {
         $this->db = $db;
         $this->state = $state;
         $this->random = $random;
         $this->requirements = $requirements ?? static function (): array {
             return Requirements::unmetHere();
+        };
+        $this->registerEvents = $registerEvents ?? static function (): void {
         };
     }
 
@@ -84,7 +93,7 @@ final class SchemaInstaller
     }
 
     /**
-     * Creates missing tables and adds missing columns, then records the schema version. Never
+     * Creates missing tables, adds missing columns and registers missing events, then records the version. Never
      * drops, renames or rewrites anything, so the claim and sent flags of existing orders stay.
      *
      * @return list<string> the columns added, as table.column
@@ -98,6 +107,7 @@ final class SchemaInstaller
 
         $this->createTables();
         $added = $this->addMissingColumns();
+        ($this->registerEvents)();
         // Recorded last: an upgrade interrupted half way runs again at the next request.
         $this->finish();
 

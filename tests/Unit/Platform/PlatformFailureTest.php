@@ -48,6 +48,7 @@ final class PlatformFailureTest extends TestCase
         $registry = new FakeRegistry($db);
         $services = new Services($registry, false, sys_get_temp_dir(), ['http://shop.example.com/'], '3.0.3.8');
         $db->installVersion1($services->schema()->createStatements());
+        $db->createEventTable(false);
         self::assertFalse($db->hasColumn('oc_axitrace_order', 'pending_payload'));
 
         (new Storefront($services))->header('<html><head></head><body></body></html>');
@@ -55,6 +56,7 @@ final class PlatformFailureTest extends TestCase
         self::assertTrue($db->hasColumn('oc_axitrace_order', 'pending_payload'));
         self::assertTrue($db->hasColumn('oc_axitrace_order', 'purchase_failed_at'));
         self::assertFalse($services->schema()->needsUpgrade());
+        self::assertNotSame([], $services->db()->select("SELECT `code` FROM `oc_event` WHERE `code` = 'axitrace_search'"), 'the event the new version added');
         self::assertSame([], $registry->log->lines);
     }
 

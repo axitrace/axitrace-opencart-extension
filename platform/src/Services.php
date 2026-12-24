@@ -61,6 +61,7 @@ use Axitrace\OpenCart\Core\Storefront\HeaderRenderer;
 use Axitrace\OpenCart\Core\Storefront\Outbox;
 use Axitrace\OpenCart\Core\Storefront\OutboxEventFactory;
 use Axitrace\OpenCart\Core\Storefront\PageContextBuilder;
+use Axitrace\OpenCart\Core\Storefront\SearchResults;
 use Axitrace\OpenCart\Core\Storefront\StatusResponder;
 use Axitrace\OpenCart\Core\Version;
 
@@ -414,6 +415,22 @@ final class Services
         return new PageContextBuilder();
     }
 
+    /** The product search this request shows; null on every page but a search for a typed phrase. */
+    public function searchResults(): ?SearchResults
+    {
+        $request = new OcRequest($this->oc('request'));
+        $term = SearchResults::typedTerm($request->get('search'));
+        if ($term === '' || PageContextBuilder::pageType($request->route()) !== 'search') {
+            return null;
+        }
+
+        return $this->shared('search', static function () use ($request, $term): SearchResults {
+            $category = $request->get('category_id');
+
+            return new SearchResults($term, is_scalar($category) ? (int) $category : 0);
+        });
+    }
+
     public function status(): StatusResponder
     {
         return new StatusResponder($this->config(), $this->exclusion());
@@ -421,7 +438,9 @@ final class Services
 
     public function schema(): SchemaInstaller
     {
-        return new SchemaInstaller($this->db(), $this->state(), new NativeSecureRandom());
+        return new SchemaInstaller($this->db(), $this->state(), new NativeSecureRandom(), null, function (): void {
+            (new EventRegistrar($this->db(), $this->openCart4))->registerMissing();
+        });
     }
 
     public function schemaUpgrade(): \Axitrace\OpenCart\Core\Install\SchemaUpgrade
