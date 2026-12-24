@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace Axitrace\OpenCart\Tests\Unit\Platform;
 
 use Axitrace\OpenCart\Core\Config\ExtensionConfig;
+use Axitrace\OpenCart\Core\Storefront\CartChanges;
+use Axitrace\OpenCart\Platform\OcSession;
 use Axitrace\OpenCart\Platform\Services;
 use Axitrace\OpenCart\Platform\Storefront;
 use PHPUnit\Framework\TestCase;
+
+require_once __DIR__ . '/SentHeaders.php';
 
 /**
  * Add to cart and begin_checkout on a store whose theme or checkout module bypasses OpenCart's own
@@ -19,6 +23,11 @@ use PHPUnit\Framework\TestCase;
 final class ThemeAgnosticStorefrontTest extends TestCase
 {
     private FakeRegistry $registry;
+
+    private FakeSession $session;
+
+    /** What another request of the same shopper does while ours is reading the cart. */
+    private ?\Closure $meanwhile = null;
 
     /** @var list<array<string, mixed>> */
     private array $cartLines = [];
@@ -74,12 +83,16 @@ final class ThemeAgnosticStorefrontTest extends TestCase
                 return $value;
             }
         };
-        $this->registry->objects['session'] = (object) ['data' => ['currency' => 'INR']];
+        $this->registry->objects['session'] = $this->session = new FakeSession(['currency' => 'INR']);
     }
 
     /** @return list<array<string, mixed>> */
     public function lines(): array
     {
+        if ($this->meanwhile !== null) {
+            ($this->meanwhile)($this->session);
+        }
+
         return $this->cartLines;
     }
 
@@ -147,6 +160,63 @@ final class ThemeAgnosticStorefrontTest extends TestCase
         self::assertNotContains('begin_checkout', array_column($this->events($this->request()->status()), 'event'));
     }
 
+    public function testAStatusPollNextToACheckoutStepDoesNotUndoIt(): void
+    {
+        $status = $this->request();
+        $this->meanwhile = static function (FakeSession $session): void {
+            $session->stored['payment_method'] = ['code' => 'cod.cod'];
+            $session->stored['customer_id'] = 12;
+        };
+
+        $status->status();
+        $this->session->close(); // OpenCart writes the whole session when our request ends
+
+        self::assertSame(['code' => 'cod.cod'], $this->session->stored['payment_method'] ?? null);
+        self::assertSame(12, $this->session->stored['customer_id'] ?? null);
+        self::assertSame('INR', $this->session->stored['currency']);
+        self::assertSame(['owner' => 'guest', 'lines' => []], $this->session->stored[CartChanges::SESSION_KEY] ?? null, 'our own entry is stored');
+    }
+
+    public function testAnEventAddedDuringTheStatusPollWaitsForTheNextOneAndASentOneIsGone(): void
+    {
+        $this->cartLines = [$this->line(7, 40, 1)];
+        $this->request('checkout/checkout')->analyticsBlock();
+        $status = $this->request();
+        $added = ['event' => 'add_payment_info', 'eventSalt' => 'added-meanwhile', 'data' => ['payment_type' => 'cod']];
+        $newer = ['owner' => 'guest', 'lines' => ['c7' => 5]];
+        $this->meanwhile = static function (FakeSession $session) use ($added, $newer): void {
+            $session->stored[OcSession::KEY][] = $added;
+            $session->stored[CartChanges::SESSION_KEY] = $newer;
+        };
+
+        self::assertSame(['begin_checkout'], array_column($this->events($status->status()), 'event'));
+        $this->meanwhile = null;
+        $this->session->close();
+
+        self::assertSame([$added], $this->session->stored[OcSession::KEY]);
+        self::assertSame($newer, $this->session->stored[CartChanges::SESSION_KEY], 'the newer snapshot of the other request stays');
+    }
+
+    public function testASessionThatIsNotStoredYetKeepsWhatThisRequestWrote(): void
+    {
+        $status = $this->request();
+        $this->session->stored = [];
+
+        $status->status();
+
+        self::assertSame('INR', $this->session->data['currency']);
+        self::assertArrayHasKey(CartChanges::SESSION_KEY, $this->session->data);
+    }
+
+    public function testTheStatusAnswerSendsNoCookie(): void
+    {
+        SentHeaders::$removed = [];
+
+        $this->request()->status();
+
+        self::assertSame(['Set-Cookie'], SentHeaders::$removed);
+    }
+
     /**
      * A new request: OpenCart builds a new registry graph, so the request-scoped flags start empty.
      *
@@ -154,6 +224,8 @@ final class ThemeAgnosticStorefrontTest extends TestCase
      */
     private function request(string $route = 'extension/axitrace/status', array $post = []): Storefront
     {
+        $this->session->close(); // the request before this one ended
+        $this->session->start($this->session->getId());
         $this->registry->objects['request'] = (object) ['get' => ['route' => $route], 'post' => $post, 'server' => ['REMOTE_ADDR' => '203.0.113.7', 'HTTP_HOST' => 'shop.example.com'], 'cookie' => []];
 
         return new Storefront(new Services($this->registry, true, sys_get_temp_dir(), ['http://shop.example.com/'], '4.1.0.4'));

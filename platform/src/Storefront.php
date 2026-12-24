@@ -325,17 +325,44 @@ final class Storefront
 
     /**
      * The status route body; the controller sends {@see StatusResponder::HEADERS}.
+     *
+     * The storefront script asks for it on every page and after every cart request, so it can run
+     * next to the shopper's own request. It sends no cookie: on a page from a page cache a new
+     * visitor has no session yet, and OpenCart's cookie on this answer would replace the session
+     * that has just received the cart. And it leaves the rest of the session as others wrote it.
      */
     public function status(): string
     {
+        if (!headers_sent()) {
+            header_remove('Set-Cookie');
+        }
+        $session = $this->services->oc('session');
+        $cartAtStart = $session->data[CartChanges::SESSION_KEY] ?? null;
         $this->syncCart();
+        $offered = $this->waitingSalts();
 
-        return $this->guarded('status', function (): string {
+        $body = $this->guarded('status', function (): string {
             $customer = $this->services->oc('customer');
             $groupId = $customer !== null && $customer->isLogged() ? (int) $customer->getGroupId() : null;
 
             return $this->services->status()->body($this->services->storeId(), $groupId, $this->services->outbox());
         }, StatusResponder::FALLBACK_BODY);
+
+        $this->guarded('status session', function () use ($session, $offered, $cartAtStart): void {
+            if ($session !== null) {
+                (new OcSession($session))->keepWhatOthersWrote(array_values(array_diff($offered, $this->waitingSalts())), $cartAtStart);
+            }
+        });
+
+        return $body;
+    }
+
+    /** @return list<string> */
+    private function waitingSalts(): array
+    {
+        return $this->guarded('outbox', function (): array {
+            return array_column($this->services->outbox()->peek(), 'eventSalt');
+        }, []);
     }
 
     /**

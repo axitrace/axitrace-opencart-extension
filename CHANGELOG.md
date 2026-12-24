@@ -14,6 +14,13 @@ OpenCart 3 and OpenCart 4 packages always carry the same version.
   can serve it to everyone.
 - New: the extension registers the events a new version adds on the first storefront request after
   the update. Reinstalling is not needed.
+- Fixed: in a shop with a page cache, a shopper who added to the cart right after opening the first
+  page could find it empty. The visitor has no session on a cached page, and the extension's status
+  request brought a session cookie of its own, which could replace the session that held the cart.
+  The status answer now sends no cookie.
+- Fixed: the status request could undo a login or a checkout step that ran at the same moment, because
+  OpenCart writes back the whole session at the end of every request. The extension now reads the
+  session again and changes only its own two entries.
 
 To upgrade (settings are kept), the same steps as 1.0.1 below.
 

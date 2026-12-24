@@ -30,7 +30,7 @@ final class FakeRegistry
                 }
             },
             'request' => (object) ['get' => $get, 'post' => $post, 'server' => ['REMOTE_ADDR' => '203.0.113.7'], 'cookie' => []],
-            'session' => (object) ['data' => []],
+            'session' => new FakeSession(),
         ];
     }
 
