@@ -3,7 +3,7 @@
 All notable changes to the AxiTrace OpenCart extension. Versions follow semantic versioning; the
 OpenCart 3 and OpenCart 4 packages always carry the same version.
 
-## 1.1.0 - unreleased
+## 1.1.0 - 2026-12-25
 
 - New: searches in the shop are collected completely. The search results page prints a small JSON
   element (`axitrace-search-context`) with the phrase, the number of products OpenCart's own search
