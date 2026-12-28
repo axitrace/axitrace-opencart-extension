@@ -31,6 +31,7 @@ final class OrderData
     private string $ip;
     private string $forwardedIp;
     private string $userAgent;
+    private float $discountTotal;
 
     /**
      * @param float          $total         `order.total` (gross)
@@ -38,6 +39,7 @@ final class OrderData
      * @param float          $shippingTotal the `order_total` row with code `shipping` (net)
      * @param string         $paymentCode   OpenCart 3 `payment_code`, OpenCart 4 `payment_method.code` up to the first dot
      * @param list<OrderLine> $lines
+     * @param float          $discountTotal net amount taken off by the `coupon` and `reward` rows, as a positive number
      */
     public function __construct(
         int $orderId,
@@ -56,7 +58,8 @@ final class OrderData
         array $lines,
         string $ip = '',
         string $forwardedIp = '',
-        string $userAgent = ''
+        string $userAgent = '',
+        float $discountTotal = 0.0
     ) {
         $this->orderId = $orderId;
         $this->storeId = $storeId;
@@ -75,6 +78,7 @@ final class OrderData
         $this->ip = trim($ip);
         $this->forwardedIp = trim($forwardedIp);
         $this->userAgent = trim($userAgent);
+        $this->discountTotal = $discountTotal;
     }
 
     public function orderId(): int { return $this->orderId; }
@@ -95,6 +99,7 @@ final class OrderData
     public function total(): float { return $this->total; }
     public function taxTotal(): float { return $this->taxTotal; }
     public function shippingTotal(): float { return $this->shippingTotal; }
+    public function discountTotal(): float { return $this->discountTotal; }
     public function paymentCode(): string { return $this->paymentCode; }
     public function orderStatusId(): int { return $this->orderStatusId; }
     public function dateAdded(): string { return $this->dateAdded; }

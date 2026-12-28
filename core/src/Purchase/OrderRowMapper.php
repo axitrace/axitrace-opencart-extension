@@ -11,6 +11,8 @@ namespace Axitrace\OpenCart\Core\Purchase;
  * rule lives here and is tested on the captured fixtures:
  * - payment code: OpenCart 3 `payment_code`; OpenCart 4 `payment_method` JSON `code` up to the first dot;
  * - tax = sum of the `tax` totals, shipping = the `shipping` total (net);
+ * - discount = the `coupon` and `reward` totals (negative rows): the two OpenCart totals that also lower
+ *   the `tax` totals. A gift voucher or store credit pays the order and leaves its tax alone;
  * - `order_product.price` / `tax` are per unit;
  * - options: `order_option.product_option_value_id` mapped to the global `option_value_id`
  *   (text, date and file options have 0 and are skipped);
@@ -67,12 +69,15 @@ final class OrderRowMapper
 
         $tax = 0.0;
         $shipping = 0.0;
+        $discount = 0.0;
         foreach ($totals as $total) {
             $code = self::text($total['code'] ?? '');
             if ($code === 'tax') {
                 $tax += self::float($total['value'] ?? 0);
             } elseif ($code === 'shipping') {
                 $shipping += self::float($total['value'] ?? 0);
+            } elseif ($code === 'coupon' || $code === 'reward') {
+                $discount -= self::float($total['value'] ?? 0);
             }
         }
 
@@ -107,7 +112,8 @@ final class OrderRowMapper
             $lines,
             self::text($order['ip'] ?? ''),
             self::text($order['forwarded_ip'] ?? ''),
-            self::text($order['user_agent'] ?? '')
+            self::text($order['user_agent'] ?? ''),
+            $discount
         );
     }
 

@@ -3,6 +3,16 @@
 All notable changes to the AxiTrace OpenCart extension. Versions follow semantic versioning; the
 OpenCart 3 and OpenCart 4 packages always carry the same version.
 
+## 1.2.0 - 2026-12-28
+
+- New: every purchase, from the server and from the success page, also carries the order total paid by
+  the buyer (`grossTotal`), the net shipping (`shippingNet`) and whether the product prices and the
+  value include tax (`linePriceBasis`, `taxesIncluded`). AxiTrace reads the real order value from them
+  for profit reports, whichever conversion value the store reports.
+- Fixed: in an order with a coupon or reward points the gross shipping was too low, because the tax the
+  discount took off was counted as missing shipping tax. With the conversion value "Order total with
+  tax, without shipping" the reported value of such an order was too high by the same amount.
+
 ## 1.1.0 - 2026-12-25
 
 - New: searches in the shop are collected completely. The search results page prints a small JSON

@@ -23,7 +23,8 @@ use Axitrace\OpenCart\Core\Support\ErrorText;
  *     ip, userAgent, pluginVersion, sdkVersion, userId, sessionId, billingCity, billingCountry,
  *     billingZip, billingState,
  *     data: { client: {email, phone, firstName, lastName}, products: [...], revenue, value,
- *             orderNumber, tax, shipping, valueBasis, paymentInfo?: {method},
+ *             orderNumber, tax, shipping, valueBasis, grossTotal, shippingNet, linePriceBasis,
+ *             taxesIncluded, paymentInfo?: {method},
  *             fbp?, fbc?, ttp?, rdt_uuid?, obref?, <click ids>?, _ga?, ga_session_id?, consent?, url?,
  *             ocVersion, phpVersion, trigger, orderStatusId } }
  *   products[]: { productId, externalId, variantId, sku, name, quantity, price, currency, brand?,
@@ -32,6 +33,9 @@ use Axitrace\OpenCart\Core\Support\ErrorText;
  * - transactionId / orderId / orderNumber = (string) order_id; the GA4 event id is derived from it.
  * - timestamp = `order.date_added` (shop time zone) in UTC RFC 3339.
  * - every amount is in the order currency (stored amount x `currency_value`).
+ * - `grossTotal` (what the buyer paid, shipping included) and `shippingNet` do not depend on the value
+ *   basis: AxiTrace reads the order value from them. `linePriceBasis` and `taxesIncluded` say whether
+ *   the product prices and the value carry tax, which follows the basis.
  * - `externalId` = `opencart:<product_id>`, `variantId` = sorted option value ids, `sku` = model.
  * - `unitCost` is always computed here; the sender strips it whenever the store has no usable
  *   secret key at the moment of sending (also for a retry).
@@ -254,6 +258,10 @@ final class OrderEventNormalizer
         $data['tax'] = OrderAmounts::tax($order);
         $data['shipping'] = OrderAmounts::shippingGross($order);
         $data['valueBasis'] = $basis;
+        $data['grossTotal'] = OrderAmounts::gross($order);
+        $data['shippingNet'] = OrderAmounts::shippingNet($order);
+        $data['linePriceBasis'] = ConversionValueBasis::includesTax($basis) ? 'gross' : 'net';
+        $data['taxesIncluded'] = ConversionValueBasis::includesTax($basis);
         if ($order->paymentCode() !== '') {
             $data['paymentInfo'] = ['method' => $order->paymentCode()];
         }

@@ -14,6 +14,7 @@ use Axitrace\OpenCart\Core\Purchase\OrderData;
 use Axitrace\OpenCart\Core\Purchase\OrderLine;
 use Axitrace\OpenCart\Tests\Support\FixedClock;
 use Axitrace\OpenCart\Tests\Support\OcFixtures;
+use Axitrace\OpenCart\Tests\Support\OrderRows;
 use Axitrace\OpenCart\Tests\Support\SpyLogger;
 use PHPUnit\Framework\TestCase;
 
@@ -152,6 +153,49 @@ final class OrderEventNormalizerTest extends TestCase
     public function testConversionValueBases(string $basis, float $expected): void
     {
         self::assertSame($expected, OrderAmounts::conversionValue(self::order(1.0, 'USD'), $basis));
+    }
+
+    /**
+     * Orders of 100.00 net at 8.1% with shipping of 7.31 net (7.90 gross) unless the name says
+     * otherwise. OpenCart lowers the tax totals by the tax of a coupon or of reward points.
+     *
+     * @return array<string, array{float, list<array{int, float, float}>, list<array{string, float}>, float, float}>
+     */
+    public function discountedOrders(): array
+    {
+        $line = [[1, 100.0, 8.1]];
+
+        return [
+            // tax 8.10 - 0.81 + 0.5921; merchandise 90.00 x 1.081 = 97.29
+            'coupon' => [105.1921, $line, [['shipping', 7.31], ['coupon', -10.0], ['tax', 7.8821]], 7.9, 97.29],
+            'reward points' => [105.1921, $line, [['reward', -10.0], ['shipping', 7.31], ['tax', 7.8821]], 7.9, 97.29],
+            // The coupon row holds the shipping cost too, and the shipping tax is taken off: 8.10 - 0.81.
+            'coupon with free shipping' => [97.29, $line, [['shipping', 7.31], ['coupon', -17.31], ['tax', 7.29]], 7.9, 89.39],
+            // 100.00 at 20% and 100.00 at 5%, 10% off, shipping 10.00 at 20%: tax 25.00 - 2.50 + 2.00.
+            'coupon, mixed rates' => [214.5, [[1, 100.0, 20.0], [2, 50.0, 2.5]], [['shipping', 10.0], ['coupon', -20.0], ['tax', 18.0], ['tax', 6.5]], 12.0, 202.5],
+            // A gift voucher and store credit pay the order, its tax stays 8.10 + 0.5921.
+            'voucher and credit' => [66.0021, $line, [['shipping', 7.31], ['tax', 8.6921], ['credit', -20.0], ['voucher', -30.0]], 7.9, 58.1],
+            // A coupon for the tax-free line only: the tax of the other line is untouched.
+            'coupon without shipping' => [170.0, [[1, 100.0, 0.0], [1, 100.0, 20.0]], [['coupon', -50.0], ['tax', 20.0]], 0.0, 170.0],
+        ];
+    }
+
+    /**
+     * @dataProvider discountedOrders
+     *
+     * @param list<array{int, float, float}> $lines
+     * @param list<array{string, float}>     $totals
+     */
+    public function testADiscountDoesNotLowerTheGrossShipping(float $total, array $lines, array $totals, float $shippingGross, float $grossExclShipping): void
+    {
+        foreach (OrderRows::GENERATIONS as $generation) {
+            $order = OrderRows::map($generation, 'CHF', $total, $lines, $totals);
+            $data = self::normalizer()->normalize($order, self::EVENT_ID, self::PK, 'gross_excl_shipping', null, 'status', 2)['data'];
+
+            self::assertSame($shippingGross, $data['shipping'], 'OpenCart ' . $generation);
+            self::assertSame($grossExclShipping, $data['value']['amount'], 'OpenCart ' . $generation);
+            self::assertSame(round($total, 2), $data['grossTotal'], 'OpenCart ' . $generation);
+        }
     }
 
     public function testBrowserPurchaseNeverCarriesCostsOrTheIp(): void

@@ -12,7 +12,8 @@ use Axitrace\OpenCart\Core\Purchase\OrderLine;
  * The money of one order in the ORDER currency (every stored amount x `currency_value`), rounded
  * to cents and never negative. OpenCart keeps the shipping total net and puts its tax into the
  * `tax` totals together with the product tax, so the shipping tax is the tax total minus the
- * products' tax. Pure.
+ * products' tax. A coupon and reward points lower the `tax` totals but not the tax of the lines, so
+ * the tax they took off is added back first. Pure.
  */
 final class OrderAmounts
 {
@@ -37,13 +38,32 @@ final class OrderAmounts
 
     public static function shippingGross(OrderData $order): float
     {
+        $productNet = 0.0;
         $productTax = 0.0;
         foreach ($order->lines() as $line) {
+            $productNet += $line->unitPrice() * $line->quantity();
             $productTax += $line->unitTax() * $line->quantity();
         }
-        $shippingTax = max(0.0, $order->taxTotal() - $productTax);
+        $shippingTax = max(0.0, $order->taxTotal() + self::discountTax($order, $productNet, $productTax) - $productTax);
 
         return self::money(($order->shippingTotal() + $shippingTax) * $order->currencyValue());
+    }
+
+    /**
+     * The tax a coupon or reward points took off, at the average tax rate of the products. Exact for
+     * a discount on the whole cart, which OpenCart spreads over the lines by their value, and for a
+     * single tax rate; an estimate for a coupon limited to some products of a cart with mixed rates
+     * (the order tables do not say which) and for a fixed tax, which a discount does not lower. A
+     * coupon with free shipping holds the shipping cost, so the shipping stays what it was before it.
+     * Without a shipping row nothing is added, so the estimate never invents a shipping charge.
+     */
+    private static function discountTax(OrderData $order, float $productNet, float $productTax): float
+    {
+        if ($order->discountTotal() <= 0.0 || $order->shippingTotal() <= 0.0 || $productNet <= 0.0) {
+            return 0.0;
+        }
+
+        return $order->discountTotal() * $productTax / $productNet;
     }
 
     /** Same arithmetic as the Shopware plugin's ConversionValueResolver; never negative. */

@@ -33,6 +33,22 @@ final class BrowserPurchaseTest extends TestCase
         self::assertArrayNotHasKey('unitCost', $item['data']['products'][0]);
     }
 
+    public function testTheSuccessPageCarriesTheOrderValueFieldsOfTheServerPurchase(): void
+    {
+        foreach (['3.0.3.8' => 283.2, '4.1.0.4' => 305.2] as $tag => $orderTotal) {
+            $p = (new Pipeline())->enable(0, Pipeline::PK, Pipeline::SK, [ExtensionConfig::VALUE_BASIS => 'net_excl_shipping']);
+            $p->orders->add(OcFixtures::order($tag, 'f-two-option-values'));
+
+            $data = $p->browserPurchase->forOrder(3)['data'] ?? [];
+
+            self::assertSame('net_excl_shipping', $data['valueBasis'] ?? null, $tag);
+            self::assertSame($orderTotal, $data['grossTotal'] ?? null, $tag);
+            self::assertSame(5.0, $data['shippingNet'] ?? null, $tag);
+            self::assertSame('net', $data['linePriceBasis'] ?? null, $tag);
+            self::assertFalse($data['taxesIncluded'] ?? null, $tag);
+        }
+    }
+
     public function testNoBrowserPurchaseForAnOrderThatIsNotASaleYet(): void
     {
         $p = (new Pipeline())->enable(0, Pipeline::PK, Pipeline::SK, [ExtensionConfig::PURCHASE_STATUSES => '2']);
